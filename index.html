@@ -290,30 +290,29 @@ footer {
     <br>
     Вища математика
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
+const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
 const form = document.getElementById('startForm');
-
 const fullName = document.getElementById('fullName');
 const group = document.getElementById('group');
-
 const practiceMode = document.getElementById('practiceMode');
-
-const participantFields =
-    document.getElementById('participantFields');
-
-const startButton =
-    document.getElementById('startButton');
-
+const participantFields = document.getElementById('participantFields');
+const startButton = document.getElementById('startButton');
 const message = document.getElementById('message');
 
 function updatePage() {
-
     const practice = practiceMode.checked;
 
     participantFields.hidden = practice;
-
     fullName.required = !practice;
     group.required = !practice;
 
@@ -334,58 +333,77 @@ function updatePage() {
 
 fullName.addEventListener('input', updatePage);
 group.addEventListener('input', updatePage);
-
 practiceMode.addEventListener('change', updatePage);
 
-form.addEventListener('submit', function(event) {
-
+form.addEventListener('submit', async function(event) {
     event.preventDefault();
 
     const practice = practiceMode.checked;
 
-    if (!practice) {
+    const name = practice ? '' : fullName.value.trim();
+    const studyGroup = practice ? '' : group.value.trim();
+    const mode = practice ? 'practice' : 'exam';
 
-        if (!fullName.value.trim() || !group.value.trim()) {
-            message.textContent =
-                'Заповніть прізвище, ім’я та навчальну групу.';
-            return;
-        }
-
+    if (!practice && (!name || !studyGroup)) {
+        message.textContent =
+            'Заповніть прізвище, ім’я та навчальну групу.';
+        return;
     }
 
-    const participant = {
+    startButton.disabled = true;
+    startButton.textContent = 'ЗБЕРЕЖЕННЯ ДАНИХ...';
+    message.style.color = '#e4bd67';
+    message.textContent = 'Зачекайте, записуємо дані...';
 
-        mode: practice ? 'practice' : 'exam',
+    try {
+        const { data, error } = await db.rpc(
+            'create_math_exam_attempt',
+            {
+                p_full_name: name,
+                p_study_group: studyGroup,
+                p_mode: mode
+            }
+        );
 
-        fullName: practice
-            ? ''
-            : fullName.value.trim(),
+        if (error) {
+            throw error;
+        }
 
-        group: practice
-            ? ''
-            : group.value.trim(),
+        if (!data) {
+            throw new Error('Не отримано номер спроби.');
+        }
 
-        startedAt: new Date().toISOString(),
+        const participant = {
+            attemptId: data,
+            mode: mode,
+            fullName: name,
+            group: studyGroup,
+            startedAt: new Date().toISOString()
+        };
 
-        attemptId: crypto.randomUUID
-            ? crypto.randomUUID()
-            : Date.now().toString() +
-              Math.random().toString(36).slice(2)
+        sessionStorage.setItem(
+            'mathExamParticipant',
+            JSON.stringify(participant)
+        );
 
-    };
+        window.location.href = 'higher-math-exam.html';
 
-    sessionStorage.setItem(
-        'mathExamParticipant',
-        JSON.stringify(participant)
-    );
+    } catch (error) {
+        console.error('Помилка Supabase:', error);
 
-    window.location.href = 'higher-math-exam.html';
+        message.style.color = '#ff9999';
+        message.textContent =
+            'Не вдалося зберегти дані. Спробуйте ще раз.';
 
+        startButton.disabled = false;
+        startButton.textContent = practice
+            ? 'РОЗПОЧАТИ ПІДГОТОВКУ'
+            : 'РОЗПОЧАТИ ІСПИТ';
+    }
 });
 
 updatePage();
 
-</script>
 
 </body>
 </html>
