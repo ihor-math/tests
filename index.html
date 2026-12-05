@@ -289,20 +289,15 @@ footer {
     Електронна система оцінювання знань
     <br>
     Вища математика
+
 </footer>
 
+<!-- Підключення Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
 const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
-
 const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
-
-if (!window.supabase) {
-    throw new Error('Бібліотека Supabase не завантажилася.');
-}
-
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
 
 const form = document.getElementById('startForm');
 const fullName = document.getElementById('fullName');
@@ -312,6 +307,7 @@ const participantFields = document.getElementById('participantFields');
 const startButton = document.getElementById('startButton');
 const message = document.getElementById('message');
 
+// Перевірка заповнення полів
 function updatePage() {
     const practice = practiceMode.checked;
 
@@ -324,32 +320,33 @@ function updatePage() {
         startButton.textContent = 'РОЗПОЧАТИ ПІДГОТОВКУ';
     } else {
         const ready =
-            fullName.value.trim().length > 0 &&
-            group.value.trim().length > 0;
+            fullName.value.trim() !== '' &&
+            group.value.trim() !== '';
 
         startButton.disabled = !ready;
         startButton.textContent = 'РОЗПОЧАТИ ІСПИТ';
     }
 
     message.textContent = '';
+    message.style.color = '#ff9999';
 }
 
+// Активація кнопки під час введення
 fullName.addEventListener('input', updatePage);
 group.addEventListener('input', updatePage);
 practiceMode.addEventListener('change', updatePage);
 
+// Початок іспиту
 form.addEventListener('submit', async function(event) {
     event.preventDefault();
 
     const practice = practiceMode.checked;
-
     const name = practice ? '' : fullName.value.trim();
     const studyGroup = practice ? '' : group.value.trim();
     const mode = practice ? 'practice' : 'exam';
 
     if (!practice && (!name || !studyGroup)) {
-        message.textContent =
-            'Заповніть прізвище, ім’я та навчальну групу.';
+        message.textContent = 'Заповніть прізвище, ім’я та групу.';
         return;
     }
 
@@ -359,6 +356,15 @@ form.addEventListener('submit', async function(event) {
     message.textContent = 'Зачекайте, записуємо дані...';
 
     try {
+        if (!window.supabase) {
+            throw new Error('Бібліотека Supabase не завантажилася.');
+        }
+
+        const db = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
         const { data, error } = await db.rpc(
             'create_math_exam_attempt',
             {
@@ -368,13 +374,8 @@ form.addEventListener('submit', async function(event) {
             }
         );
 
-        if (error) {
-            throw error;
-        }
-
-        if (!data) {
-            throw new Error('Не отримано номер спроби.');
-        }
+        if (error) throw error;
+        if (!data) throw new Error('Не отримано ID спроби.');
 
         const participant = {
             attemptId: data,
@@ -392,11 +393,11 @@ form.addEventListener('submit', async function(event) {
         window.location.href = 'higher-math-exam.html';
 
     } catch (error) {
-        console.error('Помилка Supabase:', error);
+        console.error(error);
 
         message.style.color = '#ff9999';
         message.textContent =
-            'Не вдалося зберегти дані. Спробуйте ще раз.';
+            'Помилка збереження даних. Спробуйте ще раз.';
 
         startButton.disabled = false;
         startButton.textContent = practice
@@ -405,10 +406,10 @@ form.addEventListener('submit', async function(event) {
     }
 });
 
+// Початкова перевірка
 updatePage();
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
+</script>
 
 </body>
 </html>
+
