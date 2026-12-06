@@ -1,4 +1,4 @@
-
+html
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -16,7 +16,7 @@ body {
     min-height: 100vh;
     font-family: Arial, sans-serif;
     background:
-        radial-gradient(circle at top, #263d53 0%, #101923 65%);
+        radial-gradient(ellipse at top, #2a4259 0%, #0d141c 70%);
     color: #f1f3f5;
     display: flex;
     flex-direction: column;
@@ -25,7 +25,7 @@ body {
 header {
     text-align: center;
     padding: 30px 15px;
-    background: rgba(25,43,59,0.95);
+    background: rgba(20, 36, 50, 0.96);
     border-bottom: 3px solid #d5ad55;
 }
 
@@ -50,11 +50,11 @@ header p {
     max-width: 560px;
     margin: 45px auto;
     padding: 30px;
-    background: #1c2b39;
-    border: 1px solid #526477;
+    background: #172530;
+    border: 1px solid #4a5f72;
     border-top: 4px solid #d5ad55;
     border-radius: 16px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
 }
 
 h2 {
@@ -80,9 +80,9 @@ label.field-label {
 input[type="text"] {
     width: 100%;
     padding: 14px;
-    border: 1px solid #526477;
+    border: 1px solid #4a5f72;
     border-radius: 8px;
-    background: #101923;
+    background: #0d141c;
     color: white;
     font-size: 16px;
     outline: none;
@@ -90,7 +90,7 @@ input[type="text"] {
 
 input[type="text"]:focus {
     border-color: #e4bd67;
-    box-shadow: 0 0 0 2px rgba(228,189,103,0.15);
+    box-shadow: 0 0 0 2px rgba(228, 189, 103, 0.18);
 }
 
 input::placeholder {
@@ -103,8 +103,8 @@ input::placeholder {
     gap: 12px;
     margin-top: 25px;
     padding: 17px;
-    background: #243c52;
-    border: 1px solid #536b80;
+    background: #1e3346;
+    border: 1px solid #4a5f72;
     border-radius: 10px;
     cursor: pointer;
 }
@@ -137,7 +137,7 @@ input::placeholder {
     border: none;
     border-radius: 9px;
     background: #d5ad55;
-    color: #172635;
+    color: #0d141c;
     font-size: 17px;
     font-weight: bold;
     cursor: pointer;
@@ -145,8 +145,8 @@ input::placeholder {
 }
 
 .start-button:disabled {
-    background: #596a79;
-    color: #bdc6ce;
+    background: #4a5a68;
+    color: #a8b4be;
     cursor: not-allowed;
 }
 
@@ -177,8 +177,15 @@ footer {
     text-align: center;
     padding: 22px;
     color: #8795a2;
-    border-top: 1px solid #34495a;
+    border-top: 1px solid #2c3e4f;
     font-size: 13px;
+    line-height: 1.6;
+}
+
+footer .author {
+    margin-top: 6px;
+    color: #a8b4be;
+    font-size: 12px;
 }
 
 [hidden] {
@@ -289,7 +296,7 @@ footer {
     Електронна система оцінювання знань
     <br>
     Вища математика
-
+    <div class="author">Автор і розробник: Ігор Морміль</div>
 </footer>
 
 <!-- Підключення Supabase -->
@@ -412,4 +419,3 @@ updatePage();
 
 </body>
 </html>
-
