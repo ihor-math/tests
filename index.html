@@ -28,9 +28,13 @@ header {
     border-bottom: 3px solid #d5ad55;
 }
 
-header .symbol {
-    font-size: 38px;
-    color: #e4bd67;
+header .logo {
+    height: 2.5cm;   /* ≈ 2–3 см */
+    width: auto;
+    display: block;
+    margin: 0 auto;
+    background: transparent;
+    object-fit: contain;
 }
 
 header h1 {
@@ -201,6 +205,10 @@ footer .author {
         padding: 25px 12px;
     }
 
+    header .logo {
+        height: 2cm;
+    }
+
     .info {
         gap: 12px;
     }
@@ -211,7 +219,7 @@ footer .author {
 <body>
 
 <header>
-    <div class="symbol">∑</div>
+    <img src="static/gerb.jpg" alt="Герб" class="logo">
     <h1>ВИЩА МАТЕМАТИКА</h1>
     <p>Система проведення підсумкового іспиту</p>
 </header>
@@ -313,7 +321,6 @@ const participantFields = document.getElementById('participantFields');
 const startButton = document.getElementById('startButton');
 const message = document.getElementById('message');
 
-// Перевірка заповнення полів
 function updatePage() {
     const practice = practiceMode.checked;
 
@@ -337,12 +344,10 @@ function updatePage() {
     message.style.color = '#ff9999';
 }
 
-// Активація кнопки під час введення
 fullName.addEventListener('input', updatePage);
 group.addEventListener('input', updatePage);
 practiceMode.addEventListener('change', updatePage);
 
-// Початок іспиту
 form.addEventListener('submit', async function(event) {
     event.preventDefault();
 
@@ -412,7 +417,6 @@ form.addEventListener('submit', async function(event) {
     }
 });
 
-// Початкова перевірка
 updatePage();
 </script>
 
