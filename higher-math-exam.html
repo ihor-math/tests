@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -10,6 +9,10 @@
 <style>
 * {
     box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 body {
@@ -162,6 +165,103 @@ header p {
     transform: translateY(-2px);
 }
 
+/* Сторінка завдання */
+
+.question-number {
+    text-align: center;
+    color: #e4bd67;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.question-text {
+    font-size: 22px;
+    line-height: 1.5;
+    text-align: center;
+    margin: 25px 0;
+}
+
+.formula {
+    text-align: center;
+    font-size: 30px;
+    color: #ffffff;
+    margin: 30px 0;
+    font-weight: bold;
+}
+
+.answers-title {
+    color: #e4bd67;
+    font-size: 17px;
+    text-align: center;
+    margin: 30px 0 18px;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.answer-option {
+    min-height: 75px;
+    border: 2px solid #536b80;
+    border-radius: 10px;
+    background: #20394d;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 15px;
+    transition: .2s;
+}
+
+.answer-option:hover:not(:disabled) {
+    background: #31536d;
+    border-color: #e4bd67;
+    transform: translateY(-2px);
+}
+
+.answer-option:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.answer-option.correct {
+    background: #17613f;
+    border-color: #50d890;
+}
+
+.answer-option.wrong {
+    background: #742f35;
+    border-color: #ed7777;
+}
+
+.feedback {
+    display: none;
+    margin-top: 25px;
+    padding: 18px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.feedback.correct-feedback {
+    display: block;
+    background: #174b37;
+    border: 1px solid #50d890;
+    color: #9ff0c2;
+}
+
+.feedback.wrong-feedback {
+    display: block;
+    background: #512b30;
+    border: 1px solid #ed7777;
+    color: #ffb4b4;
+}
+
 footer {
     margin-top: auto;
     text-align: center;
@@ -186,6 +286,22 @@ footer {
         padding: 15px;
         font-size: 14px;
     }
+
+    .answers {
+        grid-template-columns: 1fr;
+    }
+
+    .answer-option {
+        min-height: 65px;
+    }
+
+    .formula {
+        font-size: 25px;
+    }
+
+    .question-text {
+        font-size: 19px;
+    }
 }
 </style>
 </head>
@@ -200,58 +316,82 @@ footer {
 
 <main class="container">
 
-    <div class="college">
-        ВІЙСЬКОВИЙ КОЛЕДЖ СЕРЖАНТСЬКОГО СКЛАДУ<br>
-        ХАРКІВСЬКОГО НАЦІОНАЛЬНОГО УНІВЕРСИТЕТУ
-        ПОВІТРЯНИХ СИЛ
-    </div>
+    <!-- ТИТУЛЬНА СТОРІНКА -->
+    <div id="titlePage">
 
-    <div class="separator"></div>
-
-    <h2 class="exam-title">
-        ЕКЗАМЕНАЦІЙНІ<br>
-        ТЕСТОВІ ЗАВДАННЯ
-    </h2>
-
-    <div class="subject">
-        з навчальної дисципліни<br>
-        «ВИЩА МАТЕМАТИКА»
-    </div>
-
-    <p class="subtitle">
-        для проведення підсумкового контролю
-    </p>
-
-    <div class="participant">
-        <div><strong>Курсант:</strong> <span id="cadetName">—</span></div>
-        <div><strong>Навчальна група:</strong> <span id="cadetGroup">—</span></div>
-    </div>
-
-    <div class="details">
-        <div><strong>Форма проведення:</strong> електронне тестування</div>
-        <div><strong>Час виконання:</strong> 60 хвилин</div>
-        <div><strong>Кількість завдань:</strong> 15</div>
-    </div>
-
-    <div class="approval">
-        <strong>Розглянуто на засіданні циклової комісії</strong><br><br>
-
-        Протокол № ______ від «___» __________ 2026 року
-
-        <div class="chairman">
-            Голова циклової комісії<br>
-            майор Іван Мер
+        <div class="college">
+            ВІЙСЬКОВИЙ КОЛЕДЖ СЕРЖАНТСЬКОГО СКЛАДУ<br>
+            ХАРКІВСЬКОГО НАЦІОНАЛЬНОГО УНІВЕРСИТЕТУ
+            ПОВІТРЯНИХ СИЛ
         </div>
 
-        <br>
-        «___» __________ 2026 року
+        <div class="separator"></div>
+
+        <h2 class="exam-title">
+            ЕКЗАМЕНАЦІЙНІ<br>
+            ТЕСТОВІ ЗАВДАННЯ
+        </h2>
+
+        <div class="subject">
+            з навчальної дисципліни<br>
+            «ВИЩА МАТЕМАТИКА»
+        </div>
+
+        <p class="subtitle">
+            для проведення підсумкового контролю
+        </p>
+
+        <div class="participant">
+            <div><strong>Курсант:</strong> <span id="cadetName">—</span></div>
+            <div><strong>Навчальна група:</strong> <span id="cadetGroup">—</span></div>
+        </div>
+
+        <div class="details">
+            <div><strong>Форма проведення:</strong> електронне тестування</div>
+            <div><strong>Час виконання:</strong> 60 хвилин</div>
+            <div><strong>Кількість завдань:</strong> 15</div>
+        </div>
+
+        <div class="approval">
+            <strong>Розглянуто на засіданні циклової комісії</strong><br><br>
+
+            Протокол № ______ від «___» __________ 2026 року
+
+            <div class="chairman">
+                Голова циклової комісії<br>
+                майор Іван Мер
+            </div>
+
+            <br>
+            «___» __________ 2026 року
+        </div>
+
+        <div class="separator"></div>
+
+        <button class="start-button" id="startExam">
+            ПОЧАТИ ІСПИТ
+        </button>
+
     </div>
 
-    <div class="separator"></div>
+    <!-- ПЕРШЕ ЗАВДАННЯ -->
+    <section id="questionPage" hidden>
 
-    <button class="start-button" id="startExam">
-        ПОЧАТИ ІСПИТ
-    </button>
+        <div class="question-number">ПИТАННЯ 1 ІЗ 15</div>
+
+        <div class="question-text" id="questionText"></div>
+
+        <div class="formula" id="complexNumber"></div>
+
+        <div class="answers-title">
+            ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+    </section>
 
 </main>
 
@@ -271,6 +411,8 @@ if (!participant) {
     alert('Спочатку необхідно пройти сторінку входу.');
     window.location.href = 'index.html';
 } else {
+
+    // Відображення даних учасника
     const participantBlock = document.querySelector('.participant');
 
     if (participant.mode === 'practice') {
@@ -282,6 +424,155 @@ if (!participant) {
         document.getElementById('cadetGroup').textContent =
             participant.group || '';
     }
+
+    // Кнопка початку іспиту
+    document.getElementById('startExam').addEventListener('click', function() {
+        document.getElementById('titlePage').hidden = true;
+        document.getElementById('questionPage').hidden = false;
+
+        generateQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
+
+
+// Форматування комплексного числа
+function formatComplex(a, b) {
+    let result = String(a);
+
+    if (b > 0) {
+        result += ' + ';
+    } else {
+        result += ' − ';
+    }
+
+    const absB = Math.abs(b);
+
+    if (absB === 1) {
+        result += 'i';
+    } else {
+        result += absB + 'i';
+    }
+
+    return result;
+}
+
+
+// Генерація першого завдання
+function generateQuestion() {
+
+    let a, b;
+
+    do {
+        a = Math.floor(Math.random() * 17) - 8;
+        b = Math.floor(Math.random() * 17) - 8;
+    } while (
+        a === 0 ||
+        b === 0 ||
+        a === b ||
+        a === -b
+    );
+
+    // Випадково обираємо тип завдання
+    const isConjugate = Math.random() < 0.5;
+
+    const questionText = document.getElementById('questionText');
+
+    if (isConjugate) {
+        questionText.textContent =
+            'Знайдіть число, спряжене з комплексним числом:';
+    } else {
+        questionText.textContent =
+            'Знайдіть число, протилежне до комплексного числа:';
+    }
+
+    document.getElementById('complexNumber').textContent =
+        'z = ' + formatComplex(a, b);
+
+    // Чотири можливі комбінації знаків
+    const options = [
+        { real: a, imag: b },
+        { real: a, imag: -b },
+        { real: -a, imag: b },
+        { real: -a, imag: -b }
+    ];
+
+    // Правильна відповідь
+    const correctReal = isConjugate ? a : -a;
+    const correctImag = -b;
+
+    const correctIndex = options.findIndex(option =>
+        option.real === correctReal &&
+        option.imag === correctImag
+    );
+
+    // Перемішування відповідей
+    for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+    }
+
+    const answersBlock = document.getElementById('answers');
+    const feedback = document.getElementById('feedback');
+
+    answersBlock.innerHTML = '';
+    feedback.className = 'feedback';
+    feedback.textContent = '';
+
+    const letters = ['А', 'Б', 'В', 'Г'];
+
+    // Створення кнопок відповідей
+    options.forEach((option, index) => {
+
+        const button = document.createElement('button');
+        button.className = 'answer-option';
+
+        button.textContent =
+            letters[index] + ')  ' +
+            formatComplex(option.real, option.imag);
+
+        button.addEventListener('click', function() {
+
+            const isCorrect =
+                option.real === correctReal &&
+                option.imag === correctImag;
+
+            // Блокуємо повторний вибір
+            const allButtons =
+                answersBlock.querySelectorAll('button');
+
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Підсвічуємо правильну відповідь
+            allButtons.forEach((btn, i) => {
+                if (
+                    options[i].real === correctReal &&
+                    options[i].imag === correctImag
+                ) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (isCorrect) {
+                feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+                feedback.className =
+                    'feedback correct-feedback';
+            } else {
+                button.classList.add('wrong');
+
+                feedback.textContent =
+                    '✗ Неправильно. Правильна відповідь: ' +
+                    formatComplex(correctReal, correctImag);
+
+                feedback.className =
+                    'feedback wrong-feedback';
+            }
+        });
+
+        answersBlock.appendChild(button);
+    });
 }
 </script>
 
