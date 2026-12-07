@@ -271,16 +271,18 @@ if (!participant) {
     alert('Спочатку необхідно пройти сторінку входу.');
     window.location.href = 'index.html';
 } else {
-    document.getElementById('cadetName').textContent =
-        participant.fullName || 'Тренувальний режим';
+    const participantBlock = document.querySelector('.participant');
 
-    document.getElementById('cadetGroup').textContent =
-        participant.group || 'Не зазначено';
+    if (participant.mode === 'practice') {
+        participantBlock.style.display = 'none';
+    } else {
+        document.getElementById('cadetName').textContent =
+            participant.fullName || '';
+
+        document.getElementById('cadetGroup').textContent =
+            participant.group || '';
+    }
 }
-
-document.getElementById('startExam').addEventListener('click', function() {
-    alert('Титульну сторінку завершено. Наступним етапом додамо 15 екзаменаційних завдань.');
-});
 </script>
 
 </body>
