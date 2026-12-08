@@ -395,6 +395,24 @@ footer {
 .next-button {
     margin-top: 25px;
 }
+/* Вибрана відповідь у режимі іспиту */
+.answer-option.selected {
+    border: 2px solid #e4bd67 !important;
+    background: linear-gradient(135deg, #304b60, #1b354b) !important;
+    box-shadow: 0 0 0 3px rgba(228, 189, 103, 0.2),
+                0 4px 12px rgba(0, 0, 0, 0.25);
+    transform: scale(1.02);
+    position: relative;
+}
+
+.answer-option.selected::after {
+    content: "✓";
+    color: #e4bd67;
+    font-size: 22px;
+    font-weight: bold;
+    margin-left: auto;
+}
+    
 @media (max-width: 600px) {
     .container {
         padding: 24px 17px;
