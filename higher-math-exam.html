@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Екзамен з вищої математики</title>
-  <!-- KaTeX для красивих формул -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <style>
@@ -137,7 +136,6 @@
       background: #edcb79;
       transform: translateY(-2px);
     }
-    /* ========== СТОРІНКА ЗАВДАННЯ ========== */
     .question-number {
       text-align: center;
       color: #e4bd67;
@@ -151,7 +149,6 @@
       text-align: center;
       margin: 25px 0;
     }
-    /* Формула комплексного числа */
     .formula {
       text-align: center;
       margin: 30px 0;
@@ -173,13 +170,11 @@
       text-align: center;
       margin: 30px 0 18px;
     }
-    /* Сітка відповідей */
     .answers {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 16px;
     }
-    /* Кнопка відповіді */
     .answer-option {
       display: flex;
       align-items: center;
@@ -204,7 +199,6 @@
       cursor: default;
       opacity: 1;
     }
-    /* Кольорові літери зліва */
     .answer-letter {
       flex-shrink: 0;
       width: 42px;
@@ -219,7 +213,6 @@
       border: 2px solid transparent;
       box-shadow: 0 3px 8px rgba(0,0,0,.25);
     }
-    /* Індивідуальні кольори для А Б В Г */
     .answer-option[data-letter="А"] .answer-letter {
       background: linear-gradient(145deg, #f0d28b, #d5ad55);
       border-color: #e8c56a;
@@ -256,7 +249,6 @@
       border-color: #e08bb5;
       background: #3a2a3d;
     }
-    /* Формула всередині кнопки */
     .answer-formula {
       flex: 1;
       display: flex;
@@ -266,7 +258,6 @@
       font-size: 1.15em;
       color: #f5f7fa;
     }
-    /* Стан правильно / неправильно */
     .answer-option.correct {
       background: #17613f !important;
       border-color: #50d890 !important;
@@ -287,7 +278,6 @@
       border-color: #ffb4b4 !important;
       color: #3a1215;
     }
-    /* Зворотний зв'язок */
     .feedback {
       display: none;
       margin-top: 25px;
@@ -321,13 +311,6 @@
       line-height: 1.6;
     }
     .answer-option.selected {
-      border-color: #e4bd67 !important;
-      background: #304b60 !important;
-      box-shadow: 0 0 0 2px rgba(228,189,103,.25);
-    }
-    .next-button { margin-top: 25px; }
-    /* Вибрана відповідь у режимі іспиту */
-    .answer-option.selected {
       border: 2px solid #e4bd67 !important;
       background: linear-gradient(135deg, #304b60, #1b354b) !important;
       box-shadow: 0 0 0 3px rgba(228, 189, 103, 0.2), 0 4px 12px rgba(0, 0, 0, 0.25);
@@ -341,7 +324,7 @@
       font-weight: bold;
       margin-left: auto;
     }
-    /* Канвас для комплексної площини */
+    .next-button { margin-top: 25px; }
     .plane-wrap {
       display: flex;
       justify-content: center;
@@ -478,7 +461,7 @@
     <section id="questionPage4" hidden>
       <div class="question-number">ПИТАННЯ 4 ІЗ 15</div>
       <div class="question-text" id="questionText4">
-       Обчисліть визначник
+        Визначник дорівнює:
       </div>
       <div class="formula" id="determinantFormula"></div>
       <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -486,6 +469,21 @@
       <div class="feedback" id="feedback4"></div>
       <button class="start-button next-button" id="nextQuestion4" hidden>
         ПЕРЕЙТИ ДО ПИТАННЯ 5 →
+      </button>
+    </section>
+
+    <!-- ПИТАННЯ 5 -->
+    <section id="questionPage5" hidden>
+      <div class="question-number">ПИТАННЯ 5 ІЗ 15</div>
+      <div class="question-text" id="questionText5">
+        Який із наведених добутків входить до правила трикутників (правила Саррюса) для обчислення заданого визначника?
+      </div>
+      <div class="formula" id="sarrusFormula"></div>
+      <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+      <div class="answers" id="answers5"></div>
+      <div class="feedback" id="feedback5"></div>
+      <button class="start-button next-button" id="nextQuestion5" hidden>
+        ПЕРЕЙТИ ДО ПИТАННЯ 6 →
       </button>
     </section>
   </main>
@@ -525,18 +523,12 @@
       });
     }
 
-    // ========== Формування LaTeX для комплексного числа ==========
     function toLatexComplex(a, b) {
       let imagPart;
-      if (b === 1) {
-        imagPart = '+ i';
-      } else if (b === -1) {
-        imagPart = '- i';
-      } else if (b > 0) {
-        imagPart = `+ ${b}i`;
-      } else {
-        imagPart = `- ${Math.abs(b)}i`;
-      }
+      if (b === 1) imagPart = '+ i';
+      else if (b === -1) imagPart = '- i';
+      else if (b > 0) imagPart = `+ ${b}i`;
+      else imagPart = `- ${Math.abs(b)}i`;
       if (a === 0) {
         if (b === 1) return 'i';
         if (b === -1) return '-i';
@@ -547,10 +539,7 @@
 
     function renderMath(element, latex) {
       if (window.katex) {
-        katex.render(latex, element, {
-          throwOnError: false,
-          displayMode: false
-        });
+        katex.render(latex, element, { throwOnError: false, displayMode: false });
       } else {
         element.textContent = latex;
       }
@@ -566,15 +555,12 @@
 
       const isConjugate = Math.random() < 0.5;
       const questionText = document.getElementById('questionText');
-      if (isConjugate) {
-        questionText.textContent = 'Знайдіть число, спряжене з комплексним числом:';
-      } else {
-        questionText.textContent = 'Знайдіть число, протилежне до комплексного числа:';
-      }
+      questionText.textContent = isConjugate
+        ? 'Знайдіть число, спряжене з комплексним числом:'
+        : 'Знайдіть число, протилежне до комплексного числа:';
 
       const formulaEl = document.getElementById('complexNumber');
-      const latexZ = `z = ${toLatexComplex(a, b)}`;
-      renderMath(formulaEl, latexZ);
+      renderMath(formulaEl, `z = ${toLatexComplex(a, b)}`);
 
       const options = [
         { real: a, imag: b },
@@ -582,7 +568,6 @@
         { real: -a, imag: b },
         { real: -a, imag: -b }
       ];
-
       const correctReal = isConjugate ? a : -a;
       const correctImag = -b;
 
@@ -617,22 +602,14 @@
         button.addEventListener('click', function() {
           const isCorrect = option.real === correctReal && option.imag === correctImag;
           const allButtons = answersBlock.querySelectorAll('button');
-          allButtons.forEach(btn => { btn.disabled = true; });
+          allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
 
-          const savedAnswers = JSON.parse(
-            sessionStorage.getItem('mathExamAnswers') || '{}'
-          );
-          savedAnswers[1] = {
-            letter: letters[index],
-            real: option.real,
-            imag: option.imag
-          };
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[1] = { letter: letters[index], real: option.real, imag: option.imag };
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
-          const feedback = document.getElementById('feedback');
           const nextButton = document.getElementById('nextQuestion');
-
           if (participant.mode === 'practice') {
             allButtons.forEach((btn, i) => {
               if (options[i].real === correctReal && options[i].imag === correctImag) {
@@ -661,7 +638,6 @@
       });
     }
 
-    // ========== ПЕРЕХІД ДО ПИТАННЯ 2 ==========
     document.getElementById('nextQuestion').addEventListener('click', function() {
       document.getElementById('questionPage').hidden = true;
       document.getElementById('questionPage2').hidden = false;
@@ -669,7 +645,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // ========== ПИТАННЯ 2: канвас + модуль ==========
+    // ========== ПИТАННЯ 2 ==========
     function generateQuestion2() {
       let x, y;
       do {
@@ -678,41 +654,23 @@
       } while (x === 0 && y === 0);
 
       const correctMod = Math.sqrt(x * x + y * y);
-      let correctLatex;
-      if (Number.isInteger(correctMod)) {
-        correctLatex = String(correctMod);
-      } else {
-        const sq = x * x + y * y;
-        correctLatex = `\\sqrt{${sq}}`;
-      }
+      let correctLatex = Number.isInteger(correctMod) ? String(correctMod) : `\\sqrt{${x * x + y * y}}`;
 
       drawComplexPlane(x, y);
 
-      const wrongSet = new Set();
-      wrongSet.add(correctLatex);
-
+      const wrongSet = new Set([correctLatex]);
       const sumAbs = Math.abs(x) + Math.abs(y);
-      if (sumAbs !== correctMod) {
-        wrongSet.add(String(sumAbs));
-      }
+      if (sumAbs !== correctMod) wrongSet.add(String(sumAbs));
       const otherSq = Math.max(1, Math.abs(x * x + y * y - (Math.random() < 0.5 ? 1 : 2)));
-      if (otherSq !== x * x + y * y) {
-        wrongSet.add(`\\sqrt{${otherSq}}`);
-      }
+      if (otherSq !== x * x + y * y) wrongSet.add(`\\sqrt{${otherSq}}`);
+
       while (wrongSet.size < 4) {
         const rx = Math.floor(Math.random() * 11) - 5;
         const ry = Math.floor(Math.random() * 11) - 5;
         if (rx === 0 && ry === 0) continue;
         const m = Math.sqrt(rx * rx + ry * ry);
-        let latex;
-        if (Number.isInteger(m)) {
-          latex = String(m);
-        } else {
-          latex = `\\sqrt{${rx * rx + ry * ry}}`;
-        }
-        if (!wrongSet.has(latex)) {
-          wrongSet.add(latex);
-        }
+        const latex = Number.isInteger(m) ? String(m) : `\\sqrt{${rx * rx + ry * ry}}`;
+        wrongSet.add(latex);
       }
 
       const options = Array.from(wrongSet);
@@ -747,27 +705,17 @@
         button.addEventListener('click', function() {
           const isCorrect = latex === correctLatex;
           const allButtons = answersBlock.querySelectorAll('button');
-          allButtons.forEach(btn => { btn.disabled = true; });
+          allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
 
-          const savedAnswers = JSON.parse(
-            sessionStorage.getItem('mathExamAnswers') || '{}'
-          );
-          savedAnswers[2] = {
-            letter: letters[index],
-            value: latex,
-            correct: correctLatex,
-            point: { x, y }
-          };
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[2] = { letter: letters[index], value: latex, correct: correctLatex, point: { x, y } };
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion2');
-
           if (participant.mode === 'practice') {
             allButtons.forEach((btn, i) => {
-              if (options[i] === correctLatex) {
-                btn.classList.add('correct');
-              }
+              if (options[i] === correctLatex) btn.classList.add('correct');
             });
             if (isCorrect) {
               feedback.textContent = '✓ Правильно! Відповідь зараховано.';
@@ -796,8 +744,7 @@
       const ctx = canvas.getContext('2d');
       const size = 420;
       const margin = 40;
-      const gridSize = size - 2 * margin;
-      const cell = gridSize / 12;
+      const cell = (size - 2 * margin) / 12;
       const originX = margin + 6 * cell;
       const originY = margin + 6 * cell;
 
@@ -809,26 +756,14 @@
       ctx.lineWidth = 1;
       for (let i = 0; i <= 12; i++) {
         const pos = margin + i * cell;
-        ctx.beginPath();
-        ctx.moveTo(pos, margin);
-        ctx.lineTo(pos, size - margin);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(margin, pos);
-        ctx.lineTo(size - margin, pos);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pos, margin); ctx.lineTo(pos, size - margin); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(margin, pos); ctx.lineTo(size - margin, pos); ctx.stroke();
       }
 
       ctx.strokeStyle = '#8aa0b5';
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(margin, originY);
-      ctx.lineTo(size - margin, originY);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(originX, margin);
-      ctx.lineTo(originX, size - margin);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(margin, originY); ctx.lineTo(size - margin, originY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(originX, margin); ctx.lineTo(originX, size - margin); ctx.stroke();
 
       const arrowX = originX + 6 * cell;
       ctx.fillStyle = '#e4bd67';
@@ -838,8 +773,6 @@
       ctx.lineTo(arrowX - 4, originY + 7);
       ctx.closePath();
       ctx.fill();
-
-      ctx.fillStyle = '#e4bd67';
       ctx.font = 'bold 15px Arial';
       ctx.textAlign = 'left';
       ctx.fillText('Re z', arrowX - 8, originY + 22);
@@ -851,7 +784,6 @@
       ctx.lineTo(originX + 7, arrowY + 4);
       ctx.closePath();
       ctx.fill();
-
       ctx.textAlign = 'right';
       ctx.fillText('Im z', originX - 12, arrowY + 6);
 
@@ -861,10 +793,8 @@
       ctx.textBaseline = 'middle';
       for (let i = -6; i <= 5; i++) {
         if (i === 0) continue;
-        const gx = originX + i * cell;
-        const gy = originY - i * cell;
-        ctx.fillText(String(i), gx, originY + 16);
-        ctx.fillText(String(i), originX - 16, gy);
+        ctx.fillText(String(i), originX + i * cell, originY + 16);
+        ctx.fillText(String(i), originX - 16, originY - i * cell);
       }
       ctx.fillText('0', originX - 12, originY + 16);
 
@@ -882,14 +812,8 @@
       ctx.fillStyle = '#50d890';
       ctx.beginPath();
       ctx.moveTo(endX, endY);
-      ctx.lineTo(
-        endX - 12 * Math.cos(angle - 0.4),
-        endY + 12 * Math.sin(angle - 0.4)
-      );
-      ctx.lineTo(
-        endX - 12 * Math.cos(angle + 0.4),
-        endY + 12 * Math.sin(angle + 0.4)
-      );
+      ctx.lineTo(endX - 12 * Math.cos(angle - 0.4), endY + 12 * Math.sin(angle - 0.4));
+      ctx.lineTo(endX - 12 * Math.cos(angle + 0.4), endY + 12 * Math.sin(angle + 0.4));
       ctx.closePath();
       ctx.fill();
 
@@ -902,7 +826,6 @@
       ctx.stroke();
     }
 
-    // ========== ПЕРЕХІД ДО ПИТАННЯ 3 ==========
     document.getElementById('nextQuestion2').addEventListener('click', function() {
       document.getElementById('questionPage2').hidden = true;
       document.getElementById('questionPage3').hidden = false;
@@ -910,7 +833,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // ========== ПИТАННЯ 3: дійсна частина добутку ==========
+    // ========== ПИТАННЯ 3 ==========
     function generateQuestion3() {
       let a, b, c, d;
       do {
@@ -921,35 +844,19 @@
       } while (a === 0 || b === 0 || c === 0 || d === 0);
 
       const correct = a * c - b * d;
-
-      const candidates = new Set();
-      candidates.add(correct);
-      candidates.add(a * c + b * d);
-      candidates.add(a * d + b * c);
-      candidates.add(a * d - b * c);
-      candidates.add(-(a * c - b * d));
-      candidates.add(a * c);
-      candidates.add(-b * d);
-
+      const candidates = new Set([correct, a*c + b*d, a*d + b*c, a*d - b*c, -(a*c - b*d), a*c, -b*d]);
       while (candidates.size < 4) {
         const delta = Math.floor(Math.random() * 11) - 5;
-        if (delta !== 0) {
-          candidates.add(correct + delta);
-        }
+        if (delta !== 0) candidates.add(correct + delta);
       }
-
       const options = Array.from(candidates).slice(0, 4);
       for (let i = options.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [options[i], options[j]] = [options[j], options[i]];
       }
 
-      document.getElementById('questionText3').textContent =
-        'Дійсною частиною добутку комплексних чисел буде:';
-
-      const formulaEl = document.getElementById('productFormula');
-      const latex = `(${toLatexComplex(a, b)}) \\cdot (${toLatexComplex(c, d)})`;
-      renderMath(formulaEl, latex);
+      document.getElementById('questionText3').textContent = 'Дійсною частиною добутку комплексних чисел буде:';
+      renderMath(document.getElementById('productFormula'), `(${toLatexComplex(a, b)}) \\cdot (${toLatexComplex(c, d)})`);
 
       const answersBlock = document.getElementById('answers3');
       const feedback = document.getElementById('feedback3');
@@ -977,27 +884,17 @@
         button.addEventListener('click', function() {
           const isCorrect = value === correct;
           const allButtons = answersBlock.querySelectorAll('button');
-          allButtons.forEach(btn => { btn.disabled = true; });
+          allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
 
-          const savedAnswers = JSON.parse(
-            sessionStorage.getItem('mathExamAnswers') || '{}'
-          );
-          savedAnswers[3] = {
-            letter: letters[index],
-            value: value,
-            correct: correct,
-            numbers: { a, b, c, d }
-          };
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[3] = { letter: letters[index], value, correct, numbers: { a, b, c, d } };
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion3');
-
           if (participant.mode === 'practice') {
             allButtons.forEach((btn, i) => {
-              if (options[i] === correct) {
-                btn.classList.add('correct');
-              }
+              if (options[i] === correct) btn.classList.add('correct');
             });
             if (isCorrect) {
               feedback.textContent = '✓ Правильно! Відповідь зараховано.';
@@ -1018,7 +915,6 @@
       });
     }
 
-    // ========== ПЕРЕХІД ДО ПИТАННЯ 4 ==========
     document.getElementById('nextQuestion3').addEventListener('click', function() {
       document.getElementById('questionPage3').hidden = true;
       document.getElementById('questionPage4').hidden = false;
@@ -1026,49 +922,31 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // ========== ПИТАННЯ 4: визначник 2×2 ==========
+    // ========== ПИТАННЯ 4 ==========
     function generateQuestion4() {
       let a, b, c, d;
       do {
-        a = Math.floor(Math.random() * 13) - 6; // -6 … 6
+        a = Math.floor(Math.random() * 13) - 6;
         b = Math.floor(Math.random() * 13) - 6;
         c = Math.floor(Math.random() * 13) - 6;
         d = Math.floor(Math.random() * 13) - 6;
       } while (a === 0 || b === 0 || c === 0 || d === 0);
 
-      // Визначник = ad − bc
       const correct = a * d - b * c;
-
-      // Типові помилки
-      const candidates = new Set();
-      candidates.add(correct);
-      candidates.add(a * d + b * c);     // плюс замість мінус
-      candidates.add(b * c - a * d);     // навпаки
-      candidates.add(a * b - c * d);
-      candidates.add(a * c - b * d);
-      candidates.add(a + d - b - c);
-      candidates.add(a * d);
-      candidates.add(-(a * d - b * c));
-
+      const candidates = new Set([correct, a*d + b*c, b*c - a*d, a*b - c*d, a*c - b*d, a + d - b - c, a*d, -correct]);
       while (candidates.size < 4) {
         const delta = Math.floor(Math.random() * 9) - 4;
-        if (delta !== 0) {
-          candidates.add(correct + delta);
-        }
+        if (delta !== 0) candidates.add(correct + delta);
       }
-
       const options = Array.from(candidates).slice(0, 4);
       for (let i = options.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [options[i], options[j]] = [options[j], options[i]];
       }
 
-      // Формула визначника
-      const formulaEl = document.getElementById('determinantFormula');
-      const latex = `\\begin{vmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{vmatrix}`;
-      renderMath(formulaEl, latex);
+      renderMath(document.getElementById('determinantFormula'),
+        `\\begin{vmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{vmatrix}`);
 
-      // Варіанти
       const answersBlock = document.getElementById('answers4');
       const feedback = document.getElementById('feedback4');
       answersBlock.innerHTML = '';
@@ -1095,27 +973,17 @@
         button.addEventListener('click', function() {
           const isCorrect = value === correct;
           const allButtons = answersBlock.querySelectorAll('button');
-          allButtons.forEach(btn => { btn.disabled = true; });
+          allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
 
-          const savedAnswers = JSON.parse(
-            sessionStorage.getItem('mathExamAnswers') || '{}'
-          );
-          savedAnswers[4] = {
-            letter: letters[index],
-            value: value,
-            correct: correct,
-            matrix: [[a, b], [c, d]]
-          };
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[4] = { letter: letters[index], value, correct, matrix: [[a,b],[c,d]] };
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion4');
-
           if (participant.mode === 'practice') {
             allButtons.forEach((btn, i) => {
-              if (options[i] === correct) {
-                btn.classList.add('correct');
-              }
+              if (options[i] === correct) btn.classList.add('correct');
             });
             if (isCorrect) {
               feedback.textContent = '✓ Правильно! Відповідь зараховано.';
@@ -1136,9 +1004,189 @@
       });
     }
 
-    // Кнопка "наступне" для питання 4 (поки заглушка)
     document.getElementById('nextQuestion4').addEventListener('click', function() {
-      alert('Відповідь на питання 4 збережена. Наступним кроком підключимо питання 5.');
+      document.getElementById('questionPage4').hidden = true;
+      document.getElementById('questionPage5').hidden = false;
+      generateQuestion5();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ========== ПИТАННЯ 5: правило Саррюса ==========
+    function generateQuestion5() {
+      // Генеруємо матрицю 3×3 з ненульовими елементами від -6 до 6
+      let m = [];
+      do {
+        m = [];
+        for (let i = 0; i < 3; i++) {
+          m[i] = [];
+          for (let j = 0; j < 3; j++) {
+            let val;
+            do {
+              val = Math.floor(Math.random() * 13) - 6;
+            } while (val === 0);
+            m[i][j] = val;
+          }
+        }
+      } while (false); // просто генеруємо один раз
+
+      // Усі 6 добутків правила Саррюса
+      const sarrusProducts = [
+        [m[0][0], m[1][1], m[2][2]], // головна діагональ
+        [m[0][1], m[1][2], m[2][0]], // 
+        [m[0][2], m[1][0], m[2][1]], // 
+        [m[0][2], m[1][1], m[2][0]], // побічна
+        [m[0][0], m[1][2], m[2][1]], // 
+        [m[0][1], m[1][0], m[2][2]]  // 
+      ];
+
+      // Вибираємо випадковий правильний добуток
+      const correctProduct = sarrusProducts[Math.floor(Math.random() * sarrusProducts.length)];
+
+      // Функція красивого запису добутку
+      function formatProduct(arr) {
+        return arr.map(n => {
+          if (n < 0) return `(${n})`;
+          return String(n);
+        }).join(' · ');
+      }
+
+      const correctStr = formatProduct(correctProduct);
+
+      // Генеруємо неправильні добутки (які НЕ входять у правило Саррюса)
+      const wrongSet = new Set();
+      wrongSet.add(correctStr);
+
+      // Типові неправильні комбінації
+      const possibleWrong = [
+        [m[0][0], m[1][0], m[2][0]], // перший стовпець
+        [m[0][1], m[1][1], m[2][1]], // другий
+        [m[0][2], m[1][2], m[2][2]], // третій
+        [m[0][0], m[0][1], m[0][2]], // перший рядок
+        [m[1][0], m[1][1], m[1][2]],
+        [m[2][0], m[2][1], m[2][2]],
+        [m[0][0], m[1][1], m[2][0]],
+        [m[0][0], m[1][0], m[2][2]],
+        [m[0][1], m[1][1], m[2][2]],
+        [m[0][2], m[1][2], m[2][1]],
+        [m[0][0], m[1][2], m[2][0]],
+        [m[0][1], m[1][2], m[2][1]],
+        [m[0][2], m[1][1], m[2][2]],
+        [m[0][0], m[1][1], m[1][2]],
+        [m[0][1], m[1][0], m[2][1]]
+      ];
+
+      for (const p of possibleWrong) {
+        const str = formatProduct(p);
+        // Перевіряємо, щоб цей добуток реально не був у списку Саррюса
+        const isReallySarrus = sarrusProducts.some(sp => 
+          sp[0] === p[0] && sp[1] === p[1] && sp[2] === p[2]
+        );
+        if (!isReallySarrus) {
+          wrongSet.add(str);
+        }
+        if (wrongSet.size >= 8) break; // запас
+      }
+
+      // Якщо раптом мало — додаємо випадкові
+      while (wrongSet.size < 4) {
+        const p = [
+          m[Math.floor(Math.random()*3)][Math.floor(Math.random()*3)],
+          m[Math.floor(Math.random()*3)][Math.floor(Math.random()*3)],
+          m[Math.floor(Math.random()*3)][Math.floor(Math.random()*3)]
+        ];
+        const str = formatProduct(p);
+        const isReallySarrus = sarrusProducts.some(sp => 
+          sp[0] === p[0] && sp[1] === p[1] && sp[2] === p[2]
+        );
+        if (!isReallySarrus) wrongSet.add(str);
+      }
+
+      const options = Array.from(wrongSet).slice(0, 4);
+      // Гарантуємо, що правильний є
+      if (!options.includes(correctStr)) {
+        options[0] = correctStr;
+      }
+
+      // Перемішуємо
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      // Відображаємо визначник
+      const latex = `\\begin{vmatrix}
+        ${m[0][0]} & ${m[0][1]} & ${m[0][2]} \\\\
+        ${m[1][0]} & ${m[1][1]} & ${m[1][2]} \\\\
+        ${m[2][0]} & ${m[2][1]} & ${m[2][2]}
+      \\end{vmatrix}`;
+      renderMath(document.getElementById('sarrusFormula'), latex);
+
+      // Варіанти відповідей
+      const answersBlock = document.getElementById('answers5');
+      const feedback = document.getElementById('feedback5');
+      answersBlock.innerHTML = '';
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+
+      const letters = ['А', 'Б', 'В', 'Г'];
+      options.forEach((str, index) => {
+        const button = document.createElement('button');
+        button.className = 'answer-option';
+        button.dataset.letter = letters[index];
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'answer-letter';
+        letterSpan.textContent = letters[index];
+
+        const formulaSpan = document.createElement('span');
+        formulaSpan.className = 'answer-formula';
+        formulaSpan.textContent = str;
+
+        button.appendChild(letterSpan);
+        button.appendChild(formulaSpan);
+
+        button.addEventListener('click', function() {
+          const isCorrect = str === correctStr;
+          const allButtons = answersBlock.querySelectorAll('button');
+          allButtons.forEach(btn => btn.disabled = true);
+          button.classList.add('selected');
+
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[5] = {
+            letter: letters[index],
+            value: str,
+            correct: correctStr,
+            matrix: m
+          };
+          sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+          const nextButton = document.getElementById('nextQuestion5');
+          if (participant.mode === 'practice') {
+            allButtons.forEach((btn, i) => {
+              if (options[i] === correctStr) btn.classList.add('correct');
+            });
+            if (isCorrect) {
+              feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+              feedback.className = 'feedback correct-feedback';
+            } else {
+              button.classList.remove('selected');
+              button.classList.add('wrong');
+              feedback.innerHTML = `✗ Неправильно. Правильна відповідь: <strong>${correctStr}</strong>`;
+              feedback.className = 'feedback wrong-feedback';
+            }
+          } else {
+            feedback.className = 'feedback';
+            feedback.textContent = '';
+          }
+          nextButton.hidden = false;
+        });
+        answersBlock.appendChild(button);
+      });
+    }
+
+    // Кнопка "наступне" для питання 5
+    document.getElementById('nextQuestion5').addEventListener('click', function() {
+      alert('Відповідь на питання 5 збережена. Наступним кроком підключимо питання 6.');
     });
   </script>
 </body>
