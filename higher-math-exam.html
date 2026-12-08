@@ -1,10 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Екзамен з вищої математики</title>
+
+<!-- KaTeX для красивих формул -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 
 <style>
 * {
@@ -165,7 +168,7 @@ header p {
     transform: translateY(-2px);
 }
 
-/* Сторінка завдання */
+/* ========== СТОРІНКА ЗАВДАННЯ ========== */
 
 .question-number {
     text-align: center;
@@ -182,12 +185,22 @@ header p {
     margin: 25px 0;
 }
 
+/* Формула комплексного числа */
 .formula {
     text-align: center;
-    font-size: 30px;
-    color: #ffffff;
     margin: 30px 0;
-    font-weight: bold;
+    padding: 18px 24px;
+    background: linear-gradient(145deg, #1a2f40, #152532);
+    border: 1px solid #4a6a82;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    font-size: 1.9em;
+    color: #f8f4e8;
+}
+
+.formula .katex {
+    font-size: 1.15em;
+    color: #f8f4e8;
 }
 
 .answers-title {
@@ -197,29 +210,34 @@ header p {
     margin: 30px 0 18px;
 }
 
+/* Сітка відповідей */
 .answers {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
+    gap: 16px;
 }
 
+/* Кнопка відповіді */
 .answer-option {
-    min-height: 75px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 78px;
     border: 2px solid #536b80;
-    border-radius: 10px;
-    background: #20394d;
-    color: white;
-    font-size: 20px;
-    font-weight: bold;
+    border-radius: 14px;
+    background: #1e3346;
+    color: #f1f3f5;
+    font-size: 1.25em;
+    font-weight: 600;
     cursor: pointer;
-    padding: 15px;
-    transition: .2s;
+    padding: 14px 18px;
+    transition: all 0.22s ease;
+    text-align: left;
 }
 
 .answer-option:hover:not(:disabled) {
-    background: #31536d;
-    border-color: #e4bd67;
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.3);
 }
 
 .answer-option:disabled {
@@ -227,16 +245,109 @@ header p {
     opacity: 1;
 }
 
+/* Кольорові літери зліва */
+.answer-letter {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.15em;
+    font-weight: 800;
+    color: #0d141c;
+    border: 2px solid transparent;
+    box-shadow: 0 3px 8px rgba(0,0,0,.25);
+}
+
+/* Індивідуальні кольори для А Б В Г */
+.answer-option[data-letter="А"] .answer-letter {
+    background: linear-gradient(145deg, #f0d28b, #d5ad55);
+    border-color: #e8c56a;
+}
+.answer-option[data-letter="А"] {
+    border-color: #8a7340;
+}
+.answer-option[data-letter="А"]:hover:not(:disabled) {
+    border-color: #e4bd67;
+    background: #243d52;
+}
+
+.answer-option[data-letter="Б"] .answer-letter {
+    background: linear-gradient(145deg, #7dd3c0, #3a9b8a);
+    border-color: #5ec4b0;
+}
+.answer-option[data-letter="Б"] {
+    border-color: #3a6b62;
+}
+.answer-option[data-letter="Б"]:hover:not(:disabled) {
+    border-color: #5ec4b0;
+    background: #1f3d45;
+}
+
+.answer-option[data-letter="В"] .answer-letter {
+    background: linear-gradient(145deg, #9bb8ff, #5b7fd6);
+    border-color: #7a9aef;
+}
+.answer-option[data-letter="В"] {
+    border-color: #3d547a;
+}
+.answer-option[data-letter="В"]:hover:not(:disabled) {
+    border-color: #7a9aef;
+    background: #243552;
+}
+
+.answer-option[data-letter="Г"] .answer-letter {
+    background: linear-gradient(145deg, #f0a8c8, #d46b9a);
+    border-color: #e08bb5;
+}
+.answer-option[data-letter="Г"] {
+    border-color: #6b3d55;
+}
+.answer-option[data-letter="Г"]:hover:not(:disabled) {
+    border-color: #e08bb5;
+    background: #3a2a3d;
+}
+
+/* Формула всередині кнопки */
+.answer-formula {
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.answer-formula .katex {
+    font-size: 1.15em;
+    color: #f5f7fa;
+}
+
+/* Стан правильно / неправильно */
 .answer-option.correct {
-    background: #17613f;
-    border-color: #50d890;
+    background: #17613f !important;
+    border-color: #50d890 !important;
+    box-shadow: 0 0 0 2px rgba(80, 216, 144, 0.35);
+}
+
+.answer-option.correct .answer-letter {
+    background: #50d890 !important;
+    border-color: #9ff0c2 !important;
+    color: #0a2e1c;
 }
 
 .answer-option.wrong {
-    background: #742f35;
-    border-color: #ed7777;
+    background: #742f35 !important;
+    border-color: #ed7777 !important;
+    box-shadow: 0 0 0 2px rgba(237, 119, 119, 0.3);
 }
 
+.answer-option.wrong .answer-letter {
+    background: #ed7777 !important;
+    border-color: #ffb4b4 !important;
+    color: #3a1215;
+}
+
+/* Зворотний зв'язок */
 .feedback {
     display: none;
     margin-top: 25px;
@@ -262,6 +373,10 @@ header p {
     color: #ffb4b4;
 }
 
+.feedback .katex {
+    font-size: 1.1em;
+}
+
 footer {
     margin-top: auto;
     text-align: center;
@@ -272,7 +387,7 @@ footer {
     line-height: 1.6;
 }
 
-@media(max-width: 600px) {
+@media (max-width: 600px) {
     .container {
         padding: 24px 17px;
         margin: 22px auto;
@@ -292,11 +407,20 @@ footer {
     }
 
     .answer-option {
-        min-height: 65px;
+        min-height: 68px;
+        padding: 12px 14px;
+        gap: 12px;
+    }
+
+    .answer-letter {
+        width: 38px;
+        height: 38px;
+        font-size: 1.05em;
     }
 
     .formula {
-        font-size: 25px;
+        font-size: 1.55em;
+        padding: 14px 16px;
     }
 
     .question-text {
@@ -412,7 +536,6 @@ if (!participant) {
     window.location.href = 'index.html';
 } else {
 
-    // Відображення даних учасника
     const participantBlock = document.querySelector('.participant');
 
     if (participant.mode === 'practice') {
@@ -425,36 +548,62 @@ if (!participant) {
             participant.group || '';
     }
 
-    // Кнопка початку іспиту
     document.getElementById('startExam').addEventListener('click', function() {
         document.getElementById('titlePage').hidden = true;
         document.getElementById('questionPage').hidden = false;
 
-        generateQuestion();
+        // Чекаємо, поки KaTeX завантажиться
+        const tryGenerate = () => {
+            if (window.katex) {
+                generateQuestion();
+            } else {
+                setTimeout(tryGenerate, 50);
+            }
+        };
+        tryGenerate();
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 }
 
 
-// Форматування комплексного числа
-function formatComplex(a, b) {
-    let result = String(a);
+// ========== Формування LaTeX для комплексного числа ==========
+function toLatexComplex(a, b) {
+    // a + bi  →  LaTeX
+    let imagPart;
 
-    if (b > 0) {
-        result += ' + ';
+    if (b === 1) {
+        imagPart = '+ i';
+    } else if (b === -1) {
+        imagPart = '- i';
+    } else if (b > 0) {
+        imagPart = `+ ${b}i`;
     } else {
-        result += ' − ';
+        imagPart = `- ${Math.abs(b)}i`;
     }
 
-    const absB = Math.abs(b);
-
-    if (absB === 1) {
-        result += 'i';
-    } else {
-        result += absB + 'i';
+    // якщо дійсна частина 0 — показуємо тільки уявну
+    if (a === 0) {
+        if (b === 1) return 'i';
+        if (b === -1) return '-i';
+        return `${b}i`;
     }
 
-    return result;
+    return `${a} ${imagPart}`;
+}
+
+
+// Рендер формули через KaTeX
+function renderMath(element, latex) {
+    if (window.katex) {
+        katex.render(latex, element, {
+            throwOnError: false,
+            displayMode: false
+        });
+    } else {
+        // запасний варіант, якщо KaTeX ще не готовий
+        element.textContent = latex;
+    }
 }
 
 
@@ -473,7 +622,6 @@ function generateQuestion() {
         a === -b
     );
 
-    // Випадково обираємо тип завдання
     const isConjugate = Math.random() < 0.5;
 
     const questionText = document.getElementById('questionText');
@@ -486,14 +634,16 @@ function generateQuestion() {
             'Знайдіть число, протилежне до комплексного числа:';
     }
 
-    document.getElementById('complexNumber').textContent =
-        'z = ' + formatComplex(a, b);
+    // Красива формула z = a + bi
+    const formulaEl = document.getElementById('complexNumber');
+    const latexZ = `z = ${toLatexComplex(a, b)}`;
+    renderMath(formulaEl, latexZ);
 
-    // Чотири можливі комбінації знаків
+    // Чотири варіанти
     const options = [
-        { real: a, imag: b },
-        { real: a, imag: -b },
-        { real: -a, imag: b },
+        { real: a,  imag:  b },
+        { real: a,  imag: -b },
+        { real: -a, imag:  b },
         { real: -a, imag: -b }
     ];
 
@@ -501,12 +651,7 @@ function generateQuestion() {
     const correctReal = isConjugate ? a : -a;
     const correctImag = -b;
 
-    const correctIndex = options.findIndex(option =>
-        option.real === correctReal &&
-        option.imag === correctImag
-    );
-
-    // Перемішування відповідей
+    // Перемішування
     for (let i = options.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [options[i], options[j]] = [options[j], options[i]];
@@ -521,15 +666,24 @@ function generateQuestion() {
 
     const letters = ['А', 'Б', 'В', 'Г'];
 
-    // Створення кнопок відповідей
     options.forEach((option, index) => {
 
         const button = document.createElement('button');
         button.className = 'answer-option';
+        button.dataset.letter = letters[index];
 
-        button.textContent =
-            letters[index] + ')  ' +
-            formatComplex(option.real, option.imag);
+        // Літера зліва
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'answer-letter';
+        letterSpan.textContent = letters[index];
+
+        // Формула справа
+        const formulaSpan = document.createElement('span');
+        formulaSpan.className = 'answer-formula';
+        renderMath(formulaSpan, toLatexComplex(option.real, option.imag));
+
+        button.appendChild(letterSpan);
+        button.appendChild(formulaSpan);
 
         button.addEventListener('click', function() {
 
@@ -537,15 +691,13 @@ function generateQuestion() {
                 option.real === correctReal &&
                 option.imag === correctImag;
 
-            // Блокуємо повторний вибір
-            const allButtons =
-                answersBlock.querySelectorAll('button');
+            const allButtons = answersBlock.querySelectorAll('button');
 
             allButtons.forEach(btn => {
                 btn.disabled = true;
             });
 
-            // Підсвічуємо правильну відповідь
+            // Підсвічуємо правильну
             allButtons.forEach((btn, i) => {
                 if (
                     options[i].real === correctReal &&
@@ -556,18 +708,17 @@ function generateQuestion() {
             });
 
             if (isCorrect) {
-                feedback.textContent = '✓ Правильно! Відповідь зараховано.';
-                feedback.className =
-                    'feedback correct-feedback';
+                feedback.innerHTML = '✓ Правильно! Відповідь зараховано.';
+                feedback.className = 'feedback correct-feedback';
             } else {
                 button.classList.add('wrong');
 
-                feedback.textContent =
-                    '✗ Неправильно. Правильна відповідь: ' +
-                    formatComplex(correctReal, correctImag);
+                feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+                const correctSpan = document.createElement('span');
+                renderMath(correctSpan, toLatexComplex(correctReal, correctImag));
+                feedback.appendChild(correctSpan);
 
-                feedback.className =
-                    'feedback wrong-feedback';
+                feedback.className = 'feedback wrong-feedback';
             }
         });
 
