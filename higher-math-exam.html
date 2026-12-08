@@ -255,7 +255,7 @@
       align-items: center;
     }
     .answer-formula .katex {
-      font-size: 1.15em;
+      font-size: 1.05em;
       color: #f5f7fa;
     }
     .answer-option.correct {
@@ -484,6 +484,19 @@
       <div class="feedback" id="feedback5"></div>
       <button class="start-button next-button" id="nextQuestion5" hidden>
         ПЕРЕЙТИ ДО ПИТАННЯ 6 →
+      </button>
+    </section>
+
+    <!-- ПИТАННЯ 6 -->
+    <section id="questionPage6" hidden>
+      <div class="question-number">ПИТАННЯ 6 ІЗ 15</div>
+      <div class="question-text" id="questionText6"></div>
+      <div class="formula" id="matrixFormula6"></div>
+      <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+      <div class="answers" id="answers6"></div>
+      <div class="feedback" id="feedback6"></div>
+      <button class="start-button next-button" id="nextQuestion6" hidden>
+        ПЕРЕЙТИ ДО ПИТАННЯ 7 →
       </button>
     </section>
   </main>
@@ -1184,9 +1197,220 @@
       });
     }
 
-    // Кнопка "наступне" для питання 5
+    // Кнопка "наступне" для питання 5 → питання 6
     document.getElementById('nextQuestion5').addEventListener('click', function() {
-      alert('Відповідь на питання 5 збережена. Наступним кроком підключимо питання 6.');
+      document.getElementById('questionPage5').hidden = true;
+      document.getElementById('questionPage6').hidden = false;
+      generateQuestion6();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ========== ПИТАННЯ 6: сума або різниця матриць ==========
+    function generateQuestion6() {
+      // Допоміжна функція: випадкове ціле від -7 до 7, ненульове
+      function randElem() {
+        let v;
+        do {
+          v = Math.floor(Math.random() * 15) - 7;
+        } while (v === 0);
+        return v;
+      }
+
+      // Генеруємо дві матриці A і B 2×2
+      const A = [
+        [randElem(), randElem()],
+        [randElem(), randElem()]
+      ];
+      const B = [
+        [randElem(), randElem()],
+        [randElem(), randElem()]
+      ];
+
+      // Випадково вибираємо: true = сума, false = різниця
+      const isSum = Math.random() < 0.5;
+
+      // Результат
+      const result = [
+        [
+          isSum ? A[0][0] + B[0][0] : A[0][0] - B[0][0],
+          isSum ? A[0][1] + B[0][1] : A[0][1] - B[0][1]
+        ],
+        [
+          isSum ? A[1][0] + B[1][0] : A[1][0] - B[1][0],
+          isSum ? A[1][1] + B[1][1] : A[1][1] - B[1][1]
+        ]
+      ];
+
+      // Текст питання
+      const questionText = document.getElementById('questionText6');
+      questionText.textContent = isSum
+        ? 'Сумою яких двох матриць є матриця'
+        : 'Різницею яких двох матриць є матриця';
+
+      // Відображаємо результуючу матрицю
+      const matrixLatex = `\\begin{pmatrix} ${result[0][0]} & ${result[0][1]} \\\\ ${result[1][0]} & ${result[1][1]} \\end{pmatrix}`;
+      renderMath(document.getElementById('matrixFormula6'), matrixLatex);
+
+      // Функція для LaTeX пари матриць
+      function pairToLatex(M1, M2, op) {
+        return `\\begin{pmatrix} ${M1[0][0]} & ${M1[0][1]} \\\\ ${M1[1][0]} & ${M1[1][1]} \\end{pmatrix}${op}\\begin{pmatrix} ${M2[0][0]} & ${M2[0][1]} \\\\ ${M2[1][0]} & ${M2[1][1]} \\end{pmatrix}`;
+      }
+
+      // Правильна відповідь
+      const correctLatex = pairToLatex(A, B, isSum ? '+' : '-');
+
+      // Генеруємо 3 неправильні варіанти
+      function makeWrongPair() {
+        // Варіанти спотворення:
+        // 1) поміняти місцями A і B (для різниці це важливо)
+        // 2) змінити один-два елементи
+        // 3) взяти суму замість різниці / навпаки
+        // 4) змінити знаки
+
+        const variants = [];
+
+        // Варіант: поміняні місцями
+        variants.push({ M1: B, M2: A });
+
+        // Варіант: змінені елементи в B
+        const B2 = [
+          [B[0][0] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3)),
+           B[0][1] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 2))],
+          [B[1][0] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3)),
+           B[1][1] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 2))]
+        ];
+        variants.push({ M1: A, M2: B2 });
+
+        // Варіант: змінені елементи в A
+        const A2 = [
+          [A[0][0] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 2)),
+           A[0][1]],
+          [A[1][0],
+           A[1][1] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3))]
+        ];
+        variants.push({ M1: A2, M2: B });
+
+        // Варіант: обидві матриці трохи змінені
+        const A3 = [
+          [A[0][0], A[0][1] + (Math.random() < 0.5 ? 2 : -2)],
+          [A[1][0] + (Math.random() < 0.5 ? 1 : -1), A[1][1]]
+        ];
+        const B3 = [
+          [B[0][0] + (Math.random() < 0.5 ? 1 : -1), B[0][1]],
+          [B[1][0], B[1][1] + (Math.random() < 0.5 ? 2 : -2)]
+        ];
+        variants.push({ M1: A3, M2: B3 });
+
+        // Вибираємо випадковий
+        return variants[Math.floor(Math.random() * variants.length)];
+      }
+
+      const wrongOptions = [];
+      const used = new Set([correctLatex]);
+
+      let attempts = 0;
+      while (wrongOptions.length < 3 && attempts < 30) {
+        attempts++;
+        const w = makeWrongPair();
+        const latex = pairToLatex(w.M1, w.M2, isSum ? '+' : '-');
+        if (!used.has(latex)) {
+          used.add(latex);
+          wrongOptions.push(latex);
+        }
+      }
+
+      // Якщо раптом не вистачило — додаємо прості спотворення
+      while (wrongOptions.length < 3) {
+        const fakeB = [
+          [randElem(), randElem()],
+          [randElem(), randElem()]
+        ];
+        const latex = pairToLatex(A, fakeB, isSum ? '+' : '-');
+        if (!used.has(latex)) {
+          used.add(latex);
+          wrongOptions.push(latex);
+        }
+      }
+
+      // Збираємо всі 4 варіанти і перемішуємо
+      const options = [correctLatex, ...wrongOptions.slice(0, 3)];
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      // Рендеримо варіанти відповідей
+      const answersBlock = document.getElementById('answers6');
+      const feedback = document.getElementById('feedback6');
+      answersBlock.innerHTML = '';
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+
+      const letters = ['А', 'Б', 'В', 'Г'];
+      options.forEach((latex, index) => {
+        const button = document.createElement('button');
+        button.className = 'answer-option';
+        button.dataset.letter = letters[index];
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'answer-letter';
+        letterSpan.textContent = letters[index];
+
+        const formulaSpan = document.createElement('span');
+        formulaSpan.className = 'answer-formula';
+        renderMath(formulaSpan, latex);
+
+        button.appendChild(letterSpan);
+        button.appendChild(formulaSpan);
+
+        button.addEventListener('click', function() {
+          const isCorrect = latex === correctLatex;
+          const allButtons = answersBlock.querySelectorAll('button');
+          allButtons.forEach(btn => btn.disabled = true);
+          button.classList.add('selected');
+
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[6] = {
+            letter: letters[index],
+            value: latex,
+            correct: correctLatex,
+            isSum: isSum,
+            matrixA: A,
+            matrixB: B,
+            result: result
+          };
+          sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+          const nextButton = document.getElementById('nextQuestion6');
+          if (participant.mode === 'practice') {
+            allButtons.forEach((btn, i) => {
+              if (options[i] === correctLatex) btn.classList.add('correct');
+            });
+            if (isCorrect) {
+              feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+              feedback.className = 'feedback correct-feedback';
+            } else {
+              button.classList.remove('selected');
+              button.classList.add('wrong');
+              feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+              const correctSpan = document.createElement('span');
+              renderMath(correctSpan, correctLatex);
+              feedback.appendChild(correctSpan);
+              feedback.className = 'feedback wrong-feedback';
+            }
+          } else {
+            feedback.className = 'feedback';
+            feedback.textContent = '';
+          }
+          nextButton.hidden = false;
+        });
+        answersBlock.appendChild(button);
+      });
+    }
+
+    // Кнопка переходу з питання 6 (поки заглушка)
+    document.getElementById('nextQuestion6').addEventListener('click', function() {
+      alert('Відповідь на питання 6 збережена. Наступним кроком підключимо питання 7.');
     });
   </script>
 </body>
