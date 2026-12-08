@@ -325,6 +325,75 @@
       margin-left: auto;
     }
     .next-button { margin-top: 25px; }
+    .number-input-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 28px auto 10px;
+      max-width: 320px;
+    }
+    .number-input {
+      width: 120px;
+      height: 64px;
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      border: 2px solid #4a6a82;
+      border-radius: 14px;
+      background: #0d1b27;
+      color: #f0d28b;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+    }
+    .number-input::-webkit-outer-spin-button,
+    .number-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .number-input:focus {
+      border-color: #e4bd67;
+      box-shadow: 0 0 0 3px rgba(228, 189, 103, 0.25);
+    }
+    .number-input.correct-input {
+      border-color: #50d890;
+      background: #174b37;
+      color: #9ff0c2;
+    }
+    .number-input.wrong-input {
+      border-color: #ed7777;
+      background: #512b30;
+      color: #ffb4b4;
+    }
+    .num-btn {
+      width: 54px;
+      height: 54px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #3a5a72, #2a4259);
+      color: #e4bd67;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,.3);
+      transition: transform 0.15s, background 0.15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .num-btn:hover {
+      background: linear-gradient(145deg, #4a6a82, #3a5a72);
+    }
+    .num-btn:active {
+      transform: scale(0.92);
+    }
+    .num-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
     .plane-wrap {
       display: flex;
       justify-content: center;
@@ -363,6 +432,16 @@
         padding: 14px 16px;
       }
       .question-text { font-size: 19px; }
+      .number-input {
+        width: 100px;
+        height: 56px;
+        font-size: 24px;
+      }
+      .num-btn {
+        width: 48px;
+        height: 48px;
+        font-size: 24px;
+      }
     }
   </style>
 </head>
@@ -510,6 +589,29 @@
       <div class="feedback" id="feedback7"></div>
       <button class="start-button next-button" id="nextQuestion7" hidden>
         ПЕРЕЙТИ ДО ПИТАННЯ 8 →
+      </button>
+    </section>
+
+    <!-- ПИТАННЯ 8 -->
+    <section id="questionPage8" hidden>
+      <div class="question-number">ПИТАННЯ 8 ІЗ 15</div>
+      <div class="question-text" id="questionText8">
+        Розв’яжіть систему рівнянь. Для одержаного розв’язку (x; y; z) системи знайдіть суму (x + y + z).
+      </div>
+      <div class="formula" id="systemFormula8"></div>
+      <div class="answers-title">ВВЕДІТЬ СУМУ x + y + z</div>
+      <div class="number-input-wrap">
+        <button type="button" class="num-btn" id="numMinus8" aria-label="Зменшити">−</button>
+        <input type="text" inputmode="numeric" pattern="-?[0-9]*" id="answerInput8"
+               class="number-input" placeholder="0" autocomplete="off" maxlength="4">
+        <button type="button" class="num-btn" id="numPlus8" aria-label="Збільшити">+</button>
+      </div>
+      <button class="start-button" id="checkAnswer8" style="margin-top: 20px;">
+        ПІДТВЕРДИТИ ВІДПОВІДЬ
+      </button>
+      <div class="feedback" id="feedback8"></div>
+      <button class="start-button next-button" id="nextQuestion8" hidden>
+        ПЕРЕЙТИ ДО ПИТАННЯ 9 →
       </button>
     </section>
   </main>
@@ -1610,9 +1712,182 @@
       });
     }
 
-    // Кнопка переходу з питання 7 (поки заглушка)
+    // Кнопка переходу з питання 7 → питання 8
     document.getElementById('nextQuestion7').addEventListener('click', function() {
-      alert('Відповідь на питання 7 збережена. Наступним кроком підключимо питання 8.');
+      document.getElementById('questionPage7').hidden = true;
+      document.getElementById('questionPage8').hidden = false;
+      generateQuestion8();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ========== ПИТАННЯ 8: система лінійних рівнянь ==========
+    function generateQuestion8() {
+      function randRoot() {
+        return Math.floor(Math.random() * 7) - 3; // −3 … 3
+      }
+
+      let x, y, z;
+      do {
+        x = randRoot();
+        y = randRoot();
+        z = randRoot();
+      } while (x === 0 && y === 0 && z === 0);
+
+      const correctSum = x + y + z;
+
+      function randCoef() {
+        let v;
+        do {
+          v = Math.floor(Math.random() * 9) - 4; // −4 … 4
+        } while (v === 0);
+        return v;
+      }
+
+      // Перше рівняння: коеф. при x завжди 1
+      const a12 = randCoef();
+      const a13 = randCoef();
+      const b1 = x + a12 * y + a13 * z;
+
+      const a21 = randCoef();
+      const a22 = randCoef();
+      const a23 = randCoef();
+      const b2 = a21 * x + a22 * y + a23 * z;
+
+      const a31 = randCoef();
+      const a32 = randCoef();
+      const a33 = randCoef();
+      const b3 = a31 * x + a32 * y + a33 * z;
+
+      function term(coef, variable) {
+        if (coef === 0) return '';
+        const abs = Math.abs(coef);
+        const sign = coef > 0 ? '+' : '-';
+        if (abs === 1) return `${sign}${variable}`;
+        return `${sign}${abs}${variable}`;
+      }
+
+      function eqLatex(cx, cy, cz, b) {
+        let s = '';
+        if (cx === 1) s += 'x';
+        else if (cx === -1) s += '-x';
+        else s += `${cx}x`;
+        s += term(cy, 'y');
+        s += term(cz, 'z');
+        s += `=${b}`;
+        return s;
+      }
+
+      const eq1 = eqLatex(1, a12, a13, b1);
+      const eq2 = eqLatex(a21, a22, a23, b2);
+      const eq3 = eqLatex(a31, a32, a33, b3);
+
+      const systemLatex = `\\begin{cases} ${eq1} \\\\ ${eq2} \\\\ ${eq3} \\end{cases}`;
+      renderMath(document.getElementById('systemFormula8'), systemLatex);
+
+      // Скидаємо поле вводу
+      const input = document.getElementById('answerInput8');
+      const feedback = document.getElementById('feedback8');
+      const checkBtn = document.getElementById('checkAnswer8');
+      const nextBtn = document.getElementById('nextQuestion8');
+      const minusBtn = document.getElementById('numMinus8');
+      const plusBtn = document.getElementById('numPlus8');
+
+      input.value = '';
+      input.className = 'number-input';
+      input.disabled = false;
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+      checkBtn.hidden = false;
+      checkBtn.disabled = false;
+      nextBtn.hidden = true;
+      minusBtn.disabled = false;
+      plusBtn.disabled = false;
+
+      // Дозволяємо лише цифри, мінус і Backspace
+      input.oninput = function() {
+        let v = this.value;
+        // Дозволяємо тільки − і цифри, мінус лише на початку
+        v = v.replace(/[^\d\-]/g, '');
+        if (v.indexOf('-') > 0) v = v.replace(/-/g, '');
+        if ((v.match(/-/g) || []).length > 1) v = '-' + v.replace(/-/g, '');
+        this.value = v;
+      };
+
+      // Кнопки + / −
+      minusBtn.onclick = function() {
+        let n = parseInt(input.value, 10);
+        if (isNaN(n)) n = 0;
+        input.value = n - 1;
+        input.focus();
+      };
+      plusBtn.onclick = function() {
+        let n = parseInt(input.value, 10);
+        if (isNaN(n)) n = 0;
+        input.value = n + 1;
+        input.focus();
+      };
+
+      // Enter підтверджує
+      input.onkeydown = function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkBtn.click();
+        }
+      };
+
+      checkBtn.onclick = function() {
+        const raw = input.value.trim();
+        if (raw === '' || raw === '-') {
+          input.focus();
+          return;
+        }
+        const userVal = parseInt(raw, 10);
+        if (isNaN(userVal)) {
+          input.focus();
+          return;
+        }
+
+        const isCorrect = userVal === correctSum;
+
+        // Блокуємо введення
+        input.disabled = true;
+        checkBtn.hidden = true;
+        minusBtn.disabled = true;
+        plusBtn.disabled = true;
+
+        const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+        savedAnswers[8] = {
+          value: userVal,
+          correct: correctSum,
+          roots: { x, y, z },
+          system: { a12, a13, b1, a21, a22, a23, b2, a31, a32, a33, b3 }
+        };
+        sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+        if (participant.mode === 'practice') {
+          if (isCorrect) {
+            input.classList.add('correct-input');
+            feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+            feedback.className = 'feedback correct-feedback';
+          } else {
+            input.classList.add('wrong-input');
+            feedback.innerHTML = `✗ Неправильно. Правильна відповідь: <strong>${correctSum}</strong> (x = ${x}, y = ${y}, z = ${z})`;
+            feedback.className = 'feedback wrong-feedback';
+          }
+        } else {
+          feedback.className = 'feedback';
+          feedback.textContent = '';
+        }
+        nextBtn.hidden = false;
+      };
+
+      // Фокус на поле (з невеликою затримкою для мобільних)
+      setTimeout(() => input.focus(), 200);
+    }
+
+    // Кнопка переходу з питання 8 (поки заглушка)
+    document.getElementById('nextQuestion8').addEventListener('click', function() {
+      alert('Відповідь на питання 8 збережена. Наступним кроком підключимо питання 9.');
     });
   </script>
 </body>
