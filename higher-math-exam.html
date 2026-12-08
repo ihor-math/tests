@@ -386,7 +386,15 @@ footer {
     font-size: 13px;
     line-height: 1.6;
 }
+.answer-option.selected {
+    border-color: #e4bd67 !important;
+    background: #304b60 !important;
+    box-shadow: 0 0 0 2px rgba(228,189,103,.25);
+}
 
+.next-button {
+    margin-top: 25px;
+}
 @media (max-width: 600px) {
     .container {
         padding: 24px 17px;
@@ -514,7 +522,9 @@ footer {
         <div class="answers" id="answers"></div>
 
         <div class="feedback" id="feedback"></div>
-
+<button class="start-button" id="nextQuestion" hidden>
+    ПЕРЕЙТИ ДО ПИТАННЯ 2 →
+</button>
     </section>
 
 </main>
@@ -685,46 +695,99 @@ function generateQuestion() {
         button.appendChild(letterSpan);
         button.appendChild(formulaSpan);
 
-        button.addEventListener('click', function() {
+      button.addEventListener('click', function() {
 
-            const isCorrect =
-                option.real === correctReal &&
-                option.imag === correctImag;
+    const isCorrect =
+        option.real === correctReal &&
+        option.imag === correctImag;
 
-            const allButtons = answersBlock.querySelectorAll('button');
+    const allButtons = answersBlock.querySelectorAll('button');
 
-            allButtons.forEach(btn => {
-                btn.disabled = true;
-            });
+    // Блокуємо повторний вибір
+    allButtons.forEach(btn => {
+        btn.disabled = true;
+    });
 
-            // Підсвічуємо правильну
-            allButtons.forEach((btn, i) => {
-                if (
-                    options[i].real === correctReal &&
-                    options[i].imag === correctImag
-                ) {
-                    btn.classList.add('correct');
-                }
-            });
+    // Позначаємо вибраний варіант
+    button.classList.add('selected');
 
-            if (isCorrect) {
-                feedback.innerHTML = '✓ Правильно! Відповідь зараховано.';
-                feedback.className = 'feedback correct-feedback';
-            } else {
-                button.classList.add('wrong');
+    // Зберігаємо відповідь
+    const savedAnswers = JSON.parse(
+        sessionStorage.getItem('mathExamAnswers') || '{}'
+    );
 
-                feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
-                const correctSpan = document.createElement('span');
-                renderMath(correctSpan, toLatexComplex(correctReal, correctImag));
-                feedback.appendChild(correctSpan);
+    savedAnswers[1] = {
+        letter: letters[index],
+        real: option.real,
+        imag: option.imag
+    };
 
-                feedback.className = 'feedback wrong-feedback';
+    sessionStorage.setItem(
+        'mathExamAnswers',
+        JSON.stringify(savedAnswers)
+    );
+
+    const feedback = document.getElementById('feedback');
+    const nextButton = document.getElementById('nextQuestion');
+
+    if (participant.mode === 'practice') {
+
+        // РЕЖИМ ПІДГОТОВКИ: показуємо результат
+        allButtons.forEach((btn, i) => {
+            if (
+                options[i].real === correctReal &&
+                options[i].imag === correctImag
+            ) {
+                btn.classList.add('correct');
             }
         });
+
+        if (isCorrect) {
+            feedback.textContent =
+                '✓ Правильно! Відповідь зараховано.';
+
+            feedback.className =
+                'feedback correct-feedback';
+
+        } else {
+            button.classList.remove('selected');
+            button.classList.add('wrong');
+
+            feedback.innerHTML =
+                '✗ Неправильно. Правильна відповідь: ';
+
+            const correctSpan = document.createElement('span');
+
+            renderMath(
+                correctSpan,
+                toLatexComplex(correctReal, correctImag)
+            );
+
+            feedback.appendChild(correctSpan);
+
+            feedback.className =
+                'feedback wrong-feedback';
+        }
+
+    } else {
+
+        // РЕЖИМ ІСПИТУ: результат не показуємо
+        feedback.className = 'feedback';
+        feedback.textContent = '';
+    }
+
+    // Показуємо кнопку переходу
+    nextButton.hidden = false;
+});
 
         answersBlock.appendChild(button);
     });
 }
+    document.getElementById('nextQuestion').addEventListener('click', function() {
+
+    alert('Відповідь на питання 1 збережена. Наступним кроком підключимо питання 2.');
+
+});
 </script>
 
 </body>
