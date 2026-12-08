@@ -667,6 +667,21 @@
         ПЕРЕЙТИ ДО ПИТАННЯ 10 →
       </button>
     </section>
+    
+<!-- ПИТАННЯ 10 -->
+<section id="questionPage10" hidden>
+  <div class="question-number">ПИТАННЯ 10 ІЗ 15</div>
+  <div class="question-text" id="questionText10"></div>
+  <div class="formula" id="vectorFormula10"></div>
+  <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+  <div class="answers" id="answers10"></div>
+  <div class="feedback" id="feedback10"></div>
+  <button class="start-button next-button" id="nextQuestion10" hidden>
+    ПЕРЕЙТИ ДО ПИТАННЯ 11 →
+  </button>
+</section>
+
+    
   </main>
   <footer>
     Електронна система оцінювання знань<br>
@@ -1975,13 +1990,13 @@
       setTimeout(() => input.focus(), 200);
     }
 
-    // Кнопка переходу з питання 8 → питання 9
-    document.getElementById('nextQuestion8').addEventListener('click', function() {
-      document.getElementById('questionPage8').hidden = true;
-      document.getElementById('questionPage9').hidden = false;
-      generateQuestion9();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+  // Кнопка переходу з питання 9 → питання 10
+document.getElementById('nextQuestion9').addEventListener('click', function() {
+  document.getElementById('questionPage9').hidden = true;
+  document.getElementById('questionPage10').hidden = false;
+  generateQuestion10();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
     // ========== ПИТАННЯ 9: рівні вектори AB = CD ==========
     function generateQuestion9() {
@@ -2177,10 +2192,205 @@
       });
     }
 
-    // Кнопка переходу з питання 9 (поки заглушка)
-    document.getElementById('nextQuestion9').addEventListener('click', function() {
-      alert('Відповідь на питання 9 збережена. Наступним кроком підключимо питання 10.');
+// ========== ПИТАННЯ 10: лінійна комбінація векторів a ± k·b або k·a ± b ==========
+function generateQuestion10() {
+  function randComp() {
+    // −6 … 6, нуль дозволений
+    return Math.floor(Math.random() * 13) - 6;
+  }
+
+  // Генеруємо ненульові вектори
+  let ax, ay, az, bx, by, bz;
+  do {
+    ax = randComp(); ay = randComp(); az = randComp();
+  } while (ax === 0 && ay === 0 && az === 0);
+
+  do {
+    bx = randComp(); by = randComp(); bz = randComp();
+  } while (bx === 0 && by === 0 && bz === 0);
+
+  // Коефіцієнт k ∈ {±2, ±3} (щоб був цікавіший)
+  const kCandidates = [2, -2, 3, -3];
+  const k = kCandidates[Math.floor(Math.random() * kCandidates.length)];
+
+  // Випадково вибираємо один із чотирьох типів:
+  // 0 → a + k·b
+  // 1 → a − k·b   (тобто a + (−k)·b)
+  // 2 → k·a + b
+  // 3 → k·a − b
+  const type = Math.floor(Math.random() * 4);
+
+  let cx, cy, cz;          // правильний результат
+  let exprLatex;           // вираз, який показуємо
+
+  if (type === 0) {
+    // a + k b
+    cx = ax + k * bx;
+    cy = ay + k * by;
+    cz = az + k * bz;
+    exprLatex = `\\vec{a} ${k > 0 ? '+' : '-'} ${Math.abs(k)}\\vec{b}`;
+  } else if (type === 1) {
+    // a − k b
+    cx = ax - k * bx;
+    cy = ay - k * by;
+    cz = az - k * bz;
+    exprLatex = `\\vec{a} ${k > 0 ? '-' : '+'} ${Math.abs(k)}\\vec{b}`;
+  } else if (type === 2) {
+    // k a + b
+    cx = k * ax + bx;
+    cy = k * ay + by;
+    cz = k * az + bz;
+    exprLatex = `${k}\\vec{a} + \\vec{b}`;
+  } else {
+    // k a − b
+    cx = k * ax - bx;
+    cy = k * ay - by;
+    cz = k * az - bz;
+    exprLatex = `${k}\\vec{a} - \\vec{b}`;
+  }
+
+  // Текст питання
+  document.getElementById('questionText10').innerHTML =
+    'Знайти координати вектора <span id="expr10"></span>, якщо';
+  renderMath(document.getElementById('expr10'), exprLatex);
+
+  // Формула з заданими векторами
+  const vectorsLatex =
+    `\\vec{a}=(${ax};\\, ${ay};\\, ${az}),\\quad ` +
+    `\\vec{b}=(${bx};\\, ${by};\\, ${bz})`;
+  renderMath(document.getElementById('vectorFormula10'), vectorsLatex);
+
+  // Правильна відповідь
+  const correctLatex = `(${cx};\\, ${cy};\\, ${cz})`;
+
+  // Генерація неправильних варіантів
+  const used = new Set([`${cx},${cy},${cz}`]);
+  const options = [correctLatex];
+
+  // Типові помилки
+  const wrongPool = [
+    // забули знак
+    [ax + k * bx, ay + k * by, az + k * bz],
+    [ax - k * bx, ay - k * by, az - k * bz],
+    [k * ax + bx, k * ay + by, k * az + bz],
+    [k * ax - bx, k * ay - by, k * az - bz],
+    // поміняли місцями a і b
+    [bx + k * ax, by + k * ay, bz + k * az],
+    [bx - k * ax, by - k * ay, bz - k * az],
+    // тільки одна координата помилкова
+    [cx + 1, cy, cz],
+    [cx - 1, cy, cz],
+    [cx, cy + 1, cz],
+    [cx, cy - 1, cz],
+    [cx, cy, cz + 1],
+    [cx, cy, cz - 1],
+    // подвоєння / половина коефіцієнта
+    [ax + 2 * k * bx, ay + 2 * k * by, az + 2 * k * bz],
+    [ax - 2 * k * bx, ay - 2 * k * by, az - 2 * k * bz],
+    // просто a або b
+    [ax, ay, az],
+    [bx, by, bz]
+  ];
+
+  for (const [wx, wy, wz] of wrongPool) {
+    if (options.length >= 4) break;
+    const key = `${wx},${wy},${wz}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    options.push(`(${wx};\\, ${wy};\\, ${wz})`);
+  }
+
+  // Якщо раптом менше 4 — додаємо випадкові невеликі відхилення
+  while (options.length < 4) {
+    const dx = Math.floor(Math.random() * 5) - 2;
+    const dy = Math.floor(Math.random() * 5) - 2;
+    const dz = Math.floor(Math.random() * 5) - 2;
+    if (dx === 0 && dy === 0 && dz === 0) continue;
+    const wx = cx + dx, wy = cy + dy, wz = cz + dz;
+    const key = `${wx},${wy},${wz}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    options.push(`(${wx};\\, ${wy};\\, ${wz})`);
+  }
+
+  // Перемішуємо
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+
+  // Малюємо варіанти відповідей
+  const answersBlock = document.getElementById('answers10');
+  const feedback = document.getElementById('feedback10');
+  answersBlock.innerHTML = '';
+  answersBlock.classList.remove('answers-matrix');
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+
+  const letters = ['А', 'Б', 'В', 'Г'];
+  options.forEach((latex, index) => {
+    const button = document.createElement('button');
+    button.className = 'answer-option';
+    button.dataset.letter = letters[index];
+
+    const letterSpan = document.createElement('span');
+    letterSpan.className = 'answer-letter';
+    letterSpan.textContent = letters[index];
+
+    const formulaSpan = document.createElement('span');
+    formulaSpan.className = 'answer-formula';
+    renderMath(formulaSpan, latex);
+
+    button.appendChild(letterSpan);
+    button.appendChild(formulaSpan);
+
+    button.addEventListener('click', function() {
+      const isCorrect = latex === correctLatex;
+      const allButtons = answersBlock.querySelectorAll('button');
+      allButtons.forEach(btn => btn.disabled = true);
+      button.classList.add('selected');
+
+      const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+      savedAnswers[10] = {
+        letter: letters[index],
+        value: latex,
+        correct: correctLatex,
+        type: type,
+        k: k,
+        a: [ax, ay, az],
+        b: [bx, by, bz],
+        result: [cx, cy, cz]
+      };
+      sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+      const nextButton = document.getElementById('nextQuestion10');
+      if (participant.mode === 'practice') {
+        allButtons.forEach((btn, i) => {
+          if (options[i] === correctLatex) btn.classList.add('correct');
+        });
+        if (isCorrect) {
+          feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+          feedback.className = 'feedback correct-feedback';
+        } else {
+          button.classList.remove('selected');
+          button.classList.add('wrong');
+          feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+          const correctSpan = document.createElement('span');
+          renderMath(correctSpan, correctLatex);
+          feedback.appendChild(correctSpan);
+          feedback.className = 'feedback wrong-feedback';
+        }
+      } else {
+        feedback.className = 'feedback';
+        feedback.textContent = '';
+      }
+      nextButton.hidden = false;
     });
+    answersBlock.appendChild(button);
+  });
+}
+    
+ 
   </script>
 </body>
 </html>
