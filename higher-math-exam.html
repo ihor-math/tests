@@ -460,6 +460,19 @@
         ПЕРЕЙТИ ДО ПИТАННЯ 3 →
       </button>
     </section>
+
+    <!-- ПИТАННЯ 3 -->
+    <section id="questionPage3" hidden>
+      <div class="question-number">ПИТАННЯ 3 ІЗ 15</div>
+      <div class="question-text" id="questionText3"></div>
+      <div class="formula" id="productFormula"></div>
+      <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+      <div class="answers" id="answers3"></div>
+      <div class="feedback" id="feedback3"></div>
+      <button class="start-button next-button" id="nextQuestion3" hidden>
+        ПЕРЕЙТИ ДО ПИТАННЯ 4 →
+      </button>
+    </section>
   </main>
   <footer>
     Електронна система оцінювання знань<br>
@@ -771,143 +784,274 @@
       });
     }
 
-     // Малювання комплексної площини 7×7 (числа −6…6)
-function drawComplexPlane(px, py) {
-  const canvas = document.getElementById('complexPlane');
-  const ctx = canvas.getContext('2d');
-  const size = 420;
-  const margin = 40;
-  const gridSize = size - 2 * margin;
-  const cell = gridSize / 12; // від −6 до 6 → 12 інтервалів
-  const originX = margin + 6 * cell;
-  const originY = margin + 6 * cell;
+    // Малювання комплексної площини 7×7 (числа −6…6)
+    function drawComplexPlane(px, py) {
+      const canvas = document.getElementById('complexPlane');
+      const ctx = canvas.getContext('2d');
+      const size = 420;
+      const margin = 40;
+      const gridSize = size - 2 * margin;
+      const cell = gridSize / 12; // від −6 до 6 → 12 інтервалів
+      const originX = margin + 6 * cell;
+      const originY = margin + 6 * cell;
 
-  ctx.clearRect(0, 0, size, size);
+      ctx.clearRect(0, 0, size, size);
 
-  // Фон
-  ctx.fillStyle = '#0d1b27';
-  ctx.fillRect(0, 0, size, size);
+      // Фон
+      ctx.fillStyle = '#0d1b27';
+      ctx.fillRect(0, 0, size, size);
 
-  // Сітка
-  ctx.strokeStyle = '#2a3f52';
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 12; i++) {
-    const pos = margin + i * cell;
-    // вертикальні
-    ctx.beginPath();
-    ctx.moveTo(pos, margin);
-    ctx.lineTo(pos, size - margin);
-    ctx.stroke();
-    // горизонтальні
-    ctx.beginPath();
-    ctx.moveTo(margin, pos);
-    ctx.lineTo(size - margin, pos);
-    ctx.stroke();
-  }
+      // Сітка
+      ctx.strokeStyle = '#2a3f52';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 12; i++) {
+        const pos = margin + i * cell;
+        // вертикальні
+        ctx.beginPath();
+        ctx.moveTo(pos, margin);
+        ctx.lineTo(pos, size - margin);
+        ctx.stroke();
+        // горизонтальні
+        ctx.beginPath();
+        ctx.moveTo(margin, pos);
+        ctx.lineTo(size - margin, pos);
+        ctx.stroke();
+      }
 
-  // Осі (товстіші)
-  ctx.strokeStyle = '#8aa0b5';
-  ctx.lineWidth = 2;
-  // вісь X
-  ctx.beginPath();
-  ctx.moveTo(margin, originY);
-  ctx.lineTo(size - margin, originY);
-  ctx.stroke();
-  // вісь Y
-  ctx.beginPath();
-  ctx.moveTo(originX, margin);
-  ctx.lineTo(originX, size - margin);
-  ctx.stroke();
+      // Осі (товстіші)
+      ctx.strokeStyle = '#8aa0b5';
+      ctx.lineWidth = 2;
+      // вісь X
+      ctx.beginPath();
+      ctx.moveTo(margin, originY);
+      ctx.lineTo(size - margin, originY);
+      ctx.stroke();
+      // вісь Y
+      ctx.beginPath();
+      ctx.moveTo(originX, margin);
+      ctx.lineTo(originX, size - margin);
+      ctx.stroke();
 
-  // Стрілка додатного напряму осі X (Re z)
-  const arrowX = originX + 6 * cell;
-  ctx.fillStyle = '#e4bd67';
-  ctx.beginPath();
-  ctx.moveTo(arrowX + 10, originY);
-  ctx.lineTo(arrowX - 4, originY - 7);
-  ctx.lineTo(arrowX - 4, originY + 7);
-  ctx.closePath();
-  ctx.fill();
+      // Стрілка додатного напряму осі X (Re z)
+      const arrowX = originX + 6 * cell;
+      ctx.fillStyle = '#e4bd67';
+      ctx.beginPath();
+      ctx.moveTo(arrowX + 10, originY);
+      ctx.lineTo(arrowX - 4, originY - 7);
+      ctx.lineTo(arrowX - 4, originY + 7);
+      ctx.closePath();
+      ctx.fill();
 
- // Підпис Re z
+      // Підпис Re z
       ctx.fillStyle = '#e4bd67';
       ctx.font = 'bold 15px Arial';
       ctx.textAlign = 'left';
       ctx.fillText('Re z', arrowX - 8, originY + 22);
 
+      // Стрілка додатного напряму осі Y (Im z)
+      const arrowY = originY - 6 * cell;
+      ctx.beginPath();
+      ctx.moveTo(originX, arrowY - 10);
+      ctx.lineTo(originX - 7, arrowY + 4);
+      ctx.lineTo(originX + 7, arrowY + 4);
+      ctx.closePath();
+      ctx.fill();
 
-  // Стрілка додатного напряму осі Y (Im z)
-  const arrowY = originY - 6 * cell;
-  ctx.beginPath();
-  ctx.moveTo(originX, arrowY - 10);
-  ctx.lineTo(originX - 7, arrowY + 4);
-  ctx.lineTo(originX + 7, arrowY + 4);
-  ctx.closePath();
-  ctx.fill();
-
-       // Підпис Im z
+      // Підпис Im z
       ctx.textAlign = 'right';
       ctx.fillText('Im z', originX - 12, arrowY + 6);
 
+      // Підписи чисел −6 … 5 (6 не малюємо, бо там підписи осей)
+      ctx.fillStyle = '#a8b8c8';
+      ctx.font = '12px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = -6; i <= 5; i++) {
+        if (i === 0) continue;
+        const gx = originX + i * cell;
+        const gy = originY - i * cell;
+        // по осі X
+        ctx.fillText(String(i), gx, originY + 16);
+        // по осі Y
+        ctx.fillText(String(i), originX - 16, gy);
+      }
+      // нуль
+      ctx.fillText('0', originX - 12, originY + 16);
 
-  // Підписи чисел −6 … 5 (6 не малюємо, бо там підписи осей)
-  ctx.fillStyle = '#a8b8c8';
-  ctx.font = '12px Arial';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let i = -6; i <= 5; i++) {
-    if (i === 0) continue;
-    const gx = originX + i * cell;
-    const gy = originY - i * cell;
-    // по осі X
-    ctx.fillText(String(i), gx, originY + 16);
-    // по осі Y
-    ctx.fillText(String(i), originX - 16, gy);
-  }
-  // нуль
-  ctx.fillText('0', originX - 12, originY + 16);
+      // Радіус-вектор
+      const endX = originX + px * cell;
+      const endY = originY - py * cell;
 
-  // Радіус-вектор
-  const endX = originX + px * cell;
-  const endY = originY - py * cell;
+      // Лінія
+      ctx.strokeStyle = '#50d890';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
 
-  // Лінія
-  ctx.strokeStyle = '#50d890';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(originX, originY);
-  ctx.lineTo(endX, endY);
-  ctx.stroke();
+      // Стрілка на кінці вектора
+      const angle = Math.atan2(originY - endY, endX - originX);
+      ctx.fillStyle = '#50d890';
+      ctx.beginPath();
+      ctx.moveTo(endX, endY);
+      ctx.lineTo(
+        endX - 12 * Math.cos(angle - 0.4),
+        endY + 12 * Math.sin(angle - 0.4)
+      );
+      ctx.lineTo(
+        endX - 12 * Math.cos(angle + 0.4),
+        endY + 12 * Math.sin(angle + 0.4)
+      );
+      ctx.closePath();
+      ctx.fill();
 
-  // Стрілка на кінці вектора
-  const angle = Math.atan2(originY - endY, endX - originX);
-  ctx.fillStyle = '#50d890';
-  ctx.beginPath();
-  ctx.moveTo(endX, endY);
-  ctx.lineTo(
-    endX - 12 * Math.cos(angle - 0.4),
-    endY + 12 * Math.sin(angle - 0.4)
-  );
-  ctx.lineTo(
-    endX - 12 * Math.cos(angle + 0.4),
-    endY + 12 * Math.sin(angle + 0.4)
-  );
-  ctx.closePath();
-  ctx.fill();
+      // Точка на кінці (зменшена)
+      ctx.beginPath();
+      ctx.arc(endX, endY, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#50d890';
+      ctx.fill();
+      ctx.strokeStyle = '#9ff0c2';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
 
-  // Точка на кінці (зменшена)
-  ctx.beginPath();
-  ctx.arc(endX, endY, 3.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#50d890';
-  ctx.fill();
-  ctx.strokeStyle = '#9ff0c2';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-}
-
-    // Кнопка "наступне" для питання 2 (поки заглушка)
+    // ========== ПЕРЕХІД ДО ПИТАННЯ 3 ==========
     document.getElementById('nextQuestion2').addEventListener('click', function() {
-      alert('Відповідь на питання 2 збережена. Наступним кроком підключимо питання 3.');
+      document.getElementById('questionPage2').hidden = true;
+      document.getElementById('questionPage3').hidden = false;
+      generateQuestion3();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ========== ПИТАННЯ 3: дійсна частина добутку ==========
+    function generateQuestion3() {
+      // Генеруємо два комплексні числа з ненульовими частинами
+      let a, b, c, d;
+      do {
+        a = Math.floor(Math.random() * 13) - 6; // -6 … 6
+        b = Math.floor(Math.random() * 13) - 6;
+        c = Math.floor(Math.random() * 13) - 6;
+        d = Math.floor(Math.random() * 13) - 6;
+      } while (a === 0 || b === 0 || c === 0 || d === 0);
+
+      // Дійсна частина добутку: ac − bd
+      const correct = a * c - b * d;
+
+      // Типові помилки для неправильних варіантів
+      const candidates = new Set();
+      candidates.add(correct);
+
+      // ac + bd
+      candidates.add(a * c + b * d);
+      // ad + bc (уявна частина)
+      candidates.add(a * d + b * c);
+      // ad − bc
+      candidates.add(a * d - b * c);
+      // −(ac − bd)
+      candidates.add(-(a * c - b * d));
+      // ac
+      candidates.add(a * c);
+      // −bd
+      candidates.add(-b * d);
+
+      // Додаємо ще випадкові близькі числа, якщо потрібно
+      while (candidates.size < 4) {
+        const delta = Math.floor(Math.random() * 11) - 5;
+        if (delta !== 0) {
+          candidates.add(correct + delta);
+        }
+      }
+
+      // Беремо 4 унікальні значення
+      const options = Array.from(candidates).slice(0, 4);
+
+      // Перемішуємо
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      // Текст питання
+      document.getElementById('questionText3').textContent =
+        'Дійсною частиною добутку комплексних чисел буде:';
+
+      // Формула (a+bi)·(c+di)
+      const formulaEl = document.getElementById('productFormula');
+      const latex = `(${toLatexComplex(a, b)}) \\cdot (${toLatexComplex(c, d)})`;
+      renderMath(formulaEl, latex);
+
+      // Варіанти відповідей
+      const answersBlock = document.getElementById('answers3');
+      const feedback = document.getElementById('feedback3');
+      answersBlock.innerHTML = '';
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+
+      const letters = ['А', 'Б', 'В', 'Г'];
+      options.forEach((value, index) => {
+        const button = document.createElement('button');
+        button.className = 'answer-option';
+        button.dataset.letter = letters[index];
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'answer-letter';
+        letterSpan.textContent = letters[index];
+
+        const formulaSpan = document.createElement('span');
+        formulaSpan.className = 'answer-formula';
+        formulaSpan.textContent = value;   // просто число
+
+        button.appendChild(letterSpan);
+        button.appendChild(formulaSpan);
+
+        button.addEventListener('click', function() {
+          const isCorrect = value === correct;
+          const allButtons = answersBlock.querySelectorAll('button');
+          allButtons.forEach(btn => { btn.disabled = true; });
+          button.classList.add('selected');
+
+          const savedAnswers = JSON.parse(
+            sessionStorage.getItem('mathExamAnswers') || '{}'
+          );
+          savedAnswers[3] = {
+            letter: letters[index],
+            value: value,
+            correct: correct,
+            numbers: { a, b, c, d }
+          };
+          sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+          const nextButton = document.getElementById('nextQuestion3');
+
+          if (participant.mode === 'practice') {
+            allButtons.forEach((btn, i) => {
+              if (options[i] === correct) {
+                btn.classList.add('correct');
+              }
+            });
+            if (isCorrect) {
+              feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+              feedback.className = 'feedback correct-feedback';
+            } else {
+              button.classList.remove('selected');
+              button.classList.add('wrong');
+              feedback.innerHTML = `✗ Неправильно. Правильна відповідь: <strong>${correct}</strong>`;
+              feedback.className = 'feedback wrong-feedback';
+            }
+          } else {
+            feedback.className = 'feedback';
+            feedback.textContent = '';
+          }
+          nextButton.hidden = false;
+        });
+        answersBlock.appendChild(button);
+      });
+    }
+
+    // Кнопка "наступне" для питання 3 (поки заглушка)
+    document.getElementById('nextQuestion3').addEventListener('click', function() {
+      alert('Відповідь на питання 3 збережена. Наступним кроком підключимо питання 4.');
     });
   </script>
 </body>
