@@ -499,6 +499,19 @@
         ПЕРЕЙТИ ДО ПИТАННЯ 7 →
       </button>
     </section>
+
+    <!-- ПИТАННЯ 7 -->
+    <section id="questionPage7" hidden>
+      <div class="question-number">ПИТАННЯ 7 ІЗ 15</div>
+      <div class="question-text" id="questionText7"></div>
+      <div class="formula" id="matrixFormula7"></div>
+      <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+      <div class="answers" id="answers7"></div>
+      <div class="feedback" id="feedback7"></div>
+      <button class="start-button next-button" id="nextQuestion7" hidden>
+        ПЕРЕЙТИ ДО ПИТАННЯ 8 →
+      </button>
+    </section>
   </main>
   <footer>
     Електронна система оцінювання знань<br>
@@ -1408,9 +1421,198 @@
       });
     }
 
-    // Кнопка переходу з питання 6 (поки заглушка)
+    // Кнопка переходу з питання 6 → питання 7
     document.getElementById('nextQuestion6').addEventListener('click', function() {
-      alert('Відповідь на питання 6 збережена. Наступним кроком підключимо питання 7.');
+      document.getElementById('questionPage6').hidden = true;
+      document.getElementById('questionPage7').hidden = false;
+      generateQuestion7();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ========== ПИТАННЯ 7: добуток матриць ==========
+    function generateQuestion7() {
+      // Невеличкі ненульові числа (−5 … 5)
+      function randSmall() {
+        let v;
+        do {
+          v = Math.floor(Math.random() * 11) - 5;
+        } while (v === 0);
+        return v;
+      }
+
+      // true → (2×2)·(2×1) = (2×1)
+      // false → (1×2)·(2×2) = (1×2)
+      const isColResult = Math.random() < 0.5;
+
+      let latexQuestion;
+      let correctLatex;
+      let wrongCandidates = [];
+
+      if (isColResult) {
+        // A (2×2) * B (2×1) → C (2×1)
+        const a11 = randSmall(), a12 = randSmall();
+        const a21 = randSmall(), a22 = randSmall();
+        const b1  = randSmall(), b2  = randSmall();
+
+        const c1 = a11 * b1 + a12 * b2;
+        const c2 = a21 * b1 + a22 * b2;
+
+        latexQuestion = `\\begin{pmatrix} ${a11} & ${a12} \\\\ ${a21} & ${a22} \\end{pmatrix} \\cdot \\begin{pmatrix} ${b1} \\\\ ${b2} \\end{pmatrix}`;
+        correctLatex  = `\\begin{pmatrix} ${c1} \\\\ ${c2} \\end{pmatrix}`;
+
+        // Типові помилки
+        wrongCandidates = [
+          `\\begin{pmatrix} ${a11 * b1} & ${a12 * b2} \\\\ ${a21 * b1} & ${a22 * b2} \\end{pmatrix}`,           // поелементний
+          `\\begin{pmatrix} ${a11 * b1 + a12 * b1} \\\\ ${a21 * b2 + a22 * b2} \\end{pmatrix}`,             // неправильні добутки
+          `\\begin{pmatrix} ${c2} \\\\ ${c1} \\end{pmatrix}`,                                               // поміняні місцями
+          `\\begin{pmatrix} ${a11 * b1 + a21 * b2} \\\\ ${a12 * b1 + a22 * b2} \\end{pmatrix}`,             // транспоновано
+          `\\begin{pmatrix} ${a11 + b1} & ${a12 + b2} \\\\ ${a21 + b1} & ${a22 + b2} \\end{pmatrix}`,       // додавання
+          `\\begin{pmatrix} ${c1} & ${c2} \\end{pmatrix}`,                                                  // рядок замість стовпця
+          `\\begin{pmatrix} ${a11 * b1} \\\\ ${a22 * b2} \\end{pmatrix}`,                                   // тільки діагональ
+          `\\begin{pmatrix} ${c1 + (Math.random()<0.5?1:-1)} \\\\ ${c2} \\end{pmatrix}`,
+          `\\begin{pmatrix} ${c1} \\\\ ${c2 + (Math.random()<0.5?1:-1)} \\end{pmatrix}`
+        ];
+      } else {
+        // A (1×2) * B (2×2) → C (1×2)
+        const a1  = randSmall(), a2  = randSmall();
+        const b11 = randSmall(), b12 = randSmall();
+        const b21 = randSmall(), b22 = randSmall();
+
+        const c1 = a1 * b11 + a2 * b21;
+        const c2 = a1 * b12 + a2 * b22;
+
+        latexQuestion = `\\begin{pmatrix} ${a1} & ${a2} \\end{pmatrix} \\cdot \\begin{pmatrix} ${b11} & ${b12} \\\\ ${b21} & ${b22} \\end{pmatrix}`;
+        correctLatex  = `\\begin{pmatrix} ${c1} & ${c2} \\end{pmatrix}`;
+
+        // Типові помилки
+        wrongCandidates = [
+          `\\begin{pmatrix} ${a1 * b11} & ${a2 * b22} \\end{pmatrix}`,                                     // діагональ
+          `\\begin{pmatrix} ${c2} & ${c1} \\end{pmatrix}`,                                                 // поміняні
+          `\\begin{pmatrix} ${a1 * b11 + a1 * b21} & ${a2 * b12 + a2 * b22} \\end{pmatrix}`,               // неправильні
+          `\\begin{pmatrix} ${c1} \\\\ ${c2} \\end{pmatrix}`,                                              // стовпець замість рядка
+          `\\begin{pmatrix} ${a1 * b11} & ${a1 * b12} \\\\ ${a2 * b21} & ${a2 * b22} \\end{pmatrix}`,     // поелементний 2×2
+          `\\begin{pmatrix} ${a1 + b11} & ${a2 + b22} \\end{pmatrix}`,
+          `\\begin{pmatrix} ${c1 + (Math.random()<0.5?1:-1)} & ${c2} \\end{pmatrix}`,
+          `\\begin{pmatrix} ${c1} & ${c2 + (Math.random()<0.5?1:-1)} \\end{pmatrix}`,
+          `\\begin{pmatrix} ${a1 * b12 + a2 * b22} & ${a1 * b11 + a2 * b21} \\end{pmatrix}`
+        ];
+      }
+
+      // Збираємо унікальні варіанти
+      const used = new Set([correctLatex]);
+      const options = [correctLatex];
+
+      for (const w of wrongCandidates) {
+        if (!used.has(w) && options.length < 4) {
+          used.add(w);
+          options.push(w);
+        }
+      }
+
+      // Якщо раптом менше 4 — додаємо випадкові невеликі спотворення
+      while (options.length < 4) {
+        const delta1 = (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3));
+        const delta2 = (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3));
+        let fake;
+        if (isColResult) {
+          // Парсимо приблизно з correctLatex — простіше згенерувати заново
+          const m1 = (correctLatex.match(/pmatrix\}\s*(-?\d+)/) || [])[1];
+          const m2 = (correctLatex.match(/\\\\\s*(-?\d+)/) || [])[1];
+          const v1 = parseInt(m1, 10) + delta1;
+          const v2 = parseInt(m2, 10) + delta2;
+          fake = `\\begin{pmatrix} ${v1} \\\\ ${v2} \\end{pmatrix}`;
+        } else {
+          const parts = correctLatex.match(/-?\d+/g) || [];
+          const v1 = parseInt(parts[0], 10) + delta1;
+          const v2 = parseInt(parts[1], 10) + delta2;
+          fake = `\\begin{pmatrix} ${v1} & ${v2} \\end{pmatrix}`;
+        }
+        if (!used.has(fake)) {
+          used.add(fake);
+          options.push(fake);
+        }
+      }
+
+      // Перемішуємо
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      // Текст питання
+      document.getElementById('questionText7').textContent = 'Добуток матриць дорівнює:';
+      renderMath(document.getElementById('matrixFormula7'), latexQuestion);
+      document.getElementById('matrixFormula7').style.display = '';
+
+      // Варіанти відповідей
+      const answersBlock = document.getElementById('answers7');
+      const feedback = document.getElementById('feedback7');
+      answersBlock.innerHTML = '';
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+
+      const letters = ['А', 'Б', 'В', 'Г'];
+      options.forEach((latex, index) => {
+        const button = document.createElement('button');
+        button.className = 'answer-option';
+        button.dataset.letter = letters[index];
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'answer-letter';
+        letterSpan.textContent = letters[index];
+
+        const formulaSpan = document.createElement('span');
+        formulaSpan.className = 'answer-formula';
+        renderMath(formulaSpan, latex);
+
+        button.appendChild(letterSpan);
+        button.appendChild(formulaSpan);
+
+        button.addEventListener('click', function() {
+          const isCorrect = latex === correctLatex;
+          const allButtons = answersBlock.querySelectorAll('button');
+          allButtons.forEach(btn => btn.disabled = true);
+          button.classList.add('selected');
+
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[7] = {
+            letter: letters[index],
+            value: latex,
+            correct: correctLatex,
+            isColResult: isColResult
+          };
+          sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+          const nextButton = document.getElementById('nextQuestion7');
+          if (participant.mode === 'practice') {
+            allButtons.forEach((btn, i) => {
+              if (options[i] === correctLatex) btn.classList.add('correct');
+            });
+            if (isCorrect) {
+              feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+              feedback.className = 'feedback correct-feedback';
+            } else {
+              button.classList.remove('selected');
+              button.classList.add('wrong');
+              feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+              const correctSpan = document.createElement('span');
+              renderMath(correctSpan, correctLatex);
+              feedback.appendChild(correctSpan);
+              feedback.className = 'feedback wrong-feedback';
+            }
+          } else {
+            feedback.className = 'feedback';
+            feedback.textContent = '';
+          }
+          nextButton.hidden = false;
+        });
+        answersBlock.appendChild(button);
+      });
+    }
+
+    // Кнопка переходу з питання 7 (поки заглушка)
+    document.getElementById('nextQuestion7').addEventListener('click', function() {
+      alert('Відповідь на питання 7 збережена. Наступним кроком підключимо питання 8.');
     });
   </script>
 </body>
