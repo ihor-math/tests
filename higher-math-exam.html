@@ -325,6 +325,17 @@
       margin-left: auto;
     }
     .next-button { margin-top: 25px; }
+    .answers-matrix {
+      grid-template-columns: 1fr !important;
+      gap: 12px;
+    }
+    .answer-option-matrix {
+      min-height: 70px;
+      padding: 12px 14px;
+    }
+    .answer-option-matrix .answer-formula .katex {
+      font-size: 0.95em !important;
+    }
     .number-input-wrap {
       display: flex;
       align-items: center;
@@ -441,6 +452,14 @@
         width: 48px;
         height: 48px;
         font-size: 24px;
+      }
+      .answer-option-matrix .answer-formula .katex {
+        font-size: 0.82em !important;
+      }
+      .answer-option-matrix {
+        min-height: 62px;
+        padding: 10px 12px;
+        gap: 10px;
       }
     }
   </style>
@@ -1322,16 +1341,14 @@
 
     // ========== ПИТАННЯ 6: сума або різниця матриць ==========
     function generateQuestion6() {
-      // Допоміжна функція: випадкове ціле від -7 до 7, ненульове
       function randElem() {
         let v;
         do {
-          v = Math.floor(Math.random() * 15) - 7;
+          v = Math.floor(Math.random() * 13) - 6; // −6 … 6
         } while (v === 0);
         return v;
       }
 
-      // Генеруємо дві матриці A і B 2×2
       const A = [
         [randElem(), randElem()],
         [randElem(), randElem()]
@@ -1341,10 +1358,9 @@
         [randElem(), randElem()]
       ];
 
-      // Випадково вибираємо: true = сума, false = різниця
       const isSum = Math.random() < 0.5;
+      const op = isSum ? '+' : '-';
 
-      // Результат
       const result = [
         [
           isSum ? A[0][0] + B[0][0] : A[0][0] - B[0][0],
@@ -1356,115 +1372,155 @@
         ]
       ];
 
-      // Текст питання
-      const questionText = document.getElementById('questionText6');
-      questionText.textContent = isSum
+      document.getElementById('questionText6').textContent = isSum
         ? 'Сумою яких двох матриць є матриця'
         : 'Різницею яких двох матриць є матриця';
 
-      // Відображаємо результуючу матрицю
-      const matrixLatex = `\\begin{pmatrix} ${result[0][0]} & ${result[0][1]} \\\\ ${result[1][0]} & ${result[1][1]} \\end{pmatrix}`;
-      renderMath(document.getElementById('matrixFormula6'), matrixLatex);
+      renderMath(
+        document.getElementById('matrixFormula6'),
+        `\\begin{pmatrix} ${result[0][0]} & ${result[0][1]} \\\\ ${result[1][0]} & ${result[1][1]} \\end{pmatrix}`
+      );
 
-      // Функція для LaTeX пари матриць
-      function pairToLatex(M1, M2, op) {
+      function matKey(M) {
+        return `${M[0][0]},${M[0][1]};${M[1][0]},${M[1][1]}`;
+      }
+
+      function computeResult(M1, M2) {
+        return [
+          [
+            isSum ? M1[0][0] + M2[0][0] : M1[0][0] - M2[0][0],
+            isSum ? M1[0][1] + M2[0][1] : M1[0][1] - M2[0][1]
+          ],
+          [
+            isSum ? M1[1][0] + M2[1][0] : M1[1][0] - M2[1][0],
+            isSum ? M1[1][1] + M2[1][1] : M1[1][1] - M2[1][1]
+          ]
+        ];
+      }
+
+      function sameMatrix(R1, R2) {
+        return R1[0][0] === R2[0][0] && R1[0][1] === R2[0][1] &&
+               R1[1][0] === R2[1][0] && R1[1][1] === R2[1][1];
+      }
+
+      function pairToLatex(M1, M2) {
+        // Компактний запис у два рядки для мобільного
         return `\\begin{pmatrix} ${M1[0][0]} & ${M1[0][1]} \\\\ ${M1[1][0]} & ${M1[1][1]} \\end{pmatrix}${op}\\begin{pmatrix} ${M2[0][0]} & ${M2[0][1]} \\\\ ${M2[1][0]} & ${M2[1][1]} \\end{pmatrix}`;
       }
 
-      // Правильна відповідь
-      const correctLatex = pairToLatex(A, B, isSum ? '+' : '-');
+      const correctLatex = pairToLatex(A, B);
+      const correctResultKey = matKey(result);
 
-      // Генеруємо 3 неправильні варіанти
-      function makeWrongPair() {
-        // Варіанти спотворення:
-        // 1) поміняти місцями A і B (для різниці це важливо)
-        // 2) змінити один-два елементи
-        // 3) взяти суму замість різниці / навпаки
-        // 4) змінити знаки
-
+      // Генеруємо гарантовано неправильні пари
+      function makeWrong() {
         const variants = [];
 
-        // Варіант: поміняні місцями
-        variants.push({ M1: B, M2: A });
+        // 1) Для різниці: поміняні місцями (для суми A+B = B+A — не використовуємо!)
+        if (!isSum) {
+          variants.push({ M1: B, M2: A });
+        }
 
-        // Варіант: змінені елементи в B
-        const B2 = [
-          [B[0][0] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3)),
-           B[0][1] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 2))],
-          [B[1][0] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3)),
-           B[1][1] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 2))]
-        ];
-        variants.push({ M1: A, M2: B2 });
+        // 2) Змінити один елемент у B
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 2; c++) {
+            const B2 = [
+              [B[0][0], B[0][1]],
+              [B[1][0], B[1][1]]
+            ];
+            let delta;
+            do { delta = Math.floor(Math.random() * 5) - 2; } while (delta === 0);
+            B2[r][c] += delta;
+            variants.push({ M1: A, M2: B2 });
+          }
+        }
 
-        // Варіант: змінені елементи в A
-        const A2 = [
-          [A[0][0] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 2)),
-           A[0][1]],
-          [A[1][0],
-           A[1][1] + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3))]
-        ];
-        variants.push({ M1: A2, M2: B });
+        // 3) Змінити один елемент у A
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 2; c++) {
+            const A2 = [
+              [A[0][0], A[0][1]],
+              [A[1][0], A[1][1]]
+            ];
+            let delta;
+            do { delta = Math.floor(Math.random() * 5) - 2; } while (delta === 0);
+            A2[r][c] += delta;
+            variants.push({ M1: A2, M2: B });
+          }
+        }
 
-        // Варіант: обидві матриці трохи змінені
-        const A3 = [
-          [A[0][0], A[0][1] + (Math.random() < 0.5 ? 2 : -2)],
-          [A[1][0] + (Math.random() < 0.5 ? 1 : -1), A[1][1]]
-        ];
+        // 4) Знак одного елемента змінити
         const B3 = [
-          [B[0][0] + (Math.random() < 0.5 ? 1 : -1), B[0][1]],
-          [B[1][0], B[1][1] + (Math.random() < 0.5 ? 2 : -2)]
+          [-B[0][0], B[0][1]],
+          [B[1][0], B[1][1]]
         ];
-        variants.push({ M1: A3, M2: B3 });
+        variants.push({ M1: A, M2: B3 });
 
-        // Вибираємо випадковий
-        return variants[Math.floor(Math.random() * variants.length)];
+        const A3 = [
+          [A[0][0], -A[0][1]],
+          [A[1][0], A[1][1]]
+        ];
+        variants.push({ M1: A3, M2: B });
+
+        // Перемішуємо варіанти
+        for (let i = variants.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [variants[i], variants[j]] = [variants[j], variants[i]];
+        }
+        return variants;
       }
 
       const wrongOptions = [];
-      const used = new Set([correctLatex]);
+      const usedLatex = new Set([correctLatex]);
+      const usedResultKeys = new Set([correctResultKey]);
 
-      let attempts = 0;
-      while (wrongOptions.length < 3 && attempts < 30) {
-        attempts++;
-        const w = makeWrongPair();
-        const latex = pairToLatex(w.M1, w.M2, isSum ? '+' : '-');
-        if (!used.has(latex)) {
-          used.add(latex);
-          wrongOptions.push(latex);
+      const candidates = makeWrong();
+      for (const w of candidates) {
+        if (wrongOptions.length >= 3) break;
+        const latex = pairToLatex(w.M1, w.M2);
+        const res = computeResult(w.M1, w.M2);
+        const key = matKey(res);
+        // Відкидаємо, якщо LaTeX вже є АБО результат збігається з правильним
+        if (usedLatex.has(latex) || usedResultKeys.has(key) || sameMatrix(res, result)) {
+          continue;
         }
+        usedLatex.add(latex);
+        usedResultKeys.add(key);
+        wrongOptions.push(latex);
       }
 
-      // Якщо раптом не вистачило — додаємо прості спотворення
-      while (wrongOptions.length < 3) {
-        const fakeB = [
-          [randElem(), randElem()],
-          [randElem(), randElem()]
-        ];
-        const latex = pairToLatex(A, fakeB, isSum ? '+' : '-');
-        if (!used.has(latex)) {
-          used.add(latex);
-          wrongOptions.push(latex);
-        }
+      // Запасний варіант — повністю випадкові матриці
+      let guard = 0;
+      while (wrongOptions.length < 3 && guard < 40) {
+        guard++;
+        const M1 = [[randElem(), randElem()], [randElem(), randElem()]];
+        const M2 = [[randElem(), randElem()], [randElem(), randElem()]];
+        const latex = pairToLatex(M1, M2);
+        const res = computeResult(M1, M2);
+        const key = matKey(res);
+        if (usedLatex.has(latex) || usedResultKeys.has(key) || sameMatrix(res, result)) continue;
+        usedLatex.add(latex);
+        usedResultKeys.add(key);
+        wrongOptions.push(latex);
       }
 
-      // Збираємо всі 4 варіанти і перемішуємо
       const options = [correctLatex, ...wrongOptions.slice(0, 3)];
       for (let i = options.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [options[i], options[j]] = [options[j], options[i]];
       }
 
-      // Рендеримо варіанти відповідей
       const answersBlock = document.getElementById('answers6');
       const feedback = document.getElementById('feedback6');
       answersBlock.innerHTML = '';
+      // На мобільному — один стовпець, щоб пари матриць поміщались
+      answersBlock.classList.add('answers-matrix');
       feedback.className = 'feedback';
       feedback.textContent = '';
 
       const letters = ['А', 'Б', 'В', 'Г'];
       options.forEach((latex, index) => {
         const button = document.createElement('button');
-        button.className = 'answer-option';
+        button.className = 'answer-option answer-option-matrix';
         button.dataset.letter = letters[index];
 
         const letterSpan = document.createElement('span');
