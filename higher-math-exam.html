@@ -2192,14 +2192,12 @@ document.getElementById('nextQuestion9').addEventListener('click', function() {
       });
     }
 
-// ========== ПИТАННЯ 10: лінійна комбінація векторів a ± k·b або k·a ± b ==========
+// ========== ПИТАННЯ 10: лінійна комбінація векторів ==========
 function generateQuestion10() {
   function randComp() {
-    // −6 … 6, нуль дозволений
-    return Math.floor(Math.random() * 13) - 6;
+    return Math.floor(Math.random() * 13) - 6; // −6 … 6
   }
 
-  // Генеруємо ненульові вектори
   let ax, ay, az, bx, by, bz;
   do {
     ax = randComp(); ay = randComp(); az = randComp();
@@ -2209,108 +2207,97 @@ function generateQuestion10() {
     bx = randComp(); by = randComp(); bz = randComp();
   } while (bx === 0 && by === 0 && bz === 0);
 
-  // Коефіцієнт k ∈ {±2, ±3} (щоб був цікавіший)
+  // k ∈ {±2, ±3}
   const kCandidates = [2, -2, 3, -3];
   const k = kCandidates[Math.floor(Math.random() * kCandidates.length)];
 
-  // Випадково вибираємо один із чотирьох типів:
-  // 0 → a + k·b
-  // 1 → a − k·b   (тобто a + (−k)·b)
-  // 2 → k·a + b
-  // 3 → k·a − b
+  // 0: a + k b, 1: a − k b, 2: k a + b, 3: k a − b
   const type = Math.floor(Math.random() * 4);
 
-  let cx, cy, cz;          // правильний результат
-  let exprLatex;           // вираз, який показуємо
+  let cx, cy, cz;
+  let exprLatex;
 
   if (type === 0) {
-    // a + k b
     cx = ax + k * bx;
     cy = ay + k * by;
     cz = az + k * bz;
     exprLatex = `\\vec{a} ${k > 0 ? '+' : '-'} ${Math.abs(k)}\\vec{b}`;
   } else if (type === 1) {
-    // a − k b
     cx = ax - k * bx;
     cy = ay - k * by;
     cz = az - k * bz;
     exprLatex = `\\vec{a} ${k > 0 ? '-' : '+'} ${Math.abs(k)}\\vec{b}`;
   } else if (type === 2) {
-    // k a + b
     cx = k * ax + bx;
     cy = k * ay + by;
     cz = k * az + bz;
     exprLatex = `${k}\\vec{a} + \\vec{b}`;
   } else {
-    // k a − b
     cx = k * ax - bx;
     cy = k * ay - by;
     cz = k * az - bz;
     exprLatex = `${k}\\vec{a} - \\vec{b}`;
   }
 
-  // Текст питання
   document.getElementById('questionText10').innerHTML =
     'Знайти координати вектора <span id="expr10"></span>, якщо';
   renderMath(document.getElementById('expr10'), exprLatex);
 
-  // Формула з заданими векторами
   const vectorsLatex =
     `\\vec{a}=(${ax};\\, ${ay};\\, ${az}),\\quad ` +
     `\\vec{b}=(${bx};\\, ${by};\\, ${bz})`;
   renderMath(document.getElementById('vectorFormula10'), vectorsLatex);
 
-  // Правильна відповідь
+  const correctTriple = [cx, cy, cz];
   const correctLatex = `(${cx};\\, ${cy};\\, ${cz})`;
 
-  // Генерація неправильних варіантів
-  const used = new Set([`${cx},${cy},${cz}`]);
+  // Ключ для порівняння трійок
+  function key(t) { return t.join(','); }
+
+  const used = new Set([key(correctTriple)]);
   const options = [correctLatex];
 
-  // Типові помилки
-  const wrongPool = [
-    // забули знак
-    [ax + k * bx, ay + k * by, az + k * bz],
-    [ax - k * bx, ay - k * by, az - k * bz],
-    [k * ax + bx, k * ay + by, k * az + bz],
-    [k * ax - bx, k * ay - by, k * az - bz],
-    // поміняли місцями a і b
-    [bx + k * ax, by + k * ay, bz + k * az],
-    [bx - k * ax, by - k * ay, bz - k * az],
-    // тільки одна координата помилкова
+  // Кандидати на неправильні відповіді (числові трійки)
+  const wrongCandidates = [
+    [ax + k * bx, ay + k * by, az + k * bz],       // a + k b
+    [ax - k * bx, ay - k * by, az - k * bz],       // a − k b
+    [k * ax + bx, k * ay + by, k * az + bz],       // k a + b
+    [k * ax - bx, k * ay - by, k * az - bz],       // k a − b
+    [bx + k * ax, by + k * ay, bz + k * az],       // b + k a
+    [bx - k * ax, by - k * ay, bz - k * az],       // b − k a
     [cx + 1, cy, cz],
     [cx - 1, cy, cz],
     [cx, cy + 1, cz],
     [cx, cy - 1, cz],
     [cx, cy, cz + 1],
     [cx, cy, cz - 1],
-    // подвоєння / половина коефіцієнта
     [ax + 2 * k * bx, ay + 2 * k * by, az + 2 * k * bz],
     [ax - 2 * k * bx, ay - 2 * k * by, az - 2 * k * bz],
-    // просто a або b
     [ax, ay, az],
     [bx, by, bz]
   ];
 
-  for (const [wx, wy, wz] of wrongPool) {
+  for (const t of wrongCandidates) {
     if (options.length >= 4) break;
-    const key = `${wx},${wy},${wz}`;
-    if (used.has(key)) continue;
-    used.add(key);
-    options.push(`(${wx};\\, ${wy};\\, ${wz})`);
+    const kk = key(t);
+    if (used.has(kk)) continue;
+    used.add(kk);
+    options.push(`(${t[0]};\\, ${t[1]};\\, ${t[2]})`);
   }
 
-  // Якщо раптом менше 4 — додаємо випадкові невеликі відхилення
-  while (options.length < 4) {
+  // Запасні випадкові відхилення
+  let guard = 0;
+  while (options.length < 4 && guard < 100) {
+    guard++;
     const dx = Math.floor(Math.random() * 5) - 2;
     const dy = Math.floor(Math.random() * 5) - 2;
     const dz = Math.floor(Math.random() * 5) - 2;
     if (dx === 0 && dy === 0 && dz === 0) continue;
-    const wx = cx + dx, wy = cy + dy, wz = cz + dz;
-    const key = `${wx},${wy},${wz}`;
-    if (used.has(key)) continue;
-    used.add(key);
-    options.push(`(${wx};\\, ${wy};\\, ${wz})`);
+    const t = [cx + dx, cy + dy, cz + dz];
+    const kk = key(t);
+    if (used.has(kk)) continue;
+    used.add(kk);
+    options.push(`(${t[0]};\\, ${t[1]};\\, ${t[2]})`);
   }
 
   // Перемішуємо
@@ -2319,7 +2306,6 @@ function generateQuestion10() {
     [options[i], options[j]] = [options[j], options[i]];
   }
 
-  // Малюємо варіанти відповідей
   const answersBlock = document.getElementById('answers10');
   const feedback = document.getElementById('feedback10');
   answersBlock.innerHTML = '';
@@ -2359,7 +2345,7 @@ function generateQuestion10() {
         k: k,
         a: [ax, ay, az],
         b: [bx, by, bz],
-        result: [cx, cy, cz]
+        result: correctTriple
       };
       sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
