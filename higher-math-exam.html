@@ -771,8 +771,7 @@
       });
     }
 
-    // Малювання комплексної площини 7×7 (числа −6…6)
-  // Малювання комплексної площини 7×7 (числа −6…6)
+     // Малювання комплексної площини 7×7 (числа −6…6)
 function drawComplexPlane(px, py) {
   const canvas = document.getElementById('complexPlane');
   const ctx = canvas.getContext('2d');
@@ -830,11 +829,12 @@ function drawComplexPlane(px, py) {
   ctx.closePath();
   ctx.fill();
 
-  // Підпис Re z (трохи правіше, щоб не накладався)
-  ctx.fillStyle = '#e4bd67';
-  ctx.font = 'bold 15px Arial';
-  ctx.textAlign = 'left';
-  ctx.fillText('Re z', arrowX + 14, originY + 5);
+ // Підпис Re z
+      ctx.fillStyle = '#e4bd67';
+      ctx.font = 'bold 15px Arial';
+      ctx.textAlign = 'left';
+      ctx.fillText('Re z', arrowX - 8, originY + 22);
+
 
   // Стрілка додатного напряму осі Y (Im z)
   const arrowY = originY - 6 * cell;
@@ -845,9 +845,10 @@ function drawComplexPlane(px, py) {
   ctx.closePath();
   ctx.fill();
 
-  // Підпис Im z (трохи вище)
-  ctx.textAlign = 'center';
-  ctx.fillText('Im z', originX, arrowY - 16);
+       // Підпис Im z
+      ctx.textAlign = 'right';
+      ctx.fillText('Im z', originX - 12, arrowY + 6);
+
 
   // Підписи чисел −6 … 5 (6 не малюємо, бо там підписи осей)
   ctx.fillStyle = '#a8b8c8';
