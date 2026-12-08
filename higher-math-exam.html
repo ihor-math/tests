@@ -2191,7 +2191,21 @@ document.getElementById('nextQuestion9').addEventListener('click', function() {
         answersBlock.appendChild(button);
       });
     }
+// ПЕРЕХІД З ПИТАННЯ 9 ДО ПИТАННЯ 10
+document.getElementById('nextQuestion9').onclick = function() {
 
+  document.getElementById('questionPage9').hidden = true;
+
+  const page10 = document.getElementById('questionPage10');
+  page10.hidden = false;
+
+  generateQuestion10();
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
 // ========== ПИТАННЯ 10: лінійна комбінація векторів ==========
 function generateQuestion10() {
   function randComp() {
