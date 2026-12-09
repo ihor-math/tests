@@ -4230,31 +4230,12 @@ function showResults() {
     tbody.appendChild(tr);
   }
 
-  // Перерахунок у 100-бальну шкалу
-  const points100 = Math.round(earnedPoints * 100 / 20);
-
-  // Визначення оцінки
-  let grade;
-
-  if (points100 >= 90) {
-    grade = '5 (Відмінно)';
-  } else if (points100 >= 74) {
-    grade = '4 (Добре)';
-  } else if (points100 >= 60) {
-    grade = '3 (Задовільно)';
-  } else {
-    grade = '2 (Незадовільно)';
-  }
-
-  // Виведення підсумків
+   // Виведення підсумків
   document.getElementById('resCorrectCount').textContent =
-    `${correctCount} / 15`;
+    `${correctCount} з 15`;
 
   document.getElementById('resPoints').textContent =
-    `${earnedPoints} / 20`;
-
-  document.getElementById('resGrade').textContent =
-    `${points100} / 100 — ${grade}`;
+    `${earnedPoints} з 20`;
 
   // Зберігаємо результат для подальшого запису в Supabase
   sessionStorage.setItem('mathExamFinalResult', JSON.stringify({
@@ -4262,8 +4243,6 @@ function showResults() {
     total: 15,
     earnedPoints,
     maxPoints: 20,
-    points100,
-    grade,
     answers: savedAnswers
   }));
 }
