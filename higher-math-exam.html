@@ -585,6 +585,45 @@
 .status-skipped {
   color: #888;
 }
+    .answer-letter-result {
+  color: #e4bd67;
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.answer-formula-result {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+    .results-table {
+  table-layout: fixed;
+}
+
+.results-table th:nth-child(1),
+.results-table td:nth-child(1) {
+  width: 6%;
+}
+
+.results-table th:nth-child(2),
+.results-table td:nth-child(2) {
+  width: 18%;
+}
+
+.results-table th:nth-child(3),
+.results-table td:nth-child(3) {
+  width: 32%;
+}
+
+.results-table th:nth-child(4),
+.results-table td:nth-child(4) {
+  width: 30%;
+}
+
+.results-table th:nth-child(5),
+.results-table td:nth-child(5) {
+  width: 14%;
+}
 
 /* АДАПТАЦІЯ ДЛЯ МОБІЛЬНИХ ТЕЛЕФОНІВ */
 @media (max-width: 600px) {
@@ -619,7 +658,14 @@
   font-size: 32px;
   font-weight: bold;
 }
-    
+
+.results-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+ 
+
   </style>
 </head>
 <body>
@@ -1154,13 +1200,16 @@
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
 
+const correctIndex = options.findIndex(option =>
+  option.real === correctReal && option.imag === correctImag
+);
+
 savedAnswers[1] = {
   letter: letters[index],
   value: toLatexComplex(option.real, option.imag),
+  correctLetter: letters[correctIndex],
   correct: toLatexComplex(correctReal, correctImag),
-  isCorrect: isCorrect,
-  real: option.real,
-  imag: option.imag
+  isCorrect: isCorrect
 };
 
 sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
@@ -1265,7 +1314,15 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[2] = { letter: letters[index], value: latex, correct: correctLatex, point: { x, y } };
+          const correctIndex = options.indexOf(correctLatex);
+
+savedAnswers[2] = {
+  letter: letters[index],
+  value: latex,
+  correctLetter: letters[correctIndex],
+  correct: correctLatex,
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion2');
@@ -1444,7 +1501,15 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[3] = { letter: letters[index], value, correct, numbers: { a, b, c, d } };
+         const correctIndex = options.indexOf(correct);
+
+savedAnswers[3] = {
+  letter: letters[index],
+  value: value,
+  correctLetter: letters[correctIndex],
+  correct: correct,
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion3');
@@ -1533,7 +1598,15 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[4] = { letter: letters[index], value, correct, matrix: [[a,b],[c,d]] };
+          const correctIndex = options.indexOf(correct);
+
+savedAnswers[4] = {
+  letter: letters[index],
+  value: value,
+  correctLetter: letters[correctIndex],
+  correct: correct,
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion4');
@@ -1708,12 +1781,15 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[5] = {
-            letter: letters[index],
-            value: str,
-            correct: correctStr,
-            matrix: m
-          };
+          const correctIndex = options.indexOf(correctStr);
+
+savedAnswers[5] = {
+  letter: letters[index],
+  value: str,
+  correctLetter: letters[correctIndex],
+  correct: correctStr,
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion5');
@@ -1950,15 +2026,15 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[6] = {
-            letter: letters[index],
-            value: latex,
-            correct: correctLatex,
-            isSum: isSum,
-            matrixA: A,
-            matrixB: B,
-            result: result
-          };
+         const correctIndex = options.indexOf(correctLatex);
+
+savedAnswers[6] = {
+  letter: letters[index],
+  value: latex,
+  correctLetter: letters[correctIndex],
+  correct: correctLatex,
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion6');
@@ -2142,12 +2218,15 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[7] = {
-            letter: letters[index],
-            value: latex,
-            correct: correctLatex,
-            isColResult: isColResult
-          };
+         const correctIndex = options.indexOf(correctLatex);
+
+savedAnswers[7] = {
+  letter: letters[index],
+  value: latex,
+  correctLetter: letters[correctIndex],
+  correct: correctLatex,
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion7');
@@ -2321,12 +2400,11 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
         plusBtn.disabled = true;
 
         const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-        savedAnswers[8] = {
-          value: userVal,
-          correct: correctSum,
-          roots: { x, y, z },
-          system: { a12, a13, b1, a21, a22, a23, b2, a31, a32, a33, b3 }
-        };
+       savedAnswers[8] = {
+  value: userVal,
+  correct: correctSum,
+  isCorrect: isCorrect
+};
         sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
         if (participant.mode === 'practice') {
@@ -2534,15 +2612,15 @@ function generateQuestion9() {
       button.classList.add('selected');
 
       const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-      savedAnswers[9] = {
-        letter: letters[index],
-        value: latex,
-        correct: correctLatex,
-        unknowns: [var1Name, var2Name],
-        values: [correct1, correct2],
-        unknownPoint: name,
-        points: { A: [Ax,Ay,Az], B: [Bx,By,Bz], C: [Cx,Cy,Cz], D: [Dx,Dy,Dz] }
-      };
+      const correctIndex = options.indexOf(correctLatex);
+
+savedAnswers[9] = {
+  letter: letters[index],
+  value: latex,
+  correctLetter: letters[correctIndex],
+  correct: correctLatex,
+  isCorrect: isCorrect
+};
       sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
       const nextButton = document.getElementById('nextQuestion9');
@@ -2733,15 +2811,15 @@ function generateQuestion10() {
       button.classList.add('selected');
 
       const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-      savedAnswers[10] = {
-        letter: letters[index],
-        value: latex,
-        correct: correctLatex,
-        expression: { k, m },
-        a: [ax, ay, az],
-        b: [bx, by, bz],
-        result: [rx, ry, rz]
-      };
+     const correctIndex = options.indexOf(correctLatex);
+
+savedAnswers[10] = {
+  letter: letters[index],
+  value: latex,
+  correctLetter: letters[correctIndex],
+  correct: correctLatex,
+  isCorrect: isCorrect
+};
       sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
       const nextButton = document.getElementById('nextQuestion10');
@@ -2916,13 +2994,15 @@ function generateQuestion11() {
       button.classList.add('selected');
 
       const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-      savedAnswers[11] = {
-        letter: letters[index],
-        value: latex,
-        correct: correctLatex,
-        components: [x, y, z],
-        square: sq
-      };
+      const correctIndex = options.indexOf(correctLatex);
+
+savedAnswers[11] = {
+  letter: letters[index],
+  value: latex,
+  correctLetter: letters[correctIndex],
+  correct: correctLatex,
+  isCorrect: isCorrect
+};
       sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
       const nextButton = document.getElementById('nextQuestion11');
@@ -3111,12 +3191,15 @@ function generateQuestion11() {
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[12] = {
-            letter: letters[index],
-            value: latex,
-            correct: correctDisplay,
-            params: { k: p/q, b: b, x0: x0 }
-          };
+        const correctIndex = options.indexOf(correctDisplay);
+
+savedAnswers[12] = {
+  letter: letters[index],
+  value: latex,
+  correctLetter: letters[correctIndex],
+  correct: correctDisplay,
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion12');
@@ -3378,12 +3461,15 @@ function generateQuestion11() {
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[13] = {
-            letter: letters[index],
-            value: latex,
-            correct: correctDisplay,
-            params: { x0, y0, a, b, isCircle }
-          };
+          const correctIndex = options.indexOf(correctDisplay);
+
+savedAnswers[13] = {
+  letter: letters[index],
+  value: latex,
+  correctLetter: letters[correctIndex],
+  correct: correctDisplay,
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion13');
@@ -3660,11 +3746,10 @@ function generateQuestion11() {
 
         const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
         savedAnswers[14] = {
-          value: userVal,
-          correct: correctAns,
-          function: task.f,
-          x0: task.x0
-        };
+  value: userVal,
+  correct: correctAns,
+  isCorrect: isCorrect
+};
         sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
         if (participant.mode === 'practice') {
@@ -4093,12 +4178,13 @@ function generateQuestion11() {
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[15] = {
-            letter: letters[displayIndex],
-            value: item.opt,
-            correct: task.options[correctIndex],
-            isCorrect: isCorrect
-          };
+        savedAnswers[15] = {
+  letter: letters[displayIndex],
+  value: item.opt,
+  correctLetter: letters[correctDisplayIndex],
+  correct: task.options[correctIndex],
+  isCorrect: isCorrect
+};
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion15');
@@ -4146,17 +4232,32 @@ function generateQuestion11() {
 
     // ========== СТОРІНКА РЕЗУЛЬТАТІВ ==========
 
-function renderMathCell(cell, value, forceMath = false) {
-  const text = String(value ?? '—');
 
-  if ((forceMath || text.includes('\\')) && window.katex) {
-    katex.render(text, cell, {
+  function renderAnswerCell(cell, letter, formula) {
+  cell.innerHTML = '';
+
+  if (letter) {
+    const letterDiv = document.createElement('div');
+    letterDiv.className = 'answer-letter-result';
+    letterDiv.textContent = letter;
+    cell.appendChild(letterDiv);
+  }
+
+  const formulaDiv = document.createElement('div');
+  formulaDiv.className = 'answer-formula-result';
+
+  const text = String(formula ?? '—');
+
+  if (window.katex) {
+    katex.render(text, formulaDiv, {
       throwOnError: false,
       displayMode: false
     });
   } else {
-    cell.textContent = text;
+    formulaDiv.textContent = text;
   }
+
+  cell.appendChild(formulaDiv);
 }
 
     
@@ -4228,15 +4329,11 @@ function showResults() {
           String(ans.value).trim() === String(ans.correct).trim();
       }
 
-     if (q === 12 || q === 13) {
-  userAnsText = String(ans.value ?? '—');
-} else {
-  userAnsText = ans.letter || String(ans.value ?? '—');
-}
+     userAnsText = String(ans.value ?? '—');
 
-      if (ans.correct !== undefined) {
-        correctAnsText = String(ans.correct);
-      }
+if (ans.correct !== undefined) {
+  correctAnsText = String(ans.correct);
+}
 
       if (isCorrect) {
         correctCount++;
@@ -4255,7 +4352,7 @@ function showResults() {
         ? 'status-correct'
         : 'status-wrong';
 
-    const statusText = isCorrect ? '✓' : '✗';
+    const statusText = !ans ? '—' : (isCorrect ? '✓' : '✗');
 
     tr.innerHTML = `
       <td>${q}</td>
@@ -4267,16 +4364,17 @@ function showResults() {
 
     // Вставляємо текст безпечним способом
     tr.children[1].textContent = questionTitles[q - 1];
-   renderMathCell(
+
+renderAnswerCell(
   tr.children[2],
-  userAnsText,
-  q === 12 || q === 13
+  ans?.letter,
+  userAnsText
 );
 
-renderMathCell(
+renderAnswerCell(
   tr.children[3],
-  correctAnsText,
-  q === 12 || q === 13
+  ans?.correctLetter,
+  correctAnsText
 );
 
     tbody.appendChild(tr);
