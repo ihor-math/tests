@@ -1998,199 +1998,219 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // ========== ПИТАННЯ 9: рівні вектори AB = CD ==========
-    function generateQuestion9() {
-      // Маленькі цілі, нулі дозволені
-      function randCoord() {
-        return Math.floor(Math.random() * 11) - 5; // −5 … 5
-      }
-      function randVecComp() {
-        return Math.floor(Math.random() * 9) - 4; // −4 … 4
-      }
+   // ========== ПИТАННЯ 9: рівні вектори AB = CD ==========
+function generateQuestion9() {
+  // Маленькі цілі, нулі дозволені
+  function randCoord() {
+    return Math.floor(Math.random() * 11) - 5; // −5 … 5
+  }
+  function randVecComp() {
+    return Math.floor(Math.random() * 9) - 4; // −4 … 4
+  }
 
-      let Ax, Ay, Az, Cx, Cy, Cz, vx, vy, vz;
-      do {
-        Ax = randCoord(); Ay = randCoord(); Az = randCoord();
-        Cx = randCoord(); Cy = randCoord(); Cz = randCoord();
-        vx = randVecComp(); vy = randVecComp(); vz = randVecComp();
-      } while (
-        (vx === 0 && vy === 0 && vz === 0) ||
-        // щоб B і D не виходили далеко
-        Math.abs(Ax + vx) > 8 || Math.abs(Ay + vy) > 8 || Math.abs(Az + vz) > 8 ||
-        Math.abs(Cx + vx) > 8 || Math.abs(Cy + vy) > 8 || Math.abs(Cz + vz) > 8
-      );
+  let Ax, Ay, Az, Cx, Cy, Cz, vx, vy, vz;
+  do {
+    Ax = randCoord(); Ay = randCoord(); Az = randCoord();
+    Cx = randCoord(); Cy = randCoord(); Cz = randCoord();
+    vx = randVecComp(); vy = randVecComp(); vz = randVecComp();
+  } while (
+    (vx === 0 && vy === 0 && vz === 0) ||
+    Math.abs(Ax + vx) > 8 || Math.abs(Ay + vy) > 8 || Math.abs(Az + vz) > 8 ||
+    Math.abs(Cx + vx) > 8 || Math.abs(Cy + vy) > 8 || Math.abs(Cz + vz) > 8
+  );
 
-      const Bx = Ax + vx;
-      const By = Ay + vy;
-      const Bz = Az + vz;
-      const Dx = Cx + vx;
-      const Dy = Cy + vy;
-      const Dz = Cz + vz;
+  const Bx = Ax + vx;
+  const By = Ay + vy;
+  const Bz = Az + vz;
+  const Dx = Cx + vx;
+  const Dy = Cy + vy;
+  const Dz = Cz + vz;
 
-      // Які дві координати B невідомі: 0=y,z  1=x,z  2=x,y
-      const unknownType = Math.floor(Math.random() * 3);
+  // Яку точку робимо з невідомими: 0=A, 1=B, 2=C, 3=D
+  const unknownPoint = Math.floor(Math.random() * 4);
+  // Які дві координати невідомі: 0=y,z  1=x,z  2=x,y
+  const unknownType = Math.floor(Math.random() * 3);
 
-      let knownB, var1Name, var2Name, correct1, correct2;
-      let pointBStr;
+  const pointNames = ['A', 'B', 'C', 'D'];
+  const coords = {
+    A: [Ax, Ay, Az],
+    B: [Bx, By, Bz],
+    C: [Cx, Cy, Cz],
+    D: [Dx, Dy, Dz]
+  };
 
-      if (unknownType === 0) {
-        // відомий x, невідомі y, z
-        var1Name = 'y';
-        var2Name = 'z';
-        correct1 = By;
-        correct2 = Bz;
-        pointBStr = `B(${Bx};\\, y;\\, z)`;
-      } else if (unknownType === 1) {
-        // відомий y, невідомі x, z
-        var1Name = 'x';
-        var2Name = 'z';
-        correct1 = Bx;
-        correct2 = Bz;
-        pointBStr = `B(x;\\, ${By};\\, z)`;
-      } else {
-        // відомий z, невідомі x, y
-        var1Name = 'x';
-        var2Name = 'y';
-        correct1 = Bx;
-        correct2 = By;
-        pointBStr = `B(x;\\, y;\\, ${Bz})`;
-      }
+  const name = pointNames[unknownPoint];
+  const full = coords[name]; // [x, y, z] цієї точки
 
-     const pointsLatex =
+  let var1Name, var2Name, correct1, correct2;
+  let pointStr;
+
+  if (unknownType === 0) {
+    // відомий x, невідомі y, z
+    var1Name = 'y';
+    var2Name = 'z';
+    correct1 = full[1];
+    correct2 = full[2];
+    pointStr = `${name}(${full[0]};\\, y;\\, z)`;
+  } else if (unknownType === 1) {
+    // відомий y, невідомі x, z
+    var1Name = 'x';
+    var2Name = 'z';
+    correct1 = full[0];
+    correct2 = full[2];
+    pointStr = `${name}(x;\\, ${full[1]};\\, z)`;
+  } else {
+    // відомий z, невідомі x, y
+    var1Name = 'x';
+    var2Name = 'y';
+    correct1 = full[0];
+    correct2 = full[1];
+    pointStr = `${name}(x;\\, y;\\, ${full[2]})`;
+  }
+
+  // Формуємо рядок усіх точок: невідома — з змінними, решта — повністю
+  function pointLatex(pName) {
+    if (pName === name) return pointStr;
+    const c = coords[pName];
+    return `${pName}(${c[0]};\\, ${c[1]};\\, ${c[2]})`;
+  }
+
+  const pointsLatex =
     `\\begin{gathered}` +
-    `A(${Ax};\\, ${Ay};\\, ${Az}),\\quad ${pointBStr} \\\\` +
-    `C(${Cx};\\, ${Cy};\\, ${Cz}),\\quad D(${Dx};\\, ${Dy};\\, ${Dz})` +
+    `${pointLatex('A')},\\quad ${pointLatex('B')} \\\\` +
+    `${pointLatex('C')},\\quad ${pointLatex('D')}` +
     `\\end{gathered}`;
 
-      document.getElementById('questionText9').innerHTML =
-        'Нехай задано точки. Вектори <span id="vecAB9"></span> і <span id="vecCD9"></span> рівні. Знайдіть <strong>' +
-        var1Name + '</strong> та <strong>' + var2Name + '</strong>.';
-      renderMath(document.getElementById('vecAB9'), '\\overrightarrow{AB}');
-      renderMath(document.getElementById('vecCD9'), '\\overrightarrow{CD}');
-      renderMath(document.getElementById('pointsFormula9'), pointsLatex);
+  document.getElementById('questionText9').innerHTML =
+    'Нехай задано точки. Вектори <span id="vecAB9"></span> і <span id="vecCD9"></span> рівні. Знайдіть <strong>' +
+    var1Name + '</strong> та <strong>' + var2Name + '</strong>.';
+  renderMath(document.getElementById('vecAB9'), '\\overrightarrow{AB}');
+  renderMath(document.getElementById('vecCD9'), '\\overrightarrow{CD}');
+  renderMath(document.getElementById('pointsFormula9'), pointsLatex);
 
-      // Правильна відповідь у вигляді рядка
-      function formatAns(v1, v2) {
-        return `${var1Name}=${v1},\\; ${var2Name}=${v2}`;
-      }
-      const correctLatex = formatAns(correct1, correct2);
+  // Правильна відповідь
+  function formatAns(v1, v2) {
+    return `${var1Name}=${v1},\\; ${var2Name}=${v2}`;
+  }
+  const correctLatex = formatAns(correct1, correct2);
 
-      // Неправильні варіанти
-      const wrongPool = [
-        [correct1 + 1, correct2],
-        [correct1 - 1, correct2],
-        [correct1, correct2 + 1],
-        [correct1, correct2 - 1],
-        [correct1 + 1, correct2 + 1],
-        [correct1 - 1, correct2 - 1],
-        [correct1 + 2, correct2],
-        [correct1, correct2 + 2],
-        [-correct1, correct2],
-        [correct1, -correct2],
-        [correct2, correct1], // поміняні місцями значення
-        [correct1 - vy, correct2], // помилка знаку вектора
-        [Ay - By + Ay, Az - Bz + Az] // «навпаки» A−B
-      ];
+  // Неправильні варіанти
+  const wrongPool = [
+    [correct1 + 1, correct2],
+    [correct1 - 1, correct2],
+    [correct1, correct2 + 1],
+    [correct1, correct2 - 1],
+    [correct1 + 1, correct2 + 1],
+    [correct1 - 1, correct2 - 1],
+    [correct1 + 2, correct2],
+    [correct1, correct2 + 2],
+    [-correct1, correct2],
+    [correct1, -correct2],
+    [correct2, correct1],
+    [correct1 - vy, correct2],
+    [correct1 + vy, correct2],
+    [correct1, correct2 - vz],
+    [correct1, correct2 + vz]
+  ];
 
-      const used = new Set([`${correct1},${correct2}`]);
-      const options = [correctLatex];
+  const used = new Set([`${correct1},${correct2}`]);
+  const options = [correctLatex];
 
-      for (const [w1, w2] of wrongPool) {
-        if (options.length >= 4) break;
-        const key = `${w1},${w2}`;
-        if (used.has(key)) continue;
-        // уникаємо збігу з правильною навіть якщо формат інший
-        if (w1 === correct1 && w2 === correct2) continue;
-        used.add(key);
-        options.push(formatAns(w1, w2));
-      }
+  for (const [w1, w2] of wrongPool) {
+    if (options.length >= 4) break;
+    const key = `${w1},${w2}`;
+    if (used.has(key)) continue;
+    if (w1 === correct1 && w2 === correct2) continue;
+    used.add(key);
+    options.push(formatAns(w1, w2));
+  }
 
-      // Якщо раптом мало
-      while (options.length < 4) {
-        const d1 = Math.floor(Math.random() * 5) - 2;
-        const d2 = Math.floor(Math.random() * 5) - 2;
-        if (d1 === 0 && d2 === 0) continue;
-        const w1 = correct1 + d1;
-        const w2 = correct2 + d2;
-        const key = `${w1},${w2}`;
-        if (used.has(key)) continue;
-        used.add(key);
-        options.push(formatAns(w1, w2));
-      }
+  while (options.length < 4) {
+    const d1 = Math.floor(Math.random() * 5) - 2;
+    const d2 = Math.floor(Math.random() * 5) - 2;
+    if (d1 === 0 && d2 === 0) continue;
+    const w1 = correct1 + d1;
+    const w2 = correct2 + d2;
+    const key = `${w1},${w2}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    options.push(formatAns(w1, w2));
+  }
 
-      // Перемішуємо
-      for (let i = options.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [options[i], options[j]] = [options[j], options[i]];
-      }
+  // Перемішуємо
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
 
-      const answersBlock = document.getElementById('answers9');
-      const feedback = document.getElementById('feedback9');
-      answersBlock.innerHTML = '';
-      answersBlock.classList.remove('answers-matrix');
-      feedback.className = 'feedback';
-      feedback.textContent = '';
+  const answersBlock = document.getElementById('answers9');
+  const feedback = document.getElementById('feedback9');
+  answersBlock.innerHTML = '';
+  answersBlock.classList.remove('answers-matrix');
+  feedback.className = 'feedback';
+  feedback.textContent = '';
 
-      const letters = ['А', 'Б', 'В', 'Г'];
-      options.forEach((latex, index) => {
-        const button = document.createElement('button');
-        button.className = 'answer-option';
-        button.dataset.letter = letters[index];
+  const letters = ['А', 'Б', 'В', 'Г'];
+  options.forEach((latex, index) => {
+    const button = document.createElement('button');
+    button.className = 'answer-option';
+    button.dataset.letter = letters[index];
 
-        const letterSpan = document.createElement('span');
-        letterSpan.className = 'answer-letter';
-        letterSpan.textContent = letters[index];
+    const letterSpan = document.createElement('span');
+    letterSpan.className = 'answer-letter';
+    letterSpan.textContent = letters[index];
 
-        const formulaSpan = document.createElement('span');
-        formulaSpan.className = 'answer-formula';
-        renderMath(formulaSpan, latex);
+    const formulaSpan = document.createElement('span');
+    formulaSpan.className = 'answer-formula';
+    renderMath(formulaSpan, latex);
 
-        button.appendChild(letterSpan);
-        button.appendChild(formulaSpan);
+    button.appendChild(letterSpan);
+    button.appendChild(formulaSpan);
 
-        button.addEventListener('click', function() {
-          const isCorrect = latex === correctLatex;
-          const allButtons = answersBlock.querySelectorAll('button');
-          allButtons.forEach(btn => btn.disabled = true);
-          button.classList.add('selected');
+    button.addEventListener('click', function() {
+      const isCorrect = latex === correctLatex;
+      const allButtons = answersBlock.querySelectorAll('button');
+      allButtons.forEach(btn => btn.disabled = true);
+      button.classList.add('selected');
 
-          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[9] = {
-            letter: letters[index],
-            value: latex,
-            correct: correctLatex,
-            unknowns: [var1Name, var2Name],
-            values: [correct1, correct2],
-            points: { A: [Ax,Ay,Az], B: [Bx,By,Bz], C: [Cx,Cy,Cz], D: [Dx,Dy,Dz] }
-          };
-          sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+      const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+      savedAnswers[9] = {
+        letter: letters[index],
+        value: latex,
+        correct: correctLatex,
+        unknowns: [var1Name, var2Name],
+        values: [correct1, correct2],
+        unknownPoint: name,
+        points: { A: [Ax,Ay,Az], B: [Bx,By,Bz], C: [Cx,Cy,Cz], D: [Dx,Dy,Dz] }
+      };
+      sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
-          const nextButton = document.getElementById('nextQuestion9');
-          if (participant.mode === 'practice') {
-            allButtons.forEach((btn, i) => {
-              if (options[i] === correctLatex) btn.classList.add('correct');
-            });
-            if (isCorrect) {
-              feedback.textContent = '✓ Правильно! Відповідь зараховано.';
-              feedback.className = 'feedback correct-feedback';
-            } else {
-              button.classList.remove('selected');
-              button.classList.add('wrong');
-              feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
-              const correctSpan = document.createElement('span');
-              renderMath(correctSpan, correctLatex);
-              feedback.appendChild(correctSpan);
-              feedback.className = 'feedback wrong-feedback';
-            }
-          } else {
-            feedback.className = 'feedback';
-            feedback.textContent = '';
-          }
-          nextButton.hidden = false;
+      const nextButton = document.getElementById('nextQuestion9');
+      if (participant.mode === 'practice') {
+        allButtons.forEach((btn, i) => {
+          if (options[i] === correctLatex) btn.classList.add('correct');
         });
-        answersBlock.appendChild(button);
-      });
-    }
+        if (isCorrect) {
+          feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+          feedback.className = 'feedback correct-feedback';
+        } else {
+          button.classList.remove('selected');
+          button.classList.add('wrong');
+          feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+          const correctSpan = document.createElement('span');
+          renderMath(correctSpan, correctLatex);
+          feedback.appendChild(correctSpan);
+          feedback.className = 'feedback wrong-feedback';
+        }
+      } else {
+        feedback.className = 'feedback';
+        feedback.textContent = '';
+      }
+      nextButton.hidden = false;
+    });
+    answersBlock.appendChild(button);
+  });
+}
 
 
    // Кнопка переходу з питання 9 (поки заглушка)
