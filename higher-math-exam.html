@@ -706,6 +706,24 @@
     ПЕРЕЙТИ ДО ПИТАННЯ 12 →
   </button>
 </section>
+
+<!-- ПИТАННЯ 12 -->
+<section id="questionPage12" hidden>
+  <div class="question-number">ПИТАННЯ 12 ІЗ 15</div>
+  <div class="question-text" id="questionText12">
+    На рисунку зображено пряму. Вказати рівняння прямої, що відповідає рисунку.
+  </div>
+  <div class="plane-wrap">
+    <canvas id="lineGraph12" width="420" height="420"></canvas>
+  </div>
+  <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+  <div class="answers" id="answers12"></div>
+  <div class="feedback" id="feedback12"></div>
+  <button class="start-button next-button" id="nextQuestion12" hidden>
+    ПЕРЕЙТИ ДО ПИТАННЯ 13 →
+  </button>
+</section>
+
     
   </main>
   <footer>
@@ -2617,10 +2635,336 @@ function generateQuestion11() {
   });
 }
 
-// Кнопка переходу з питання 11 → питання 12 (поки заглушка)
-document.getElementById('nextQuestion11').addEventListener('click', function() {
-  alert('Відповідь на питання 11 збережена. Наступним кроком підключимо питання 12.');
-});
+    // ========== ПИТАННЯ 12: рівняння прямої за графіком ==========
+    function generateQuestion12() {
+      // 1. Генерація коефіцієнтів
+      // b - точка перетину з віссю Oy (від -6 до 6, не 0)
+      let b;
+      do {
+        b = Math.floor(Math.random() * 13) - 6;
+      } while (b === 0);
+
+      // k - кутовий коефіцієнт. Генеруємо як дріб p/q, де q = 2 або 3
+      // p - чисельник (не 0), q - знаменник
+      let p, q;
+      const possibleQ = [2, 3];
+      q = possibleQ[Math.floor(Math.random() * possibleQ.length)];
+      
+      // Генеруємо p так, щоб дріб був нескоротним і не дорівнював 0
+      do {
+        p = Math.floor(Math.random() * 9) - 4; // -4..4
+      } while (p === 0 || (Math.abs(p) % q === 0 && q !== 1 && Math.abs(p) !== 1));
+      // Спрощуємо дріб (хоча p і q підібрані так, щоб він був нескоротним, але перевіримо)
+      const gcd = (a, b) => b ? gcd(b, a % b) : a;
+      const common = gcd(Math.abs(p), q);
+      p = p / common;
+      q = q / common;
+
+      // Формуємо правильну відповідь у LaTeX
+      // y = kx + b, де k = p/q
+      let kLatex;
+      if (q === 1) {
+        kLatex = p;
+      } else {
+        // Знак ставимо перед дробом
+        if (p < 0) {
+          kLatex = `-\\frac{${Math.abs(p)}}{${q}}`;
+        } else {
+          kLatex = `\\frac{${p}}{${q}}`;
+        }
+      }
+      
+      // Формуємо повне рівняння y = kx + b
+      let bLatex;
+      if (b > 0) {
+        bLatex = `+ ${b}`;
+      } else {
+        bLatex = `- ${Math.abs(b)}`;
+      }
+      
+      const correctLatex = `y = ${kLatex}x ${bLatex}`;
+      // Для відображення варіантів без зайвих пробілів, якщо b додатне
+      const correctDisplay = b > 0 ? `y = ${kLatex}x + ${b}` : `y = ${kLatex}x - ${Math.abs(b)}`;
+
+      // 2. Малювання графіка
+      drawLineGraph(p, q, b);
+
+      // 3. Генерація варіантів
+      // Варіанти: 
+      // 1. Правильний
+      // 2. Змінений знак k (протилежний)
+      // 3. Обернений дріб (q/p)
+      // 4. Змінений знак b
+      
+      const options = [];
+      options.push(correctDisplay);
+
+      // Варіант 2: -k
+      let k2Latex = p < 0 ? `\\frac{${Math.abs(p)}}{${q}}` : `-\\frac{${p}}{${q}}`;
+      if (q === 1) k2Latex = -p;
+      let opt2 = b > 0 ? `y = ${k2Latex}x + ${b}` : `y = ${k2Latex}x - ${Math.abs(b)}`;
+      options.push(opt2);
+
+      // Варіант 3: обернений дріб (q/p)
+      let k3Latex;
+      if (p === 1) k3Latex = q;
+      else if (p === -1) k3Latex = `-${q}`;
+      else {
+        if (p < 0) k3Latex = `-\\frac{${q}}{${Math.abs(p)}}`;
+        else k3Latex = `\\frac{${q}}{${p}}`;
+      }
+      let opt3 = b > 0 ? `y = ${k3Latex}x + ${b}` : `y = ${k3Latex}x - ${Math.abs(b)}`;
+      // Якщо випадково збіглося з правильним або іншим, змінимо b
+      if (opt3 === correctDisplay) opt3 = b > 0 ? `y = ${k3Latex}x - ${Math.abs(b)}` : `y = ${k3Latex}x + ${Math.abs(b)}`;
+      options.push(opt3);
+
+      // Варіант 4: змінений знак b
+      let b4 = -b;
+      let b4Latex = b4 > 0 ? `+ ${b4}` : `- ${Math.abs(b4)}`;
+      let opt4 = `y = ${kLatex}x ${b4Latex}`;
+      options.push(opt4);
+
+      // Перемішуємо
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      // 4. Відображення
+      const answersBlock = document.getElementById('answers12');
+      const feedback = document.getElementById('feedback12');
+      answersBlock.innerHTML = '';
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+
+      const letters = ['А', 'Б', 'В', 'Г'];
+      options.forEach((latex, index) => {
+        const button = document.createElement('button');
+        button.className = 'answer-option';
+        button.dataset.letter = letters[index];
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'answer-letter';
+        letterSpan.textContent = letters[index];
+
+        const formulaSpan = document.createElement('span');
+        formulaSpan.className = 'answer-formula';
+        renderMath(formulaSpan, latex);
+
+        button.appendChild(letterSpan);
+        button.appendChild(formulaSpan);
+
+        button.addEventListener('click', function() {
+          const isCorrect = latex === correctDisplay;
+          const allButtons = answersBlock.querySelectorAll('button');
+          allButtons.forEach(btn => btn.disabled = true);
+          button.classList.add('selected');
+
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[12] = {
+            letter: letters[index],
+            value: latex,
+            correct: correctDisplay,
+            params: { k: p/q, b: b }
+          };
+          sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+          const nextButton = document.getElementById('nextQuestion12');
+          if (participant.mode === 'practice') {
+            allButtons.forEach((btn, i) => {
+              if (options[i] === correctDisplay) btn.classList.add('correct');
+            });
+            if (isCorrect) {
+              feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+              feedback.className = 'feedback correct-feedback';
+            } else {
+              button.classList.remove('selected');
+              button.classList.add('wrong');
+              feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+              const correctSpan = document.createElement('span');
+              renderMath(correctSpan, correctDisplay);
+              feedback.appendChild(correctSpan);
+              feedback.className = 'feedback wrong-feedback';
+            }
+          } else {
+            feedback.className = 'feedback';
+            feedback.textContent = '';
+          }
+          nextButton.hidden = false;
+        });
+        answersBlock.appendChild(button);
+      });
+    }
+
+    function drawLineGraph(p, q, b) {
+      const canvas = document.getElementById('lineGraph12');
+      const ctx = canvas.getContext('2d');
+      const size = 420;
+      const margin = 40;
+      const cell = (size - 2 * margin) / 18; // 18 клітинок (від -9 до 9)
+      const originX = margin + 9 * cell;
+      const originY = margin + 9 * cell;
+
+      ctx.clearRect(0, 0, size, size);
+      // Фон
+      ctx.fillStyle = '#0d1b27';
+      ctx.fillRect(0, 0, size, size);
+
+      // Сітка
+      ctx.strokeStyle = '#2a3f52';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 18; i++) {
+        const pos = margin + i * cell;
+        ctx.beginPath(); ctx.moveTo(pos, margin); ctx.lineTo(pos, size - margin); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(margin, pos); ctx.lineTo(size - margin, pos); ctx.stroke();
+      }
+
+      // Осі
+      ctx.strokeStyle = '#8aa0b5';
+      ctx.lineWidth = 2;
+      // Вісь X
+      ctx.beginPath(); ctx.moveTo(margin, originY); ctx.lineTo(size - margin, originY); ctx.stroke();
+      // Вісь Y
+      ctx.beginPath(); ctx.moveTo(originX, margin); ctx.lineTo(originX, size - margin); ctx.stroke();
+
+      // Стрілки
+      const arrowX = originX + 9 * cell;
+      ctx.fillStyle = '#e4bd67';
+      ctx.beginPath();
+      ctx.moveTo(arrowX + 10, originY);
+      ctx.lineTo(arrowX - 4, originY - 7);
+      ctx.lineTo(arrowX - 4, originY + 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = 'bold 15px Arial';
+      ctx.textAlign = 'left';
+      ctx.fillText('x', arrowX - 8, originY + 22);
+
+      const arrowY = originY - 9 * cell;
+      ctx.beginPath();
+      ctx.moveTo(originX, arrowY - 10);
+      ctx.lineTo(originX - 7, arrowY + 4);
+      ctx.lineTo(originX + 7, arrowY + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.textAlign = 'right';
+      ctx.fillText('y', originX - 12, arrowY + 6);
+
+      // Підписи чисел (від -8 до 8)
+      ctx.fillStyle = '#a8b8c8';
+      ctx.font = '12px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = -8; i <= 8; i++) {
+        if (i === 0) continue;
+        // X
+        const xPos = originX + i * cell;
+        ctx.fillText(String(i), xPos, originY + 16);
+        // Y
+        const yPos = originY - i * cell;
+        ctx.fillText(String(i), originX - 16, yPos);
+      }
+      ctx.fillText('0', originX - 12, originY + 16);
+
+      // Малювання прямої y = (p/q)x + b
+      // Знаходимо дві точки на прямій в межах канвасу
+      // x від -9 до 9 (в клітинках), але краще взяти ширший діапазон для відсікання
+      const k = p / q;
+      
+      // Точка перетину з віссю Y: (0, b)
+      // Точка перетину з віссю X: (-b/k, 0) = (-b*q/p, 0)
+      
+      // Знайдемо точки перетину з межами канвасу (x = -9, x = 9)
+      // y = kx + b
+      // Перевіримо, чи пряма виходить за межі екрану по Y (-9..9)
+      // Якщо так, знайдемо перетин з межами Y
+      
+      let x1, y1, x2, y2;
+      
+      // Беремо x = -9 та x = 9
+      x1 = -9;
+      y1 = k * x1 + b;
+      x2 = 9;
+      y2 = k * x2 + b;
+      
+      // Якщо y виходить за межі [-9, 9], коригуємо
+      // Знаходимо перетин з y = 9 та y = -9
+      // y = kx + b => x = (y - b)/k
+      
+      if (y1 > 9 || y1 < -9 || y2 > 9 || y2 < -9) {
+        // Знайдемо точки перетину з межами
+        // Перетин з y = 9: x = (9 - b)/k
+        // Перетин з y = -9: x = (-9 - b)/k
+        
+        // Визначимо, які межі перетинає пряма
+        // Оскільки k != 0, пряма не горизонтальна
+        // Знайдемо всі 4 можливі точки перетину з межами x = -9, x = 9, y = -9, y = 9
+        // і виберемо ті, що лежать в межах.
+        
+        let points = [];
+        // x = -9
+        let yAtX1 = k * (-9) + b;
+        if (yAtX1 >= -9 && yAtX1 <= 9) points.push({x: -9, y: yAtX1});
+        // x = 9
+        let yAtX2 = k * 9 + b;
+        if (yAtX2 >= -9 && yAtX2 <= 9) points.push({x: 9, y: yAtX2});
+        // y = -9
+        let xAtY1 = (-9 - b) / k;
+        if (xAtY1 >= -9 && xAtY1 <= 9) points.push({x: xAtY1, y: -9});
+        // y = 9
+        let xAtY2 = (9 - b) / k;
+        if (xAtY2 >= -9 && xAtY2 <= 9) points.push({x: xAtY2, y: 9});
+        
+        // Беремо дві точки з найбільшою відстанню
+        if (points.length >= 2) {
+          // Сортуємо за x
+          points.sort((a, b) => a.x - b.x);
+          // Беремо першу та останню
+          x1 = points[0].x;
+          y1 = points[0].y;
+          x2 = points[points.length - 1].x;
+          y2 = points[points.length - 1].y;
+        }
+      }
+      
+      // Координати на канвасі
+      const canvasX1 = originX + x1 * cell;
+      const canvasY1 = originY - y1 * cell;
+      const canvasX2 = originX + x2 * cell;
+      const canvasY2 = originY - y2 * cell;
+      
+      ctx.strokeStyle = '#ff4d4d';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(canvasX1, canvasY1);
+      ctx.lineTo(canvasX2, canvasY2);
+      ctx.stroke();
+      
+      // Точка перетину з віссю Y (для наочності)
+      if (b >= -9 && b <= 9) {
+        ctx.fillStyle = '#ff4d4d';
+        ctx.beginPath();
+        ctx.arc(originX, originY - b * cell, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // Кнопка переходу з питання 11 → питання 12
+    document.getElementById('nextQuestion11').addEventListener('click', function() {
+      document.getElementById('questionPage11').hidden = true;
+      document.getElementById('questionPage12').hidden = false;
+      generateQuestion12();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Кнопка переходу з питання 12 → питання 13 (поки заглушка)
+    document.getElementById('nextQuestion12').addEventListener('click', function() {
+      alert('Відповідь на питання 12 збережена. Наступним кроком підключимо питання 13.');
+    });
+
     
   </script>
 </body>
