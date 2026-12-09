@@ -597,7 +597,28 @@
     padding: 8px 6px;
   }
 }
+.points-highlight {
+  margin: 20px auto;
+  padding: 18px;
+  max-width: 500px;
+  text-align: center;
+  background: #203b4c;
+  border: 1px solid #c9a64e;
+  border-radius: 12px;
+}
 
+.points-label {
+  color: #e5c66e;
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.points-value {
+  color: #f2cf70;
+  font-size: 32px;
+  font-weight: bold;
+}
     
   </style>
 </head>
@@ -939,9 +960,11 @@
   <span id="resCorrectCount">—</span>
 </div>
 
-<div>
-  Набрані бали:
-  <span id="resPoints">—</span>
+<div class="points-highlight">
+  <div class="points-label">
+    НАБРАНІ БАЛИ ДО СЕМЕСТРОВОЇ ОЦІНКИ
+  </div>
+  <div class="points-value" id="resPoints">—</div>
 </div>
 
   </div>
