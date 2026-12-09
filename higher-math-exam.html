@@ -4136,6 +4136,20 @@ function generateQuestion11() {
     });
 
     // ========== СТОРІНКА РЕЗУЛЬТАТІВ ==========
+
+function renderMathCell(cell, value) {
+  const text = String(value ?? '—');
+
+  if (text.includes('\\') && window.katex) {
+    katex.render(text, cell, {
+      throwOnError: false,
+      displayMode: false
+    });
+  } else {
+    cell.textContent = text;
+  }
+}
+
     
 function showResults() {
   // Заповнюємо дані курсанта
@@ -4240,8 +4254,8 @@ function showResults() {
 
     // Вставляємо текст безпечним способом
     tr.children[1].textContent = questionTitles[q - 1];
-    tr.children[2].textContent = userAnsText;
-    tr.children[3].textContent = correctAnsText;
+    renderMathCell(tr.children[2], userAnsText);
+renderMathCell(tr.children[3], correctAnsText);
 
     tbody.appendChild(tr);
   }
