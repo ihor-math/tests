@@ -667,6 +667,19 @@
         ПЕРЕЙТИ ДО ПИТАННЯ 10 →
       </button>
     </section>
+
+<!-- ПИТАННЯ 10 -->
+<section id="questionPage10" hidden>
+  <div class="question-number">ПИТАННЯ 10 ІЗ 15</div>
+  <div class="question-text" id="questionText10"></div>
+  <div class="formula" id="vectorFormula10"></div>
+  <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+  <div class="answers" id="answers10"></div>
+  <div class="feedback" id="feedback10"></div>
+  <button class="start-button next-button" id="nextQuestion10" hidden>
+    ПЕРЕЙТИ ДО ПИТАННЯ 11 →
+  </button>
+</section>
     
 <!-- ПИТАННЯ 10 -->
 <section id="questionPage10" hidden>
@@ -2213,11 +2226,207 @@ function generateQuestion9() {
 }
 
 
-   // Кнопка переходу з питання 9 (поки заглушка)
-    document.getElementById('nextQuestion9').addEventListener('click', function() {
-      alert('Відповідь на питання 9 збережена. Наступним кроком підключимо питання 10.');
+ // Кнопка переходу з питання 9 → питання 10
+document.getElementById('nextQuestion9').addEventListener('click', function() {
+  document.getElementById('questionPage9').hidden = true;
+  document.getElementById('questionPage10').hidden = false;
+  generateQuestion10();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ========== ПИТАННЯ 10: лінійна комбінація векторів ==========
+function generateQuestion10() {
+  function randComp() {
+    let v;
+    do {
+      v = Math.floor(Math.random() * 13) - 6; // −6 … 6
+    } while (v === 0);
+    return v;
+  }
+
+  // Координати векторів a і b
+  const ax = randComp(), ay = randComp(), az = randComp();
+  const bx = randComp(), by = randComp(), bz = randComp();
+
+  // Коефіцієнти: один з них — 1 або −1, інший — 2, 3 або 4 (зі знаком)
+  // Форми: k*a + m*b, де |k| або |m| = 1, а інший множник 2..4
+  let k, m;
+  if (Math.random() < 0.5) {
+    // множник біля a більший
+    k = (Math.random() < 0.5 ? 1 : -1) * (2 + Math.floor(Math.random() * 3)); // ±2, ±3, ±4
+    m = (Math.random() < 0.5 ? 1 : -1);                                       // ±1
+  } else {
+    // множник біля b більший
+    k = (Math.random() < 0.5 ? 1 : -1);                                       // ±1
+    m = (Math.random() < 0.5 ? 1 : -1) * (2 + Math.floor(Math.random() * 3)); // ±2, ±3, ±4
+  }
+
+  // Правильний результат
+  const rx = k * ax + m * bx;
+  const ry = k * ay + m * by;
+  const rz = k * az + m * bz;
+
+  // Красивий запис виразу k*a + m*b
+  function coefLatex(coef, letter) {
+    if (coef === 1) return `\\vec{${letter}}`;
+    if (coef === -1) return `-\\vec{${letter}}`;
+    if (coef > 0) return `${coef}\\vec{${letter}}`;
+    return `${coef}\\vec{${letter}}`; // уже з мінусом
+  }
+
+  let exprLatex;
+  if (m > 0) {
+    exprLatex = `${coefLatex(k, 'a')} + ${coefLatex(m, 'b')}`;
+  } else {
+    // m від’ємний → пишемо мінус і |m|
+    const absM = Math.abs(m);
+    if (absM === 1) {
+      exprLatex = `${coefLatex(k, 'a')} - \\vec{b}`;
+    } else {
+      exprLatex = `${coefLatex(k, 'a')} - ${absM}\\vec{b}`;
+    }
+  }
+  // Якщо k від’ємний і стоїть на початку — залишаємо як є (−3a + …)
+
+  // Текст питання
+  document.getElementById('questionText10').textContent =
+    'Знайти координати вектора';
+
+  const formulaLatex =
+    `${exprLatex},\\quad \\text{якщо}\\quad ` +
+    `\\vec{a}=(${ax};\\,${ay};\\,${az}),\\quad ` +
+    `\\vec{b}=(${bx};\\,${by};\\,${bz})`;
+
+  renderMath(document.getElementById('vectorFormula10'), formulaLatex);
+
+  // Формат відповіді
+  function vecLatex(x, y, z) {
+    return `(${x};\\,${y};\\,${z})`;
+  }
+  const correctLatex = vecLatex(rx, ry, rz);
+
+  // Типові помилки
+  const wrongPool = [
+    [k * ax - m * bx, k * ay - m * by, k * az - m * bz],           // знак біля b навпаки
+    [-k * ax + m * bx, -k * ay + m * by, -k * az + m * bz],         // знак біля a навпаки
+    [m * ax + k * bx, m * ay + k * by, m * az + k * bz],             // поміняли a і b
+    [k * ax + m * bx, k * ay + m * by, k * az - m * bz],             // помилка в одній координаті
+    [k * ax + m * bx, k * ay - m * by, k * az + m * bz],
+    [rx + 1, ry, rz],
+    [rx - 1, ry, rz],
+    [rx, ry + 1, rz],
+    [rx, ry - 1, rz],
+    [rx, ry, rz + 1],
+    [rx, ry, rz - 1],
+    [k * ax + m * ax, k * ay + m * ay, k * az + m * az],             // b замінили на a
+    [ax + m * bx, ay + m * by, az + m * bz],                         // забули k
+    [k * ax + bx, k * ay + by, k * az + bz]                          // забули m
+  ];
+
+  const used = new Set([`${rx},${ry},${rz}`]);
+  const options = [correctLatex];
+
+  for (const [wx, wy, wz] of wrongPool) {
+    if (options.length >= 4) break;
+    const key = `${wx},${wy},${wz}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    options.push(vecLatex(wx, wy, wz));
+  }
+
+  // Якщо раптом мало — додаємо випадкові зсуви
+  while (options.length < 4) {
+    const d1 = Math.floor(Math.random() * 5) - 2;
+    const d2 = Math.floor(Math.random() * 5) - 2;
+    const d3 = Math.floor(Math.random() * 5) - 2;
+    if (d1 === 0 && d2 === 0 && d3 === 0) continue;
+    const wx = rx + d1, wy = ry + d2, wz = rz + d3;
+    const key = `${wx},${wy},${wz}`;
+    if (used.has(key)) continue;
+    used.add(key);
+    options.push(vecLatex(wx, wy, wz));
+  }
+
+  // Перемішуємо
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+
+  const answersBlock = document.getElementById('answers10');
+  const feedback = document.getElementById('feedback10');
+  answersBlock.innerHTML = '';
+  answersBlock.classList.remove('answers-matrix');
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+
+  const letters = ['А', 'Б', 'В', 'Г'];
+  options.forEach((latex, index) => {
+    const button = document.createElement('button');
+    button.className = 'answer-option';
+    button.dataset.letter = letters[index];
+
+    const letterSpan = document.createElement('span');
+    letterSpan.className = 'answer-letter';
+    letterSpan.textContent = letters[index];
+
+    const formulaSpan = document.createElement('span');
+    formulaSpan.className = 'answer-formula';
+    renderMath(formulaSpan, latex);
+
+    button.appendChild(letterSpan);
+    button.appendChild(formulaSpan);
+
+    button.addEventListener('click', function() {
+      const isCorrect = latex === correctLatex;
+      const allButtons = answersBlock.querySelectorAll('button');
+      allButtons.forEach(btn => btn.disabled = true);
+      button.classList.add('selected');
+
+      const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+      savedAnswers[10] = {
+        letter: letters[index],
+        value: latex,
+        correct: correctLatex,
+        expression: { k, m },
+        a: [ax, ay, az],
+        b: [bx, by, bz],
+        result: [rx, ry, rz]
+      };
+      sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+      const nextButton = document.getElementById('nextQuestion10');
+      if (participant.mode === 'practice') {
+        allButtons.forEach((btn, i) => {
+          if (options[i] === correctLatex) btn.classList.add('correct');
+        });
+        if (isCorrect) {
+          feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+          feedback.className = 'feedback correct-feedback';
+        } else {
+          button.classList.remove('selected');
+          button.classList.add('wrong');
+          feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+          const correctSpan = document.createElement('span');
+          renderMath(correctSpan, correctLatex);
+          feedback.appendChild(correctSpan);
+          feedback.className = 'feedback wrong-feedback';
+        }
+      } else {
+        feedback.className = 'feedback';
+        feedback.textContent = '';
+      }
+      nextButton.hidden = false;
     });
- 
+    answersBlock.appendChild(button);
+  });
+}
+
+// Кнопка переходу з питання 10 → питання 11 (поки заглушка)
+document.getElementById('nextQuestion10').addEventListener('click', function() {
+  alert('Відповідь на питання 10 збережена. Наступним кроком підключимо питання 11.');
+});
+    
   </script>
 </body>
 </html>
