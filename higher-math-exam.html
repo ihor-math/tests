@@ -1153,8 +1153,17 @@
           button.classList.add('selected');
 
           const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
-          savedAnswers[1] = { letter: letters[index], real: option.real, imag: option.imag };
-          sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+savedAnswers[1] = {
+  letter: letters[index],
+  value: toLatexComplex(option.real, option.imag),
+  correct: toLatexComplex(correctReal, correctImag),
+  isCorrect: isCorrect,
+  real: option.real,
+  imag: option.imag
+};
+
+sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
           const nextButton = document.getElementById('nextQuestion');
           if (participant.mode === 'practice') {
