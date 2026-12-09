@@ -934,22 +934,15 @@
 
    <div class="formula" style="font-size: 1.2em; line-height: 2;">
 
-  <div>
-    Правильних відповідей:
-    <strong id="resCorrectCount">0</strong> з 15
-  </div>
+ <div>
+  Правильних відповідей:
+  <span id="resCorrectCount">—</span>
+</div>
 
-  <div style="display: flex; flex-wrap: wrap; gap: 25px; justify-content: center;">
-
-    <div>
-      Набрані бали:
-      <strong id="resPoints">0 / 20</strong>
-    </div>
-
-    <div>
-      За 100-бальною шкалою:
-      <strong id="resGrade" style="color: #e4bd67;">0</strong>
-    </div>
+<div>
+  Набрані бали:
+  <span id="resPoints">—</span>
+</div>
 
   </div>
 
@@ -4257,31 +4250,26 @@ function showResults() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // Кнопка "Завершити іспит і зберегти результат"
-    document.getElementById('finishExamBtn').addEventListener('click', function() {
-      const finalResult = JSON.parse(sessionStorage.getItem('mathExamFinalResult') || '{}');
-      
-      // Тут має бути логіка збереження в Supabase
-      // Наприклад:
-      // await supabase.from('exam_results').insert({
-      //   cadet_name: participant.fullName,
-      //   group: participant.group,
-      //   correct_count: finalResult.correctCount,
-      //   grade: finalResult.grade,
-      //   answers: finalResult.answers,
-      //   completed_at: new Date().toISOString()
-      // });
+   // Кнопка "Завершити іспит і зберегти результат"
+document.getElementById('finishExamBtn').addEventListener('click', function() {
+  const finalResult = JSON.parse(
+    sessionStorage.getItem('mathExamFinalResult') || '{}'
+  );
 
-      // Поки що просто показуємо повідомлення
-      alert(`Іспит завершено!\nПравильних відповідей: ${finalResult.correctCount} з 15\nОцінка: ${finalResult.grade}\n\nРезультат збережено.`);
-      
-      // Очищаємо сесію та перенаправляємо на головну
-      sessionStorage.removeItem('mathExamAnswers');
-      sessionStorage.removeItem('mathExamFinalResult');
-      sessionStorage.removeItem('derivativeQueue');
-      sessionStorage.removeItem('integralQueue15');
-      window.location.href = 'index.html';
-    });
+  alert(
+    `Іспит завершено!\n` +
+    `Правильних відповідей: ${finalResult.correctCount} з 15\n` +
+    `Набрані бали: ${finalResult.earnedPoints} з 20`
+  );
+
+  // Очищаємо сесію
+  sessionStorage.removeItem('mathExamAnswers');
+  sessionStorage.removeItem('mathExamFinalResult');
+  sessionStorage.removeItem('derivativeQueue');
+  sessionStorage.removeItem('integralQueue15');
+
+  window.location.href = 'index.html';
+});
     
   </script>
 </body>
