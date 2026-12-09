@@ -139,7 +139,7 @@
     .question-number {
       text-align: center;
       color: #e4bd67;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: bold;
       margin-bottom: 25px;
     }
@@ -417,6 +417,27 @@
       box-shadow: 0 8px 24px rgba(0,0,0,.3);
       max-width: 100%;
     }
+    /* Компактне відображення координат у питанні 9 */
+.points-formula9 {
+    padding: 18px 12px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.points-formula9 .katex {
+    font-size: 1.1em !important;
+}
+
+@media (max-width: 600px) {
+    .points-formula9 {
+        padding: 13px 6px;
+        margin: 20px 0;
+    }
+
+    .points-formula9 .katex {
+        font-size: 0.95em !important;
+    }
+}
     @media (max-width: 600px) {
       .container {
         padding: 24px 17px;
@@ -638,7 +659,7 @@
     <section id="questionPage9" hidden>
       <div class="question-number">ПИТАННЯ 9 ІЗ 15</div>
       <div class="question-text" id="questionText9"></div>
-      <div class="formula" id="pointsFormula9"></div>
+      <div class="formula points-formula9" id="pointsFormula9"></div>
       <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
       <div class="answers" id="answers9"></div>
       <div class="feedback" id="feedback9"></div>
@@ -646,6 +667,21 @@
         ПЕРЕЙТИ ДО ПИТАННЯ 10 →
       </button>
     </section>
+    
+<!-- ПИТАННЯ 10 -->
+<section id="questionPage10" hidden>
+  <div class="question-number">ПИТАННЯ 10 ІЗ 15</div>
+  <div class="question-text" id="questionText10"></div>
+  <div class="formula" id="vectorFormula10"></div>
+  <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+  <div class="answers" id="answers10"></div>
+  <div class="feedback" id="feedback10"></div>
+  <button class="start-button next-button" id="nextQuestion10" hidden>
+    ПЕРЕЙТИ ДО ПИТАННЯ 11 →
+  </button>
+</section>
+
+    
   </main>
   <footer>
     Електронна система оцінювання знань<br>
@@ -1954,7 +1990,7 @@
       setTimeout(() => input.focus(), 200);
     }
 
-    // Кнопка переходу з питання 8 → питання 9
+   // Кнопка переходу з питання 8 → питання 9
     document.getElementById('nextQuestion8').addEventListener('click', function() {
       document.getElementById('questionPage8').hidden = true;
       document.getElementById('questionPage9').hidden = false;
@@ -2020,9 +2056,11 @@
         pointBStr = `B(x;\\, y;\\, ${Bz})`;
       }
 
-      const pointsLatex =
-        `A(${Ax};\\, ${Ay};\\, ${Az}),\\quad ${pointBStr},\\quad ` +
-        `C(${Cx};\\, ${Cy};\\, ${Cz}),\\quad D(${Dx};\\, ${Dy};\\, ${Dz})`;
+     const pointsLatex =
+    `\\begin{gathered}` +
+    `A(${Ax};\\, ${Ay};\\, ${Az}),\\quad ${pointBStr} \\\\` +
+    `C(${Cx};\\, ${Cy};\\, ${Cz}),\\quad D(${Dx};\\, ${Dy};\\, ${Dz})` +
+    `\\end{gathered}`;
 
       document.getElementById('questionText9').innerHTML =
         'Нехай задано точки. Вектори <span id="vecAB9"></span> і <span id="vecCD9"></span> рівні. Знайдіть <strong>' +
@@ -2154,10 +2192,12 @@
       });
     }
 
-    // Кнопка переходу з питання 9 (поки заглушка)
+
+   // Кнопка переходу з питання 9 (поки заглушка)
     document.getElementById('nextQuestion9').addEventListener('click', function() {
       alert('Відповідь на питання 9 збережена. Наступним кроком підключимо питання 10.');
     });
+ 
   </script>
 </body>
 </html>
