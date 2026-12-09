@@ -724,6 +724,22 @@
   </button>
 </section>
 
+    <!-- ПИТАННЯ 13 -->
+<section id="questionPage13" hidden>
+  <div class="question-number">ПИТАННЯ 13 ІЗ 15</div>
+  <div class="question-text" id="questionText13">
+    На рисунку зображено еліпс (або коло). Вкажіть рівняння, що відповідає рисунку.
+  </div>
+  <div class="plane-wrap">
+    <canvas id="ellipseCanvas13" width="420" height="420"></canvas>
+  </div>
+  <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+  <div class="answers" id="answers13"></div>
+  <div class="feedback" id="feedback13"></div>
+  <button class="start-button next-button" id="nextQuestion13" hidden>
+    ПЕРЕЙТИ ДО ПИТАННЯ 14 →
+  </button>
+</section>
     
   </main>
   <footer>
@@ -2947,11 +2963,256 @@ function generateQuestion11() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // Кнопка переходу з питання 12 → питання 13 (поки заглушка)
+       // ========== ПИТАННЯ 13: рівняння еліпса/кола ==========
+    function generateQuestion13() {
+      // 1. Генерація параметрів
+      // Центр (x0, y0) — невеликий, щоб еліпс не виходив за межі
+      // Генеруємо від -2 до 2
+      const x0 = Math.floor(Math.random() * 5) - 2; // -2..2
+      const y0 = Math.floor(Math.random() * 5) - 2; // -2..2
+
+      // Півосі a (горизонтальна) та b (вертикальна)
+      // Максимальне значення обмежене, щоб еліпс вміщався в сітку [-12, 12]
+      // З урахуванням центру: |x0| + a <= 11, |y0| + b <= 11
+      const maxA = 11 - Math.abs(x0);
+      const maxB = 11 - Math.abs(y0);
+
+      // Генеруємо a та b від 2 до maxA/maxB
+      // Якщо maxA або maxB менше 2, зменшуємо центр (хоча при x0,y0 в [-2,2] max завжди >= 9)
+      let a, b;
+      do {
+        a = Math.floor(Math.random() * (maxA - 2 + 1)) + 2; // 2..maxA
+      } while (a < 2);
+      
+      do {
+        b = Math.floor(Math.random() * (maxB - 2 + 1)) + 2; // 2..maxB
+      } while (b < 2);
+
+      // Випадково вибираємо, чи це коло (a == b), чи еліпс
+      // Щоб було цікавіше, іноді робимо коло
+      if (Math.random() < 0.3) {
+        b = a; // коло
+      }
+
+      // 2. Малювання
+      drawEllipse(x0, y0, a, b);
+
+      // 3. Формування правильної відповіді
+      // (x - x0)^2 / a^2 + (y - y0)^2 / b^2 = 1
+      // Перевіряємо знак зсуву: (x - x0) або (x + |x0|)
+      const xShift = x0 === 0 ? 'x' : (x0 > 0 ? `(x - ${x0})` : `(x + ${Math.abs(x0)})`);
+      const yShift = y0 === 0 ? 'y' : (y0 > 0 ? `(y - ${y0})` : `(y + ${Math.abs(y0)})`);
+
+      const correctLatex = `\\frac{${xShift}^2}{${a * a}} + \\frac{${yShift}^2}{${b * b}} = 1`;
+      // Для порівняння варіантів (без зайвих пробілів)
+      const correctDisplay = `\\frac{${xShift}^2}{${a * a}} + \\frac{${yShift}^2}{${b * b}} = 1`;
+
+      // 4. Генерація варіантів
+      const options = [correctDisplay];
+
+      // Варіант 2: Переплутані півосі (a^2 та b^2 місцями)
+      let opt2 = `\\frac{${xShift}^2}{${b * b}} + \\frac{${yShift}^2}{${a * a}} = 1`;
+      if (opt2 === correctDisplay) {
+        // Якщо a == b, це коло, то варіант 2 буде таким самим. Змінимо знаменник
+        opt2 = `\\frac{${xShift}^2}{${a * a}} + \\frac{${yShift}^2}{${b * b + 1}} = 1`;
+      }
+      options.push(opt2);
+
+      // Варіант 3: Неправильний знак зсуву центру (наприклад, (x + x0) замість (x - x0))
+      // Беремо протилежний знак для x та y
+      const xShiftWrong = x0 === 0 ? 'x' : (x0 > 0 ? `(x + ${x0})` : `(x - ${Math.abs(x0)})`);
+      const yShiftWrong = y0 === 0 ? 'y' : (y0 > 0 ? `(y + ${y0})` : `(y - ${Math.abs(y0)})`);
+      let opt3 = `\\frac{${xShiftWrong}^2}{${a * a}} + \\frac{${yShiftWrong}^2}{${b * b}} = 1`;
+      if (opt3 === correctDisplay) {
+        opt3 = `\\frac{${xShift}^2}{${a * a + 1}} + \\frac{${yShift}^2}{${b * b}} = 1`;
+      }
+      options.push(opt3);
+
+      // Варіант 4: Зсунутий центр без дужок (x^2 / a^2 + y^2 / b^2 = 1) — ніби центр на початку
+      let opt4 = `\\frac{x^2}{${a * a}} + \\frac{y^2}{${b * b}} = 1`;
+      if (opt4 === correctDisplay) {
+        // Якщо центр і так на початку, змінимо знаменник
+        opt4 = `\\frac{x^2}{${a * a + 2}} + \\frac{y^2}{${b * b}} = 1`;
+      }
+      options.push(opt4);
+
+      // Перемішуємо
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+
+      // 5. Відображення
+      const answersBlock = document.getElementById('answers13');
+      const feedback = document.getElementById('feedback13');
+      answersBlock.innerHTML = '';
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+
+      const letters = ['А', 'Б', 'В', 'Г'];
+      options.forEach((latex, index) => {
+        const button = document.createElement('button');
+        button.className = 'answer-option';
+        button.dataset.letter = letters[index];
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'answer-letter';
+        letterSpan.textContent = letters[index];
+
+        const formulaSpan = document.createElement('span');
+        formulaSpan.className = 'answer-formula';
+        // Використовуємо displayMode: false, щоб формула була в один рядок
+        renderMath(formulaSpan, latex);
+
+        button.appendChild(letterSpan);
+        button.appendChild(formulaSpan);
+
+        button.addEventListener('click', function() {
+          const isCorrect = latex === correctDisplay;
+          const allButtons = answersBlock.querySelectorAll('button');
+          allButtons.forEach(btn => btn.disabled = true);
+          button.classList.add('selected');
+
+          const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+          savedAnswers[13] = {
+            letter: letters[index],
+            value: latex,
+            correct: correctDisplay,
+            params: { x0, y0, a, b }
+          };
+          sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+          const nextButton = document.getElementById('nextQuestion13');
+          if (participant.mode === 'practice') {
+            allButtons.forEach((btn, i) => {
+              if (options[i] === correctDisplay) btn.classList.add('correct');
+            });
+            if (isCorrect) {
+              feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+              feedback.className = 'feedback correct-feedback';
+            } else {
+              button.classList.remove('selected');
+              button.classList.add('wrong');
+              feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+              const correctSpan = document.createElement('span');
+              renderMath(correctSpan, correctDisplay);
+              feedback.appendChild(correctSpan);
+              feedback.className = 'feedback wrong-feedback';
+            }
+          } else {
+            feedback.className = 'feedback';
+            feedback.textContent = '';
+          }
+          nextButton.hidden = false;
+        });
+        answersBlock.appendChild(button);
+      });
+    }
+
+    function drawEllipse(x0, y0, a, b) {
+      const canvas = document.getElementById('ellipseCanvas13');
+      const ctx = canvas.getContext('2d');
+      const size = 420;
+      const margin = 40;
+      // 25 клітинок (від -12 до 12)
+      const cell = (size - 2 * margin) / 24;
+      const originX = margin + 12 * cell;
+      const originY = margin + 12 * cell;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = '#0d1b27';
+      ctx.fillRect(0, 0, size, size);
+
+      // Сітка
+      ctx.strokeStyle = '#2a3f52';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 24; i++) {
+        const pos = margin + i * cell;
+        ctx.beginPath(); ctx.moveTo(pos, margin); ctx.lineTo(pos, size - margin); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(margin, pos); ctx.lineTo(size - margin, pos); ctx.stroke();
+      }
+
+      // Осі
+      ctx.strokeStyle = '#8aa0b5';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(margin, originY); ctx.lineTo(size - margin, originY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(originX, margin); ctx.lineTo(originX, size - margin); ctx.stroke();
+
+      // Стрілки
+      const arrowX = originX + 12 * cell;
+      ctx.fillStyle = '#e4bd67';
+      ctx.beginPath();
+      ctx.moveTo(arrowX + 10, originY);
+      ctx.lineTo(arrowX - 4, originY - 7);
+      ctx.lineTo(arrowX - 4, originY + 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = 'bold 15px Arial';
+      ctx.textAlign = 'left';
+      ctx.fillText('x', arrowX - 8, originY + 22);
+
+      const arrowY = originY - 12 * cell;
+      ctx.beginPath();
+      ctx.moveTo(originX, arrowY - 10);
+      ctx.lineTo(originX - 7, arrowY + 4);
+      ctx.lineTo(originX + 7, arrowY + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.textAlign = 'right';
+      ctx.fillText('y', originX - 12, arrowY + 6);
+
+      // Підписи чисел (від -11 до 11)
+      ctx.fillStyle = '#a8b8c8';
+      ctx.font = '12px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = -11; i <= 11; i++) {
+        if (i === 0) continue;
+        const xPos = originX + i * cell;
+        ctx.fillText(String(i), xPos, originY + 16);
+        const yPos = originY - i * cell;
+        ctx.fillText(String(i), originX - 16, yPos);
+      }
+      ctx.fillText('0', originX - 12, originY + 16);
+
+      // Малювання еліпса
+      // Центр у (x0, y0), півосі a та b
+      const centerCanvasX = originX + x0 * cell;
+      const centerCanvasY = originY - y0 * cell;
+
+      ctx.strokeStyle = '#ff4d4d';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      // ctx.ellipse(x, y, radiusX, radiusY, rotation, startAngle, endAngle)
+      ctx.ellipse(
+        centerCanvasX, centerCanvasY,
+        a * cell, b * cell,
+        0, 0, Math.PI * 2
+      );
+      ctx.stroke();
+
+      // Точка центру (невеличка)
+      ctx.fillStyle = '#ff4d4d';
+      ctx.beginPath();
+      ctx.arc(centerCanvasX, centerCanvasY, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Кнопка переходу з питання 12 → питання 13
     document.getElementById('nextQuestion12').addEventListener('click', function() {
-      alert('Відповідь на питання 12 збережена. Наступним кроком підключимо питання 13.');
+      document.getElementById('questionPage12').hidden = true;
+      document.getElementById('questionPage13').hidden = false;
+      generateQuestion13();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+    // Кнопка переходу з питання 13 → питання 14 (поки заглушка)
+    document.getElementById('nextQuestion13').addEventListener('click', function() {
+      alert('Відповідь на питання 13 збережена. Наступним кроком підключимо питання 14.');
+    });
     
   </script>
 </body>
