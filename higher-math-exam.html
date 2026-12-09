@@ -740,6 +740,30 @@
     ПЕРЕЙТИ ДО ПИТАННЯ 14 →
   </button>
 </section>
+
+<!-- ПИТАННЯ 14 -->
+<section id="questionPage14" hidden>
+  <div class="question-number">ПИТАННЯ 14 ІЗ 15</div>
+  <div class="question-text" id="questionText14">
+    Знайдіть значення похідної функції, що задана, в точці x₀:
+  </div>
+  <div class="formula" id="functionFormula14"></div>
+  <div class="answers-title">ВВЕДІТЬ ЗНАЧЕННЯ ПОХІДНОЇ</div>
+  <div class="number-input-wrap">
+    <button type="button" class="num-btn" id="numMinus14" aria-label="Зменшити">−</button>
+    <input type="text" inputmode="numeric" pattern="-?[0-9]*" id="answerInput14"
+           class="number-input" placeholder="0" autocomplete="off" maxlength="4">
+    <button type="button" class="num-btn" id="numPlus14" aria-label="Збільшити">+</button>
+  </div>
+  <button class="start-button" id="checkAnswer14" style="margin-top: 20px;">
+    ПІДТВЕРДИТИ ВІДПОВІДЬ
+  </button>
+  <div class="feedback" id="feedback14"></div>
+  <button class="start-button next-button" id="nextQuestion14" hidden>
+    ПЕРЕЙТИ ДО ПИТАННЯ 15 →
+  </button>
+</section>
+
     
   </main>
   <footer>
@@ -3217,9 +3241,187 @@ function generateQuestion11() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // Кнопка переходу з питання 13 → питання 14 (поки заглушка)
+        // ========== ПИТАННЯ 14: значення похідної в точці ==========
+    
+    // Масив усіх можливих завдань
+    const derivativeTasks = [
+      { f: "\\ln(2x+1)", x0: "0", latexX0: "0", ans: 2 },
+      { f: "\\ln(x^2+1)", x0: "1", latexX0: "1", ans: 1 },
+      { f: "\\sin(3x-\\pi)", x0: "\\pi", latexX0: "\\pi", ans: 3 },
+      { f: "\\cos(2x+\\pi)", x0: "\\frac{\\pi}{2}", latexX0: "\\frac{\\pi}{2}", ans: 0 },
+      { f: "\\ln(x^2)", x0: "-2", latexX0: "-2", ans: -1 },
+      { f: "3\\sqrt{2x+1}", x0: "0", latexX0: "0", ans: 3 },
+      { f: "\\text{tg}(4x)", x0: "\\frac{\\pi}{4}", latexX0: "\\frac{\\pi}{4}", ans: 4 },
+      { f: "\\text{ctg}(3x)", x0: "\\frac{\\pi}{6}", latexX0: "\\frac{\\pi}{6}", ans: -3 },
+      { f: "\\arcsin(1-x^2)", x0: "1", latexX0: "1", ans: -2 },
+      { f: "\\arccos(1-x^2)", x0: "1", latexX0: "1", ans: 2 },
+      { f: "20\\text{arctg}(3x)", x0: "1", latexX0: "1", ans: 6 },
+      { f: "\\ln(x^3)", x0: "3", latexX0: "3", ans: 1 },
+      { f: "5\\ln(3-2x)", x0: "-1", latexX0: "-1", ans: -2 },
+      { f: "\\sin(6x)", x0: "\\frac{\\pi}{6}", latexX0: "\\frac{\\pi}{6}", ans: -6 },
+      { f: "\\cos(8x)", x0: "\\frac{\\pi}{16}", latexX0: "\\frac{\\pi}{16}", ans: -8 },
+      { f: "\\ln(1+3x)", x0: "0", latexX0: "0", ans: 3 },
+      { f: "-2\\sqrt{3x+9}", x0: "0", latexX0: "0", ans: -1 },
+      { f: "\\text{tg}(3x-2\\pi)", x0: "\\pi", latexX0: "\\pi", ans: 3 },
+      { f: "\\text{ctg}(\\pi-x)", x0: "\\frac{\\pi}{2}", latexX0: "\\frac{\\pi}{2}", ans: 1 },
+      { f: "2e^{-3x}", x0: "0", latexX0: "0", ans: -6 },
+      { f: "e^{2x}", x0: "\\ln 3", latexX0: "\\ln 3", ans: 18 },
+      { f: "e^{3x}", x0: "\\ln 2", latexX0: "\\ln 2", ans: 24 },
+      { f: "3e^{x/2}", x0: "\\ln 4", latexX0: "\\ln 4", ans: 3 },
+      { f: "4\\text{arctg}(5x)", x0: "0", latexX0: "0", ans: 20 },
+      { f: "\\cos(2x+\\frac{\\pi}{2})", x0: "\\frac{\\pi}{2}", latexX0: "\\frac{\\pi}{2}", ans: 2 },
+      { f: "\\sqrt{4x+9}", x0: "-2", latexX0: "-2", ans: 2 },
+      { f: "5e^{-2x}", x0: "0", latexX0: "0", ans: -10 },
+      { f: "\\ln(x^4)", x0: "2", latexX0: "2", ans: 2 }
+    ];
+
+    // Ініціалізація черги, якщо її немає
+    if (!sessionStorage.getItem('derivativeQueue')) {
+      const indices = Array.from({ length: derivativeTasks.length }, (_, i) => i);
+      // Перемішуємо
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      sessionStorage.setItem('derivativeQueue', JSON.stringify(indices));
+    }
+
+    function generateQuestion14() {
+      // Беремо наступний індекс з черги
+      let queue = JSON.parse(sessionStorage.getItem('derivativeQueue'));
+      if (queue.length === 0) {
+        // Якщо черга порожня, перемішуємо заново
+        queue = Array.from({ length: derivativeTasks.length }, (_, i) => i);
+        for (let i = queue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [queue[i], queue[j]] = [queue[j], queue[i]];
+        }
+      }
+      
+      const taskIndex = queue.shift();
+      sessionStorage.setItem('derivativeQueue', JSON.stringify(queue));
+      
+      const task = derivativeTasks[taskIndex];
+      const correctAns = task.ans;
+
+      // Відображення умови
+      document.getElementById('questionText14').innerHTML = 
+        `Знайдіть значення похідної функції, що задана, в точці <span id="x0_14"></span>:`;
+      renderMath(document.getElementById('x0_14'), `x_0 = ${task.latexX0}`);
+      
+      renderMath(document.getElementById('functionFormula14'), `f(x) = ${task.f}`);
+
+      // Скидання полів вводу
+      const input = document.getElementById('answerInput14');
+      const feedback = document.getElementById('feedback14');
+      const checkBtn = document.getElementById('checkAnswer14');
+      const nextBtn = document.getElementById('nextQuestion14');
+      const minusBtn = document.getElementById('numMinus14');
+      const plusBtn = document.getElementById('numPlus14');
+
+      input.value = '';
+      input.className = 'number-input';
+      input.disabled = false;
+      feedback.className = 'feedback';
+      feedback.textContent = '';
+      checkBtn.hidden = false;
+      checkBtn.disabled = false;
+      nextBtn.hidden = true;
+      minusBtn.disabled = false;
+      plusBtn.disabled = false;
+
+      // Обробка вводу (дозвіл цифр та мінуса)
+      input.oninput = function() {
+        let v = this.value;
+        v = v.replace(/[^\d\-]/g, '');
+        if (v.indexOf('-') > 0) v = v.replace(/-/g, '');
+        if ((v.match(/-/g) || []).length > 1) v = '-' + v.replace(/-/g, '');
+        this.value = v;
+      };
+
+      // Кнопки + / −
+      minusBtn.onclick = function() {
+        let n = parseInt(input.value, 10);
+        if (isNaN(n)) n = 0;
+        input.value = n - 1;
+        input.focus();
+      };
+      plusBtn.onclick = function() {
+        let n = parseInt(input.value, 10);
+        if (isNaN(n)) n = 0;
+        input.value = n + 1;
+        input.focus();
+      };
+
+      // Enter підтверджує
+      input.onkeydown = function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkBtn.click();
+        }
+      };
+
+      checkBtn.onclick = function() {
+        const raw = input.value.trim();
+        if (raw === '' || raw === '-') {
+          input.focus();
+          return;
+        }
+        const userVal = parseInt(raw, 10);
+        if (isNaN(userVal)) {
+          input.focus();
+          return;
+        }
+
+        const isCorrect = userVal === correctAns;
+
+        // Блокуємо введення
+        input.disabled = true;
+        checkBtn.hidden = true;
+        minusBtn.disabled = true;
+        plusBtn.disabled = true;
+
+        const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+        savedAnswers[14] = {
+          value: userVal,
+          correct: correctAns,
+          function: task.f,
+          x0: task.x0
+        };
+        sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+        if (participant.mode === 'practice') {
+          if (isCorrect) {
+            input.classList.add('correct-input');
+            feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+            feedback.className = 'feedback correct-feedback';
+          } else {
+            input.classList.add('wrong-input');
+            feedback.innerHTML = `✗ Неправильно. Правильна відповідь: <strong>${correctAns}</strong>`;
+            feedback.className = 'feedback wrong-feedback';
+          }
+        } else {
+          feedback.className = 'feedback';
+          feedback.textContent = '';
+        }
+        nextBtn.hidden = false;
+      };
+
+      // Фокус на поле
+      setTimeout(() => input.focus(), 200);
+    }
+
+    // Кнопка переходу з питання 13 → питання 14
     document.getElementById('nextQuestion13').addEventListener('click', function() {
-      alert('Відповідь на питання 13 збережена. Наступним кроком підключимо питання 14.');
+      document.getElementById('questionPage13').hidden = true;
+      document.getElementById('questionPage14').hidden = false;
+      generateQuestion14();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Кнопка переходу з питання 14 → питання 15 (поки заглушка)
+    document.getElementById('nextQuestion14').addEventListener('click', function() {
+      alert('Відповідь на питання 14 збережена. Наступним кроком підключимо питання 15.');
     });
     
   </script>
