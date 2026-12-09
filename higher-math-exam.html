@@ -2446,18 +2446,20 @@ document.getElementById('nextQuestion10').addEventListener('click', function() {
 
     // ========== ПИТАННЯ 11: довжина вектора a = x i + y j + z k ==========
 function generateQuestion11() {
-  function randComp() {
-    // маленькі числа: −5…5, нуль дозволений, але не всі нулі
-    return Math.floor(Math.random() * 11) - 5;
+ function randComp() {
+    // маленькі ненульові числа: −5…5, без нуля
+    let v;
+    do {
+      v = Math.floor(Math.random() * 11) - 5;
+    } while (v === 0);
+    return v;
   }
 
-  let x, y, z;
-  do {
-    x = randComp();
-    y = randComp();
-    z = randComp();
-  } while (x === 0 && y === 0 && z === 0);
+  const x = randComp();
+  const y = randComp();
+  const z = randComp();
 
+  
   // Довжина |a| = √(x² + y² + z²)
   const sq = x * x + y * y + z * z;
   const mod = Math.sqrt(sq);
