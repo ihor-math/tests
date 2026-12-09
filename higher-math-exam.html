@@ -2635,17 +2635,16 @@ function generateQuestion11() {
   });
 }
 
-     // ========== ПИТАННЯ 12: рівняння прямої за графіком ==========
+        // ========== ПИТАННЯ 12: рівняння прямої за графіком ==========
     function generateQuestion12() {
       // 1. Генерація коефіцієнтів
-      // b - точка перетину з віссю Oy (від -6 до 6, не 0)
+      // b - точка перетину з віссю Oy (від -5 до 5, не 0)
       let b;
       do {
-        b = Math.floor(Math.random() * 13) - 6;
+        b = Math.floor(Math.random() * 11) - 5; // -5..5
       } while (b === 0);
 
       // k - кутовий коефіцієнт. Генеруємо як дріб p/q, де q = 2 або 3
-      // p - чисельник (не 0), q - знаменник
       let p, q;
       const possibleQ = [2, 3];
       q = possibleQ[Math.floor(Math.random() * possibleQ.length)];
@@ -2654,19 +2653,18 @@ function generateQuestion11() {
       do {
         p = Math.floor(Math.random() * 9) - 4; // -4..4
       } while (p === 0 || (Math.abs(p) % q === 0 && q !== 1 && Math.abs(p) !== 1));
-      // Спрощуємо дріб (хоча p і q підібрані так, щоб він був нескоротним, але перевіримо)
+      
+      // Спрощуємо дріб
       const gcd = (a, b) => b ? gcd(b, a % b) : a;
       const common = gcd(Math.abs(p), q);
       p = p / common;
       q = q / common;
 
       // Формуємо правильну відповідь у LaTeX
-      // y = kx + b, де k = p/q
       let kLatex;
       if (q === 1) {
         kLatex = p;
       } else {
-        // Знак ставимо перед дробом
         if (p < 0) {
           kLatex = `-\\frac{${Math.abs(p)}}{${q}}`;
         } else {
@@ -2674,7 +2672,6 @@ function generateQuestion11() {
         }
       }
       
-      // Формуємо повне рівняння y = kx + b
       let bLatex;
       if (b > 0) {
         bLatex = `+ ${b}`;
@@ -2683,19 +2680,12 @@ function generateQuestion11() {
       }
       
       const correctLatex = `y = ${kLatex}x ${bLatex}`;
-      // Для відображення варіантів без зайвих пробілів, якщо b додатне
       const correctDisplay = b > 0 ? `y = ${kLatex}x + ${b}` : `y = ${kLatex}x - ${Math.abs(b)}`;
 
       // 2. Малювання графіка
       drawLineGraph(p, q, b);
 
       // 3. Генерація варіантів
-      // Варіанти: 
-      // 1. Правильний
-      // 2. Змінений знак k (протилежний)
-      // 3. Обернений дріб (q/p)
-      // 4. Змінений знак b
-      
       const options = [];
       options.push(correctDisplay);
 
@@ -2714,14 +2704,41 @@ function generateQuestion11() {
         else k3Latex = `\\frac{${q}}{${p}}`;
       }
       let opt3 = b > 0 ? `y = ${k3Latex}x + ${b}` : `y = ${k3Latex}x - ${Math.abs(b)}`;
-      // Якщо випадково збіглося з правильним або іншим, змінимо b
       if (opt3 === correctDisplay) opt3 = b > 0 ? `y = ${k3Latex}x - ${Math.abs(b)}` : `y = ${k3Latex}x + ${Math.abs(b)}`;
       options.push(opt3);
 
-      // Варіант 4: змінений знак b
-      let b4 = -b;
-      let b4Latex = b4 > 0 ? `+ ${b4}` : `- ${Math.abs(b4)}`;
-      let opt4 = `y = ${kLatex}x ${b4Latex}`;
+      // Варіант 4: b' = -b/k (точка перетину з віссю Ox) підставлена як b
+      let bPrimeNum = -b * q;
+      let bPrimeDen = p;
+      const gcd2 = (a, b) => b ? gcd2(b, a % b) : a;
+      const common2 = gcd2(Math.abs(bPrimeNum), Math.abs(bPrimeDen));
+      bPrimeNum = bPrimeNum / common2;
+      bPrimeDen = bPrimeDen / common2;
+      
+      // Формуємо LaTeX для b'
+      let bPrimeLatex;
+      if (bPrimeDen === 1) {
+        bPrimeLatex = String(bPrimeNum);
+      } else {
+        if (bPrimeNum < 0) {
+          bPrimeLatex = `-\\frac{${Math.abs(bPrimeNum)}}{${Math.abs(bPrimeDen)}}`;
+        } else {
+          bPrimeLatex = `\\frac{${bPrimeNum}}{${Math.abs(bPrimeDen)}}`;
+        }
+      }
+      
+      let opt4;
+      if (bPrimeNum > 0) {
+        opt4 = `y = ${kLatex}x + ${bPrimeLatex}`;
+      } else if (bPrimeNum < 0) {
+        opt4 = `y = ${kLatex}x - ${Math.abs(bPrimeNum) === 1 && bPrimeDen !== 1 ? `\\frac{1}{${Math.abs(bPrimeDen)}}` : (bPrimeDen === 1 ? Math.abs(bPrimeNum) : `\\frac{${Math.abs(bPrimeNum)}}{${Math.abs(bPrimeDen)}}`)}`;
+      } else {
+        opt4 = `y = ${kLatex}x`;
+      }
+      // Якщо випадково збіглося з правильним, додамо 1
+      if (opt4 === correctDisplay) {
+        opt4 = b > 0 ? `y = ${kLatex}x + ${b + 1}` : `y = ${kLatex}x - ${Math.abs(b) + 1}`;
+      }
       options.push(opt4);
 
       // Перемішуємо
@@ -2801,19 +2818,19 @@ function generateQuestion11() {
       const ctx = canvas.getContext('2d');
       const size = 420;
       const margin = 40;
-      const cell = (size - 2 * margin) / 18; // 18 клітинок (від -9 до 9)
-      const originX = margin + 9 * cell;
-      const originY = margin + 9 * cell;
+      // 15 клітинок (від -7 до 7), стрілки на 8
+      const cell = (size - 2 * margin) / 15;
+      const originX = margin + 7 * cell;
+      const originY = margin + 7 * cell;
 
       ctx.clearRect(0, 0, size, size);
-      // Фон
       ctx.fillStyle = '#0d1b27';
       ctx.fillRect(0, 0, size, size);
 
       // Сітка
       ctx.strokeStyle = '#2a3f52';
       ctx.lineWidth = 1;
-      for (let i = 0; i <= 18; i++) {
+      for (let i = 0; i <= 15; i++) {
         const pos = margin + i * cell;
         ctx.beginPath(); ctx.moveTo(pos, margin); ctx.lineTo(pos, size - margin); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(margin, pos); ctx.lineTo(size - margin, pos); ctx.stroke();
@@ -2822,13 +2839,11 @@ function generateQuestion11() {
       // Осі
       ctx.strokeStyle = '#8aa0b5';
       ctx.lineWidth = 2;
-      // Вісь X
       ctx.beginPath(); ctx.moveTo(margin, originY); ctx.lineTo(size - margin, originY); ctx.stroke();
-      // Вісь Y
       ctx.beginPath(); ctx.moveTo(originX, margin); ctx.lineTo(originX, size - margin); ctx.stroke();
 
       // Стрілки
-      const arrowX = originX + 9 * cell;
+      const arrowX = originX + 8 * cell;
       ctx.fillStyle = '#e4bd67';
       ctx.beginPath();
       ctx.moveTo(arrowX + 10, originY);
@@ -2840,7 +2855,7 @@ function generateQuestion11() {
       ctx.textAlign = 'left';
       ctx.fillText('x', arrowX - 8, originY + 22);
 
-      const arrowY = originY - 9 * cell;
+      const arrowY = originY - 8 * cell;
       ctx.beginPath();
       ctx.moveTo(originX, arrowY - 10);
       ctx.lineTo(originX - 7, arrowY + 4);
@@ -2850,84 +2865,49 @@ function generateQuestion11() {
       ctx.textAlign = 'right';
       ctx.fillText('y', originX - 12, arrowY + 6);
 
-      // Підписи чисел (від -8 до 8)
+      // Підписи чисел (від -7 до 7)
       ctx.fillStyle = '#a8b8c8';
       ctx.font = '12px Arial';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (let i = -8; i <= 8; i++) {
+      for (let i = -7; i <= 7; i++) {
         if (i === 0) continue;
-        // X
         const xPos = originX + i * cell;
         ctx.fillText(String(i), xPos, originY + 16);
-        // Y
         const yPos = originY - i * cell;
         ctx.fillText(String(i), originX - 16, yPos);
       }
       ctx.fillText('0', originX - 12, originY + 16);
 
-      // Малювання прямої y = (p/q)x + b
-      // Знаходимо дві точки на прямій в межах канвасу
-      // x від -9 до 9 (в клітинках), але краще взяти ширший діапазон для відсікання
+      // Малювання прямої y = (p/q)x + b, обмеженої квадратом [-5, 5]
       const k = p / q;
       
-      // Точка перетину з віссю Y: (0, b)
-      // Точка перетину з віссю X: (-b/k, 0) = (-b*q/p, 0)
-      
-      // Знайдемо точки перетину з межами канвасу (x = -9, x = 9)
-      // y = kx + b
-      // Перевіримо, чи пряма виходить за межі екрану по Y (-9..9)
-      // Якщо так, знайдемо перетин з межами Y
-      
+      let points = [];
+      // x = -5
+      let yAtX1 = k * (-5) + b;
+      if (yAtX1 >= -5 && yAtX1 <= 5) points.push({x: -5, y: yAtX1});
+      // x = 5
+      let yAtX2 = k * 5 + b;
+      if (yAtX2 >= -5 && yAtX2 <= 5) points.push({x: 5, y: yAtX2});
+      // y = -5
+      let xAtY1 = (-5 - b) / k;
+      if (xAtY1 >= -5 && xAtY1 <= 5) points.push({x: xAtY1, y: -5});
+      // y = 5
+      let xAtY2 = (5 - b) / k;
+      if (xAtY2 >= -5 && xAtY2 <= 5) points.push({x: xAtY2, y: 5});
+
       let x1, y1, x2, y2;
-      
-      // Беремо x = -9 та x = 9
-      x1 = -9;
-      y1 = k * x1 + b;
-      x2 = 9;
-      y2 = k * x2 + b;
-      
-      // Якщо y виходить за межі [-9, 9], коригуємо
-      // Знаходимо перетин з y = 9 та y = -9
-      // y = kx + b => x = (y - b)/k
-      
-      if (y1 > 9 || y1 < -9 || y2 > 9 || y2 < -9) {
-        // Знайдемо точки перетину з межами
-        // Перетин з y = 9: x = (9 - b)/k
-        // Перетин з y = -9: x = (-9 - b)/k
-        
-        // Визначимо, які межі перетинає пряма
-        // Оскільки k != 0, пряма не горизонтальна
-        // Знайдемо всі 4 можливі точки перетину з межами x = -9, x = 9, y = -9, y = 9
-        // і виберемо ті, що лежать в межах.
-        
-        let points = [];
-        // x = -9
-        let yAtX1 = k * (-9) + b;
-        if (yAtX1 >= -9 && yAtX1 <= 9) points.push({x: -9, y: yAtX1});
-        // x = 9
-        let yAtX2 = k * 9 + b;
-        if (yAtX2 >= -9 && yAtX2 <= 9) points.push({x: 9, y: yAtX2});
-        // y = -9
-        let xAtY1 = (-9 - b) / k;
-        if (xAtY1 >= -9 && xAtY1 <= 9) points.push({x: xAtY1, y: -9});
-        // y = 9
-        let xAtY2 = (9 - b) / k;
-        if (xAtY2 >= -9 && xAtY2 <= 9) points.push({x: xAtY2, y: 9});
-        
-        // Беремо дві точки з найбільшою відстанню
-        if (points.length >= 2) {
-          // Сортуємо за x
-          points.sort((a, b) => a.x - b.x);
-          // Беремо першу та останню
-          x1 = points[0].x;
-          y1 = points[0].y;
-          x2 = points[points.length - 1].x;
-          y2 = points[points.length - 1].y;
-        }
+      if (points.length >= 2) {
+        points.sort((a, b) => a.x - b.x);
+        x1 = points[0].x;
+        y1 = points[0].y;
+        x2 = points[points.length - 1].x;
+        y2 = points[points.length - 1].y;
+      } else {
+        x1 = -5; y1 = k * x1 + b;
+        x2 = 5; y2 = k * x2 + b;
       }
       
-      // Координати на канвасі
       const canvasX1 = originX + x1 * cell;
       const canvasY1 = originY - y1 * cell;
       const canvasX2 = originX + x2 * cell;
@@ -2939,17 +2919,7 @@ function generateQuestion11() {
       ctx.moveTo(canvasX1, canvasY1);
       ctx.lineTo(canvasX2, canvasY2);
       ctx.stroke();
-      
-      // Точка перетину з віссю Y (для наочності)
-      if (b >= -9 && b <= 9) {
-        ctx.fillStyle = '#ff4d4d';
-        ctx.beginPath();
-        ctx.arc(originX, originY - b * cell, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
+      // Точку перетину з віссю Oy більше не малюємо
     }
 
     // Кнопка переходу з питання 11 → питання 12
