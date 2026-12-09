@@ -2635,7 +2635,7 @@ function generateQuestion11() {
   });
 }
 
-          // ========== ПИТАННЯ 12: рівняння прямої за графіком ==========
+    // ========== ПИТАННЯ 12: рівняння прямої за графіком ==========
     function generateQuestion12() {
       // 1. Генерація коефіцієнтів
       // Обираємо точку перетину з віссю Oy (b) та з віссю Ox (x0)
@@ -2663,27 +2663,40 @@ function generateQuestion11() {
         q = -q;
       }
 
-      // Формуємо правильну відповідь у LaTeX
-      let kLatex;
-      if (q === 1) {
-        kLatex = p;
-      } else {
-        if (p < 0) {
-          kLatex = `-\\frac{${Math.abs(p)}}{${q}}`;
+      // Допоміжна функція для формування коефіцієнта біля x
+      // Якщо |p| = 1 і q = 1, то пишемо просто 'x' або '-x'
+      // Інакше формуємо дріб або ціле число
+      function formatK(p, q) {
+        if (q === 1) {
+          if (p === 1) return '';       // 1x -> x
+          if (p === -1) return '-';     // -1x -> -x
+          return String(p);             // наприклад, 2 або -3
         } else {
-          kLatex = `\\frac{${p}}{${q}}`;
+          // Дріб
+          if (p === 1) return `\\frac{1}{${q}}`;
+          if (p === -1) return `-\\frac{1}{${q}}`;
+          if (p < 0) return `-\\frac{${Math.abs(p)}}{${q}}`;
+          return `\\frac{${p}}{${q}}`;
         }
       }
+
+      // Формуємо правильну відповідь
+      const kStr = formatK(p, q);
+      // Якщо kStr === '' (тобто k=1), то рівняння буде y = x + b
+      // Якщо kStr === '-' (тобто k=-1), то рівняння буде y = -x + b
+      // В інших випадках kStr вже містить число або дріб
       
-      let bLatex;
+      let correctDisplay;
       if (b > 0) {
-        bLatex = `+ ${b}`;
+        correctDisplay = `y = ${kStr}x + ${b}`;
       } else {
-        bLatex = `- ${Math.abs(b)}`;
+        correctDisplay = `y = ${kStr}x - ${Math.abs(b)}`;
       }
+      // Якщо kStr === '' або '-', то 'x' вже є в рядку, але треба переконатися, що немає подвійного 'x'
+      // Насправді kStr + 'x' дає 'x' або '-x', що правильно.
       
-      const correctLatex = `y = ${kLatex}x ${bLatex}`;
-      const correctDisplay = b > 0 ? `y = ${kLatex}x + ${b}` : `y = ${kLatex}x - ${Math.abs(b)}`;
+      // Для збереження в LaTeX (не обов'язково, але хай буде)
+      const correctLatex = correctDisplay;
 
       // 2. Малювання графіка
       drawLineGraph(p, q, b);
@@ -2693,43 +2706,54 @@ function generateQuestion11() {
       options.push(correctDisplay);
 
       // Варіант 2: -k
-      let k2Latex = p < 0 ? `\\frac{${Math.abs(p)}}{${q}}` : `-\\frac{${p}}{${q}}`;
-      if (q === 1) k2Latex = -p;
-      let opt2 = b > 0 ? `y = ${k2Latex}x + ${b}` : `y = ${k2Latex}x - ${Math.abs(b)}`;
+      const k2Str = formatK(-p, q);
+      let opt2;
+      if (b > 0) {
+        opt2 = `y = ${k2Str}x + ${b}`;
+      } else {
+        opt2 = `y = ${k2Str}x - ${Math.abs(b)}`;
+      }
       options.push(opt2);
 
       // Варіант 3: обернений дріб (q/p)
-      let k3Latex;
-      if (p === 1) k3Latex = q;
-      else if (p === -1) k3Latex = `-${q}`;
-      else {
-        if (p < 0) k3Latex = `-\\frac{${q}}{${Math.abs(p)}}`;
-        else k3Latex = `\\frac{${q}}{${p}}`;
+      // Для оберненого дробу міняємо чисельник і знаменник
+      let k3Str;
+      if (p === 0) {
+        k3Str = '0'; // не повинно бути
+      } else {
+        // Обернений: q/p
+        let invP = q;
+        let invQ = p;
+        // Спрощуємо (хоча p і q взаємно прості, але знак)
+        if (invQ < 0) {
+          invP = -invP;
+          invQ = -invQ;
+        }
+        k3Str = formatK(invP, invQ);
       }
-      let opt3 = b > 0 ? `y = ${k3Latex}x + ${b}` : `y = ${k3Latex}x - ${Math.abs(b)}`;
-      if (opt3 === correctDisplay) opt3 = b > 0 ? `y = ${k3Latex}x - ${Math.abs(b)}` : `y = ${k3Latex}x + ${Math.abs(b)}`;
+      let opt3;
+      if (b > 0) {
+        opt3 = `y = ${k3Str}x + ${b}`;
+      } else {
+        opt3 = `y = ${k3Str}x - ${Math.abs(b)}`;
+      }
+      if (opt3 === correctDisplay) {
+        // Якщо збіглося, змінимо b
+        opt3 = b > 0 ? `y = ${k3Str}x - ${Math.abs(b)}` : `y = ${k3Str}x + ${Math.abs(b)}`;
+      }
       options.push(opt3);
 
-      // Варіант 4: b' = -b/k (точка перетину з віссю Ox) підставлена як b
-      // Оскільки k = -b/x0, то -b/k = x0. Тобто b' = x0.
-      let bPrimeNum = x0;
-      let bPrimeDen = 1;
-      
-      let bPrimeLatex;
-      if (bPrimeNum > 0) {
-        bPrimeLatex = `+ ${bPrimeNum}`;
-      } else if (bPrimeNum < 0) {
-        bPrimeLatex = `- ${Math.abs(bPrimeNum)}`;
+      // Варіант 4: b' = x0 (точка перетину з віссю Ox) підставлена як b
+      // Використовуємо той самий kStr
+      let opt4;
+      if (x0 > 0) {
+        opt4 = `y = ${kStr}x + ${x0}`;
       } else {
-        bPrimeLatex = '';
+        opt4 = `y = ${kStr}x - ${Math.abs(x0)}`;
       }
-      
-      let opt4 = `y = ${kLatex}x ${bPrimeLatex}`;
-      if (bPrimeNum === 0) opt4 = `y = ${kLatex}x`;
-      
-      // Якщо випадково збіглося з правильним, додамо 1
       if (opt4 === correctDisplay) {
-        opt4 = b > 0 ? `y = ${kLatex}x + ${b + 1}` : `y = ${kLatex}x - ${Math.abs(b) + 1}`;
+        // Якщо збіглося, додамо 1 до b
+        opt4 = b > 0 ? `y = ${kStr}x + ${b + 1}` : `y = ${kStr}x - ${Math.abs(b) + 1}`;
       }
       options.push(opt4);
 
@@ -2876,20 +2900,15 @@ function generateQuestion11() {
       const k = p / q;
       
       let points = [];
-      // Межі малювання: від -7 до 8
       const drawMin = -7;
       const drawMax = 8;
       
-      // x = -7
       let yAtX1 = k * drawMin + b;
       if (yAtX1 >= drawMin && yAtX1 <= drawMax) points.push({x: drawMin, y: yAtX1});
-      // x = 8
       let yAtX2 = k * drawMax + b;
       if (yAtX2 >= drawMin && yAtX2 <= drawMax) points.push({x: drawMax, y: yAtX2});
-      // y = -7
       let xAtY1 = (drawMin - b) / k;
       if (xAtY1 >= drawMin && xAtY1 <= drawMax) points.push({x: xAtY1, y: drawMin});
-      // y = 8
       let xAtY2 = (drawMax - b) / k;
       if (xAtY2 >= drawMin && xAtY2 <= drawMax) points.push({x: xAtY2, y: drawMax});
 
@@ -2901,7 +2920,6 @@ function generateQuestion11() {
         x2 = points[points.length - 1].x;
         y2 = points[points.length - 1].y;
       } else {
-        // Запасний варіант (не повинен траплятися)
         x1 = drawMin; y1 = k * x1 + b;
         x2 = drawMax; y2 = k * x2 + b;
       }
