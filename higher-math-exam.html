@@ -694,6 +694,18 @@
   </button>
 </section>
 
+  <!-- ПИТАННЯ 11 -->
+<section id="questionPage11" hidden>
+  <div class="question-number">ПИТАННЯ 11 ІЗ 15</div>
+  <div class="question-text" id="questionText11"></div>
+  <div class="formula" id="vectorFormula11"></div>
+  <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
+  <div class="answers" id="answers11"></div>
+  <div class="feedback" id="feedback11"></div>
+  <button class="start-button next-button" id="nextQuestion11" hidden>
+    ПЕРЕЙТИ ДО ПИТАННЯ 12 →
+  </button>
+</section>
     
   </main>
   <footer>
@@ -2424,9 +2436,188 @@ function generateQuestion10() {
   });
 }
 
-// Кнопка переходу з питання 10 → питання 11 (поки заглушка)
+// Кнопка переходу з питання 10 → питання 11
 document.getElementById('nextQuestion10').addEventListener('click', function() {
-  alert('Відповідь на питання 10 збережена. Наступним кроком підключимо питання 11.');
+  document.getElementById('questionPage10').hidden = true;
+  document.getElementById('questionPage11').hidden = false;
+  generateQuestion11();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+    // ========== ПИТАННЯ 11: довжина вектора a = x i + y j + z k ==========
+function generateQuestion11() {
+  function randComp() {
+    // маленькі числа: −5…5, нуль дозволений, але не всі нулі
+    return Math.floor(Math.random() * 11) - 5;
+  }
+
+  let x, y, z;
+  do {
+    x = randComp();
+    y = randComp();
+    z = randComp();
+  } while (x === 0 && y === 0 && z === 0);
+
+  // Довжина |a| = √(x² + y² + z²)
+  const sq = x * x + y * y + z * z;
+  const mod = Math.sqrt(sq);
+  const correctLatex = Number.isInteger(mod) ? String(mod) : `\\sqrt{${sq}}`;
+
+  // Красивий запис: a = … i ± … j ± … k
+  // 1 і −1 пишемо без коефіцієнта
+  function term(coef, letter, isFirst) {
+    if (coef === 0) return '';
+    const abs = Math.abs(coef);
+    const sign = coef > 0 ? '+' : '-';
+    let body;
+    if (abs === 1) {
+      body = `\\vec{${letter}}`;
+    } else {
+      body = `${abs}\\vec{${letter}}`;
+    }
+    if (isFirst) {
+      // перший ненульовий член
+      return coef > 0 ? body : `-${body}`;
+    }
+    return ` ${sign} ${body}`;
+  }
+
+  // Збираємо члени в порядку i, j, k
+  let parts = [];
+  let first = true;
+  if (x !== 0) {
+    parts.push(term(x, 'i', first));
+    first = false;
+  }
+  if (y !== 0) {
+    parts.push(term(y, 'j', first));
+    first = false;
+  }
+  if (z !== 0) {
+    parts.push(term(z, 'k', first));
+    first = false;
+  }
+  const expr = parts.join('');
+
+  document.getElementById('questionText11').textContent =
+    'Знайти довжину вектора';
+
+  renderMath(
+    document.getElementById('vectorFormula11'),
+    `\\vec{a} = ${expr}`
+  );
+
+  // Неправильні варіанти
+  const wrongSet = new Set([correctLatex]);
+
+  // типові помилки
+  wrongSet.add(String(sq));                    // забули корінь
+  if (Number.isInteger(mod)) {
+    wrongSet.add(`\\sqrt{${sq}}`);             // зайвий корінь
+  }
+  const sumAbs = Math.abs(x) + Math.abs(y) + Math.abs(z);
+  if (sumAbs !== mod) wrongSet.add(String(sumAbs));
+
+  // √ від іншої суми квадратів
+  const otherSq1 = Math.max(1, sq + (Math.random() < 0.5 ? 1 : -1));
+  if (otherSq1 !== sq) wrongSet.add(`\\sqrt{${otherSq1}}`);
+  const otherSq2 = Math.max(1, sq + 2);
+  if (otherSq2 !== sq) wrongSet.add(`\\sqrt{${otherSq2}}`);
+
+  // ще кілька випадкових
+  while (wrongSet.size < 6) {
+    const rx = Math.floor(Math.random() * 11) - 5;
+    const ry = Math.floor(Math.random() * 11) - 5;
+    const rz = Math.floor(Math.random() * 11) - 5;
+    if (rx === 0 && ry === 0 && rz === 0) continue;
+    const s = rx * rx + ry * ry + rz * rz;
+    const m = Math.sqrt(s);
+    const latex = Number.isInteger(m) ? String(m) : `\\sqrt{${s}}`;
+    wrongSet.add(latex);
+  }
+
+  const options = Array.from(wrongSet).slice(0, 4);
+  // гарантуємо наявність правильної
+  if (!options.includes(correctLatex)) {
+    options[0] = correctLatex;
+  }
+
+  // Перемішуємо
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+
+  const answersBlock = document.getElementById('answers11');
+  const feedback = document.getElementById('feedback11');
+  answersBlock.innerHTML = '';
+  answersBlock.classList.remove('answers-matrix');
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+
+  const letters = ['А', 'Б', 'В', 'Г'];
+  options.forEach((latex, index) => {
+    const button = document.createElement('button');
+    button.className = 'answer-option';
+    button.dataset.letter = letters[index];
+
+    const letterSpan = document.createElement('span');
+    letterSpan.className = 'answer-letter';
+    letterSpan.textContent = letters[index];
+
+    const formulaSpan = document.createElement('span');
+    formulaSpan.className = 'answer-formula';
+    renderMath(formulaSpan, latex);
+
+    button.appendChild(letterSpan);
+    button.appendChild(formulaSpan);
+
+    button.addEventListener('click', function() {
+      const isCorrect = latex === correctLatex;
+      const allButtons = answersBlock.querySelectorAll('button');
+      allButtons.forEach(btn => btn.disabled = true);
+      button.classList.add('selected');
+
+      const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
+      savedAnswers[11] = {
+        letter: letters[index],
+        value: latex,
+        correct: correctLatex,
+        components: [x, y, z],
+        square: sq
+      };
+      sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+
+      const nextButton = document.getElementById('nextQuestion11');
+      if (participant.mode === 'practice') {
+        allButtons.forEach((btn, i) => {
+          if (options[i] === correctLatex) btn.classList.add('correct');
+        });
+        if (isCorrect) {
+          feedback.textContent = '✓ Правильно! Відповідь зараховано.';
+          feedback.className = 'feedback correct-feedback';
+        } else {
+          button.classList.remove('selected');
+          button.classList.add('wrong');
+          feedback.innerHTML = '✗ Неправильно. Правильна відповідь: ';
+          const correctSpan = document.createElement('span');
+          renderMath(correctSpan, correctLatex);
+          feedback.appendChild(correctSpan);
+          feedback.className = 'feedback wrong-feedback';
+        }
+      } else {
+        feedback.className = 'feedback';
+        feedback.textContent = '';
+      }
+      nextButton.hidden = false;
+    });
+    answersBlock.appendChild(button);
+  });
+}
+
+// Кнопка переходу з питання 11 → питання 12 (поки заглушка)
+document.getElementById('nextQuestion11').addEventListener('click', function() {
+  alert('Відповідь на питання 11 збережена. Наступним кроком підключимо питання 12.');
 });
     
   </script>
