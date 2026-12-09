@@ -2288,14 +2288,16 @@ function generateQuestion10() {
   }
   // Якщо k від’ємний і стоїть на початку — залишаємо як є (−3a + …)
 
-  // Текст питання
+ // Текст питання
   document.getElementById('questionText10').textContent =
     'Знайти координати вектора';
 
+  // Два рядки: зверху вираз, знизу умова з векторами (краще на телефоні)
   const formulaLatex =
-    `${exprLatex},\\quad \\text{якщо}\\quad ` +
-    `\\vec{a}=(${ax};\\,${ay};\\,${az}),\\quad ` +
-    `\\vec{b}=(${bx};\\,${by};\\,${bz})`;
+    `\\begin{gathered}` +
+    `${exprLatex} \\\\` +
+    `\\text{якщо } \\vec{a}=(${ax};\\,${ay};\\,${az}),\\; \\vec{b}=(${bx};\\,${by};\\,${bz})` +
+    `\\end{gathered}`;
 
   renderMath(document.getElementById('vectorFormula10'), formulaLatex);
 
