@@ -2963,78 +2963,82 @@ function generateQuestion11() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-       // ========== ПИТАННЯ 13: рівняння еліпса/кола ==========
+    // ========== ПИТАННЯ 13: рівняння еліпса/кола ==========
     function generateQuestion13() {
-      // 1. Генерація параметрів
-      // Центр (x0, y0) — невеликий, щоб еліпс не виходив за межі
-      // Генеруємо від -2 до 2
-      const x0 = Math.floor(Math.random() * 5) - 2; // -2..2
-      const y0 = Math.floor(Math.random() * 5) - 2; // -2..2
-
-      // Півосі a (горизонтальна) та b (вертикальна)
-      // Максимальне значення обмежене, щоб еліпс вміщався в сітку [-12, 12]
-      // З урахуванням центру: |x0| + a <= 11, |y0| + b <= 11
-      const maxA = 11 - Math.abs(x0);
-      const maxB = 11 - Math.abs(y0);
-
-      // Генеруємо a та b від 2 до maxA/maxB
-      // Якщо maxA або maxB менше 2, зменшуємо центр (хоча при x0,y0 в [-2,2] max завжди >= 9)
-      let a, b;
-      do {
-        a = Math.floor(Math.random() * (maxA - 2 + 1)) + 2; // 2..maxA
-      } while (a < 2);
+      // 1. Визначаємо, що генеруємо: еліпс чи коло
+      const isCircle = Math.random() < 0.4; // 40% шанс на коло
       
-      do {
-        b = Math.floor(Math.random() * (maxB - 2 + 1)) + 2; // 2..maxB
-      } while (b < 2);
+      // Центр (x0, y0) — від -3 до 3, щоб фігура точно вміщалася
+      const x0 = Math.floor(Math.random() * 7) - 3;
+      const y0 = Math.floor(Math.random() * 7) - 3;
 
-      // Випадково вибираємо, чи це коло (a == b), чи еліпс
-      // Щоб було цікавіше, іноді робимо коло
-      if (Math.random() < 0.3) {
-        b = a; // коло
+      // 2. Генерація параметрів
+      let a, b;
+      if (isCircle) {
+        // Для кола радіус від 2 до 5
+        a = Math.floor(Math.random() * 4) + 2; // 2..5
+        b = a;
+        document.getElementById('questionText13').textContent = 
+          'На рисунку зображено коло. Вказати рівняння кола, що відповідає рисунку.';
+      } else {
+        // Для еліпса півосі від 2 до 5, але різні, щоб було видовження
+        do {
+          a = Math.floor(Math.random() * 4) + 2; // 2..5
+          b = Math.floor(Math.random() * 4) + 2; // 2..5
+        } while (a === b); // Гарантуємо, що еліпс не буде колом
+        
+        document.getElementById('questionText13').textContent = 
+          'На рисунку зображено еліпс. Вказати канонічне рівняння еліпса, що відповідає рисунку.';
       }
 
-      // 2. Малювання
-      drawEllipse(x0, y0, a, b);
+      // 3. Малювання
+      drawEllipse(x0, y0, a, b, isCircle);
 
-      // 3. Формування правильної відповіді
-      // (x - x0)^2 / a^2 + (y - y0)^2 / b^2 = 1
-      // Перевіряємо знак зсуву: (x - x0) або (x + |x0|)
+      // 4. Формування правильної відповіді
+      // Допоміжні функції для формування зсуву
       const xShift = x0 === 0 ? 'x' : (x0 > 0 ? `(x - ${x0})` : `(x + ${Math.abs(x0)})`);
       const yShift = y0 === 0 ? 'y' : (y0 > 0 ? `(y - ${y0})` : `(y + ${Math.abs(y0)})`);
 
-      const correctLatex = `\\frac{${xShift}^2}{${a * a}} + \\frac{${yShift}^2}{${b * b}} = 1`;
-      // Для порівняння варіантів (без зайвих пробілів)
-      const correctDisplay = `\\frac{${xShift}^2}{${a * a}} + \\frac{${yShift}^2}{${b * b}} = 1`;
+      let correctDisplay;
+      if (isCircle) {
+        // Рівняння кола: (x - a)^2 + (y - b)^2 = R^2
+        // Якщо зсув 0, то просто x^2 або y^2
+        const xPart = x0 === 0 ? 'x^2' : `${xShift}^2`;
+        const yPart = y0 === 0 ? 'y^2' : `${yShift}^2`;
+        correctDisplay = `${xPart} + ${yPart} = ${a * a}`;
+      } else {
+        // Канонічне рівняння еліпса: (x - x0)^2 / a^2 + (y - y0)^2 / b^2 = 1
+        correctDisplay = `\\frac{${xShift}^2}{${a * a}} + \\frac{${yShift}^2}{${b * b}} = 1`;
+      }
 
-      // 4. Генерація варіантів
+      // 5. Генерація варіантів
       const options = [correctDisplay];
 
-      // Варіант 2: Переплутані півосі (a^2 та b^2 місцями)
-      let opt2 = `\\frac{${xShift}^2}{${b * b}} + \\frac{${yShift}^2}{${a * a}} = 1`;
-      if (opt2 === correctDisplay) {
-        // Якщо a == b, це коло, то варіант 2 буде таким самим. Змінимо знаменник
-        opt2 = `\\frac{${xShift}^2}{${a * a}} + \\frac{${yShift}^2}{${b * b + 1}} = 1`;
-      }
-      options.push(opt2);
+      if (isCircle) {
+        // Неправильні варіанти для кола
+        // 1. Забули піднести радіус до квадрату
+        options.push(`${x0 === 0 ? 'x^2' : `${xShift}^2`} + ${y0 === 0 ? 'y^2' : `${yShift}^2`} = ${a}`);
+        
+        // 2. Неправильний знак зсуву
+        const xWrong = x0 === 0 ? 'x' : (x0 > 0 ? `(x + ${x0})` : `(x - ${Math.abs(x0)})`);
+        const yWrong = y0 === 0 ? 'y' : (y0 > 0 ? `(y + ${y0})` : `(y - ${Math.abs(y0)})`);
+        options.push(`${xWrong === 'x' ? 'x^2' : `${xWrong}^2`} + ${yWrong === 'y' ? 'y^2' : `${yWrong}^2`} = ${a * a}`);
 
-      // Варіант 3: Неправильний знак зсуву центру (наприклад, (x + x0) замість (x - x0))
-      // Беремо протилежний знак для x та y
-      const xShiftWrong = x0 === 0 ? 'x' : (x0 > 0 ? `(x + ${x0})` : `(x - ${Math.abs(x0)})`);
-      const yShiftWrong = y0 === 0 ? 'y' : (y0 > 0 ? `(y + ${y0})` : `(y - ${Math.abs(y0)})`);
-      let opt3 = `\\frac{${xShiftWrong}^2}{${a * a}} + \\frac{${yShiftWrong}^2}{${b * b}} = 1`;
-      if (opt3 === correctDisplay) {
-        opt3 = `\\frac{${xShift}^2}{${a * a + 1}} + \\frac{${yShift}^2}{${b * b}} = 1`;
-      }
-      options.push(opt3);
+        // 3. Центр на початку координат (забули зсув)
+        options.push(`x^2 + y^2 = ${a * a}`);
+      } else {
+        // Неправильні варіанти для еліпса
+        // 1. Переплутані півосі (a^2 та b^2 місцями)
+        options.push(`\\frac{${xShift}^2}{${b * b}} + \\frac{${yShift}^2}{${a * a}} = 1`);
 
-      // Варіант 4: Зсунутий центр без дужок (x^2 / a^2 + y^2 / b^2 = 1) — ніби центр на початку
-      let opt4 = `\\frac{x^2}{${a * a}} + \\frac{y^2}{${b * b}} = 1`;
-      if (opt4 === correctDisplay) {
-        // Якщо центр і так на початку, змінимо знаменник
-        opt4 = `\\frac{x^2}{${a * a + 2}} + \\frac{y^2}{${b * b}} = 1`;
+        // 2. Неправильний знак зсуву
+        const xWrong = x0 === 0 ? 'x' : (x0 > 0 ? `(x + ${x0})` : `(x - ${Math.abs(x0)})`);
+        const yWrong = y0 === 0 ? 'y' : (y0 > 0 ? `(y + ${y0})` : `(y - ${Math.abs(y0)})`);
+        options.push(`\\frac{${xWrong}^2}{${a * a}} + \\frac{${yWrong}^2}{${b * b}} = 1`);
+
+        // 3. Забули зсув (центр на початку)
+        options.push(`\\frac{x^2}{${a * a}} + \\frac{y^2}{${b * b}} = 1`);
       }
-      options.push(opt4);
 
       // Перемішуємо
       for (let i = options.length - 1; i > 0; i--) {
@@ -3042,7 +3046,7 @@ function generateQuestion11() {
         [options[i], options[j]] = [options[j], options[i]];
       }
 
-      // 5. Відображення
+      // 6. Відображення
       const answersBlock = document.getElementById('answers13');
       const feedback = document.getElementById('feedback13');
       answersBlock.innerHTML = '';
@@ -3061,7 +3065,6 @@ function generateQuestion11() {
 
         const formulaSpan = document.createElement('span');
         formulaSpan.className = 'answer-formula';
-        // Використовуємо displayMode: false, щоб формула була в один рядок
         renderMath(formulaSpan, latex);
 
         button.appendChild(letterSpan);
@@ -3078,7 +3081,7 @@ function generateQuestion11() {
             letter: letters[index],
             value: latex,
             correct: correctDisplay,
-            params: { x0, y0, a, b }
+            params: { x0, y0, a, b, isCircle }
           };
           sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
@@ -3109,15 +3112,15 @@ function generateQuestion11() {
       });
     }
 
-    function drawEllipse(x0, y0, a, b) {
+    function drawEllipse(x0, y0, a, b, isCircle) {
       const canvas = document.getElementById('ellipseCanvas13');
       const ctx = canvas.getContext('2d');
       const size = 420;
       const margin = 40;
-      // 25 клітинок (від -12 до 12)
-      const cell = (size - 2 * margin) / 24;
-      const originX = margin + 12 * cell;
-      const originY = margin + 12 * cell;
+      // 16 клітинок (від -8 до 8)
+      const cell = (size - 2 * margin) / 16;
+      const originX = margin + 8 * cell;
+      const originY = margin + 8 * cell;
 
       ctx.clearRect(0, 0, size, size);
       ctx.fillStyle = '#0d1b27';
@@ -3126,7 +3129,7 @@ function generateQuestion11() {
       // Сітка
       ctx.strokeStyle = '#2a3f52';
       ctx.lineWidth = 1;
-      for (let i = 0; i <= 24; i++) {
+      for (let i = 0; i <= 16; i++) {
         const pos = margin + i * cell;
         ctx.beginPath(); ctx.moveTo(pos, margin); ctx.lineTo(pos, size - margin); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(margin, pos); ctx.lineTo(size - margin, pos); ctx.stroke();
@@ -3139,7 +3142,7 @@ function generateQuestion11() {
       ctx.beginPath(); ctx.moveTo(originX, margin); ctx.lineTo(originX, size - margin); ctx.stroke();
 
       // Стрілки
-      const arrowX = originX + 12 * cell;
+      const arrowX = originX + 8 * cell;
       ctx.fillStyle = '#e4bd67';
       ctx.beginPath();
       ctx.moveTo(arrowX + 10, originY);
@@ -3151,7 +3154,7 @@ function generateQuestion11() {
       ctx.textAlign = 'left';
       ctx.fillText('x', arrowX - 8, originY + 22);
 
-      const arrowY = originY - 12 * cell;
+      const arrowY = originY - 8 * cell;
       ctx.beginPath();
       ctx.moveTo(originX, arrowY - 10);
       ctx.lineTo(originX - 7, arrowY + 4);
@@ -3161,12 +3164,12 @@ function generateQuestion11() {
       ctx.textAlign = 'right';
       ctx.fillText('y', originX - 12, arrowY + 6);
 
-      // Підписи чисел (від -11 до 11)
+      // Підписи чисел (від -8 до 8)
       ctx.fillStyle = '#a8b8c8';
       ctx.font = '12px Arial';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (let i = -11; i <= 11; i++) {
+      for (let i = -8; i <= 8; i++) {
         if (i === 0) continue;
         const xPos = originX + i * cell;
         ctx.fillText(String(i), xPos, originY + 16);
@@ -3175,20 +3178,25 @@ function generateQuestion11() {
       }
       ctx.fillText('0', originX - 12, originY + 16);
 
-      // Малювання еліпса
-      // Центр у (x0, y0), півосі a та b
+      // Малювання фігури
       const centerCanvasX = originX + x0 * cell;
       const centerCanvasY = originY - y0 * cell;
 
       ctx.strokeStyle = '#ff4d4d';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      // ctx.ellipse(x, y, radiusX, radiusY, rotation, startAngle, endAngle)
-      ctx.ellipse(
-        centerCanvasX, centerCanvasY,
-        a * cell, b * cell,
-        0, 0, Math.PI * 2
-      );
+      
+      if (isCircle) {
+        // Для кола радіус a (він же b)
+        ctx.arc(centerCanvasX, centerCanvasY, a * cell, 0, Math.PI * 2);
+      } else {
+        // Для еліпса використовуємо ellipse
+        ctx.ellipse(
+          centerCanvasX, centerCanvasY,
+          a * cell, b * cell,
+          0, 0, Math.PI * 2
+        );
+      }
       ctx.stroke();
 
       // Точка центру (невеличка)
