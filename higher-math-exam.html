@@ -4137,10 +4137,10 @@ function generateQuestion11() {
 
     // ========== СТОРІНКА РЕЗУЛЬТАТІВ ==========
 
-function renderMathCell(cell, value) {
+function renderMathCell(cell, value, forceMath = false) {
   const text = String(value ?? '—');
 
-  if (text.includes('\\') && window.katex) {
+  if ((forceMath || text.includes('\\')) && window.katex) {
     katex.render(text, cell, {
       throwOnError: false,
       displayMode: false
@@ -4219,7 +4219,11 @@ function showResults() {
           String(ans.value).trim() === String(ans.correct).trim();
       }
 
-      userAnsText = ans.letter || String(ans.value ?? '—');
+     if (q === 12 || q === 13) {
+  userAnsText = String(ans.value ?? '—');
+} else {
+  userAnsText = ans.letter || String(ans.value ?? '—');
+}
 
       if (ans.correct !== undefined) {
         correctAnsText = String(ans.correct);
@@ -4254,8 +4258,17 @@ function showResults() {
 
     // Вставляємо текст безпечним способом
     tr.children[1].textContent = questionTitles[q - 1];
-    renderMathCell(tr.children[2], userAnsText);
-renderMathCell(tr.children[3], correctAnsText);
+   renderMathCell(
+  tr.children[2],
+  userAnsText,
+  q === 12 || q === 13
+);
+
+renderMathCell(
+  tr.children[3],
+  correctAnsText,
+  q === 12 || q === 13
+);
 
     tbody.appendChild(tr);
   }
