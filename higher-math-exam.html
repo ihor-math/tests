@@ -1137,9 +1137,9 @@
       document.getElementById('startExam').addEventListener('click', function() {
         document.getElementById('titlePage').hidden = true;
         document.getElementById('questionPage').hidden = false;
-        startExamTimer();
-
-
+        document.getElementById('examTimer').hidden = false;
+startExamTimer();
+       
         const tryGenerate = () => {
           if (window.katex) {
             generateQuestion();
@@ -1155,7 +1155,7 @@
 let examTimeLeft = 60 * 60;
 let examTimerInterval = null;
 
-      function startExamTimer() {
+function startExamTimer() {
   const display = document.getElementById('timerDisplay');
   const timer = document.getElementById('examTimer');
 
