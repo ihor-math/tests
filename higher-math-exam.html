@@ -4707,8 +4707,11 @@ document.getElementById('backToAnswersBtn').addEventListener('click', function()
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-   // Кнопка "Завершити іспит і зберегти результат"
+   
+// Кнопка "Завершити іспит і зберегти результат"
 document.getElementById('finishExamBtn').addEventListener('click', async function() {
+
+  const btn = this;
 
   const finalResult = JSON.parse(
     sessionStorage.getItem('mathExamFinalResult') || '{}'
@@ -4728,8 +4731,10 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
       return;
     }
 
-    try {
+    btn.disabled = true;
+    btn.textContent = 'ЗБЕРЕЖЕННЯ...';
 
+    try {
       const { error } = await db
         .from('math_exam_attempts')
         .update({
@@ -4739,15 +4744,21 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
         })
         .eq('id', participant.attemptId);
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
-   } catch (error) {
-  console.error('Помилка Supabase:', error);
-  alert('Не вдалося зберегти результат у Supabase.\n' + error.message);
- return;
-}
+    } catch (error) {
+      console.error('Помилка Supabase:', error);
+
+      alert(
+        'Не вдалося зберегти результат у Supabase.\n' +
+        error.message
+      );
+
+      btn.disabled = false;
+      btn.textContent = 'ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
+      return;
+    }
+  }
 
   // Повідомлення про завершення
   alert(
@@ -4766,6 +4777,7 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
   window.location.href = 'index.html';
 
 });
+
     
   </script>
 </body>
