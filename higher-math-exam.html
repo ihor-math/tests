@@ -733,7 +733,7 @@
     <section id="questionPage2" hidden>
       <div class="question-number">ПИТАННЯ 2 ІЗ 15</div>
       <div class="question-text" id="questionText2">
-        Знайдіть довжину радіус-вектора, що зображає комплексне число на комплексній площині:
+        На рисунку зображено радіус-вектор комплексного числа. Знайти його довжину.
       </div>
       <div class="plane-wrap">
         <canvas id="complexPlane" width="420" height="420"></canvas>
@@ -763,7 +763,7 @@
     <section id="questionPage4" hidden>
       <div class="question-number">ПИТАННЯ 4 ІЗ 15</div>
       <div class="question-text" id="questionText4">
-        Визначник дорівнює:
+        Обчислити визначник:
       </div>
       <div class="formula" id="determinantFormula"></div>
       <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -819,7 +819,7 @@
     <section id="questionPage8" hidden>
       <div class="question-number">ПИТАННЯ 8 ІЗ 15</div>
       <div class="question-text" id="questionText8">
-        Розв’яжіть систему рівнянь. Для одержаного розв’язку (x; y; z) системи знайдіть суму (x + y + z).
+        Розв’язати систему рівнянь. Для одержаного розв’язку (x; y; z) системи знайти суму (x + y + z).
       </div>
       <div class="formula" id="systemFormula8"></div>
       <div class="answers-title">ВВЕДІТЬ СУМУ x + y + z</div>
@@ -894,7 +894,7 @@
 <section id="questionPage12" hidden>
   <div class="question-number">ПИТАННЯ 12 ІЗ 15</div>
   <div class="question-text" id="questionText12">
-    На рисунку зображено пряму. Вказати рівняння прямої, що відповідає рисунку.
+    На рисунку зображено пряму. Обрати рівняння прямої, що відповідає рисунку.
   </div>
   <div class="plane-wrap">
     <canvas id="lineGraph12" width="420" height="420"></canvas>
@@ -911,7 +911,7 @@
 <section id="questionPage13" hidden>
   <div class="question-number">ПИТАННЯ 13 ІЗ 15</div>
   <div class="question-text" id="questionText13">
-    На рисунку зображено еліпс (або коло). Вкажіть рівняння, що відповідає рисунку.
+    На рисунку зображено еліпс (або коло). Обрати рівняння, що відповідає рисунку.
   </div>
   <div class="plane-wrap">
     <canvas id="ellipseCanvas13" width="420" height="420"></canvas>
@@ -956,7 +956,7 @@
   <div class="question-number">ПИТАННЯ 15 ІЗ 15</div>
 
   <div class="question-text" id="questionText15">
-    Для заданого інтеграла, використовуючи заміну змінної, виберіть правильний запис інтеграла.
+    Для заданого інтеграла, використовуючи заміну змінної, обрати правильний запис інтеграла.
   </div>
 
   <div class="formula" id="integralFormula15"></div>
@@ -1153,8 +1153,8 @@
       const isConjugate = Math.random() < 0.5;
       const questionText = document.getElementById('questionText');
       questionText.textContent = isConjugate
-        ? 'Знайдіть число, спряжене з комплексним числом:'
-        : 'Знайдіть число, протилежне до комплексного числа:';
+        ? 'Знайти число, спряжене з комплексним числом:'
+        : 'Знайти число, протилежне до комплексного числа:';
 
       const formulaEl = document.getElementById('complexNumber');
       renderMath(formulaEl, `z = ${toLatexComplex(a, b)}`);
@@ -1472,7 +1472,7 @@ savedAnswers[2] = {
         [options[i], options[j]] = [options[j], options[i]];
       }
 
-      document.getElementById('questionText3').textContent = 'Дійсною частиною добутку комплексних чисел буде:';
+      document.getElementById('questionText3').textContent = 'Знайти дійсну частину добутку комплексних чисел:';
       renderMath(document.getElementById('productFormula'), `(${toLatexComplex(a, b)}) \\cdot (${toLatexComplex(c, d)})`);
 
       const answersBlock = document.getElementById('answers3');
@@ -2187,7 +2187,7 @@ savedAnswers[6] = {
       }
 
       // Текст питання
-      document.getElementById('questionText7').textContent = 'Добуток матриць дорівнює:';
+      document.getElementById('questionText7').textContent = 'Знайти добуток матриць:';
       renderMath(document.getElementById('matrixFormula7'), latexQuestion);
       document.getElementById('matrixFormula7').style.display = '';
 
@@ -2526,7 +2526,7 @@ function generateQuestion9() {
 const questionText =
   'Нехай задано точки. Вектори ' +
   '<span id="vecAB9"></span> і ' +
-  '<span id="vecCD9"></span> рівні. Знайдіть ' +
+  '<span id="vecCD9"></span> рівні. Знайти ' +
   '<strong>' + var1Name + '</strong> та ' +
   '<strong>' + var2Name + '</strong>.';
 
@@ -3381,7 +3381,7 @@ savedAnswers[12] = {
         a = Math.floor(Math.random() * 4) + 2; // 2..5
         b = a;
         document.getElementById('questionText13').textContent = 
-          'На рисунку зображено коло. Вказати рівняння кола, що відповідає рисунку.';
+          'На рисунку зображено коло. Обрати рівняння кола, що відповідає рисунку.';
       } else {
         // Для еліпса півосі від 2 до 5, але різні, щоб було видовження
         do {
@@ -3390,7 +3390,7 @@ savedAnswers[12] = {
         } while (a === b); // Гарантуємо, що еліпс не буде колом
         
         document.getElementById('questionText13').textContent = 
-          'На рисунку зображено еліпс. Вказати канонічне рівняння еліпса, що відповідає рисунку.';
+          'На рисунку зображено еліпс. Обрати канонічне рівняння еліпса, що відповідає рисунку.';
       }
 
       // 3. Малювання
@@ -3687,7 +3687,7 @@ savedAnswers[13] = {
 
     // Відображення умови
 document.getElementById('questionText14').innerHTML =
-  `Знайдіть значення похідної функції, що задана, в точці <span id="x0_14"></span>`;
+  `Для заданої функції знайти значення похідної в точці <span id="x0_14"></span>`;
 renderMath( document.getElementById('x0_14'), `x_0 = ${task.latexX0}:`);
       
       renderMath(document.getElementById('functionFormula14'), `f(x) = ${task.f}`);
