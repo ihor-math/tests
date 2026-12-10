@@ -3687,7 +3687,7 @@ savedAnswers[13] = {
 
       // Відображення умови
       document.getElementById('questionText14').innerHTML = 
-        `Знайдіть значення похідної функції, що задана, в точці <span id="x0_14"></span>:`;
+        `Знайдіть значення похідної функції, що задана, в точці <span id="x0_14">:</span>`;
       renderMath(document.getElementById('x0_14'), `x_0 = ${task.latexX0}`);
       
       renderMath(document.getElementById('functionFormula14'), `f(x) = ${task.f}`);
@@ -3801,7 +3801,7 @@ savedAnswers[13] = {
 
         // ========== ПИТАННЯ 15: заміна змінної в інтегралі ==========
 
-  const integralTasks = [
+const integralTasks = [
   // ===== БЛОК 1 =====
   {
     integral: "\\int_0^1 2x \\cos(x^2 + 1) \\, dx",
@@ -3826,9 +3826,9 @@ savedAnswers[13] = {
     explanation: "t = x^3 + 4; dt = 3x^2 dx; межі: 5 і 12."
   },
   {
-    integral: "\\int_0^{\\pi/2} \\cos x \\cdot e^{\\sin x} \\, dx",
+    integral: "\\int_0^{\\frac{\\pi}{2}} \\cos x \\cdot e^{\\sin x} \\, dx",
     options: [
-      "\\int_0^{\\pi/2} e^t \\, dt",
+      "\\int_0^{\\frac{\\pi}{2}} e^t \\, dt",
       "\\int_0^1 \\cos t \\cdot e^t \\, dt",
       "\\int_0^1 e^t \\, dt",
       "\\int_1^0 e^t \\, dt"
@@ -3859,9 +3859,9 @@ savedAnswers[13] = {
     explanation: "t = 2x^2 + 1; dt = 4x dx; межі: 1 і 3."
   },
   {
-    integral: "\\int_0^{\\pi/4} \\frac{e^{\\text{tg} x}}{\\cos^2 x} \\, dx",
+    integral: "\\int_0^{\\frac{\\pi}{4}} \\frac{e^{\\text{tg} x}}{\\cos^2 x} \\, dx",
     options: [
-      "\\int_0^{\\pi/4} e^t \\, dt",
+      "\\int_0^{\\frac{\\pi}{4}} e^t \\, dt",
       "\\int_0^1 e^t \\, dt",
       "\\int_1^0 e^t \\, dt",
       "\\int_0^1 \\frac{e^t}{t^2} \\, dt"
@@ -3927,12 +3927,12 @@ savedAnswers[13] = {
     explanation: "t = 3x^2 + 2; dt = 6x dx; межі: 2 і 5."
   },
   {
-    integral: "\\int_0^{\\pi/3} \\sin x \\cdot \\cos(\\cos x) \\, dx",
+    integral: "\\int_0^{\\frac{\\pi}{3}} \\sin x \\cdot \\cos(\\cos x) \\, dx",
     options: [
-      "\\int_{1/2}^1 \\cos t \\, dt",
-      "\\int_0^{\\sqrt{3}/2} \\cos t \\, dt",
-      "\\int_1^{1/2} \\cos t \\, dt",
-      "\\int_{1/2}^1 \\sin t \\, dt"
+      "\\int_{\\frac{1}{2}}^1 \\cos t \\, dt",
+      "\\int_0^{\\frac{\\sqrt{3}}{2}} \\cos t \\, dt",
+      "\\int_1^{\\frac{1}{2}} \\cos t \\, dt",
+      "\\int_{\\frac{1}{2}}^1 \\sin t \\, dt"
     ],
     correct: 0,
     explanation: "t = \\cos x; dt = -\\sin x dx. Межі: 1 і 1/2. Після зміни порядку меж знак мінус зникає."
@@ -3960,7 +3960,7 @@ savedAnswers[13] = {
     explanation: "t = 4x + 1; dt = 4 dx; межі: 1 і 5."
   },
   {
-    integral: "\\int_0^{\\pi/2} \\cos x \\cdot \\sqrt{1 + \\sin x} \\, dx",
+    integral: "\\int_0^{\\frac{\\pi}{2}} \\cos x \\cdot \\sqrt{1 + \\sin x} \\, dx",
     options: [
       "\\int_0^1 \\sqrt{1 + t} \\, dt",
       "\\int_1^2 \\sqrt{t} \\, dt",
@@ -4015,12 +4015,12 @@ savedAnswers[13] = {
     explanation: "t = x^2; dt = 2x dx; межі: 0 і 1."
   },
   {
-    integral: "\\int_0^{\\pi/4} \\frac{1}{\\cos^2 x} \\cdot \\frac{1}{1 + \\text{tg} x} \\, dx",
+    integral: "\\int_0^{\\frac{\\pi}{4}} \\frac{1}{\\cos^2 x} \\cdot \\frac{1}{1 + \\text{tg} x} \\, dx",
     options: [
       "\\int_0^1 \\frac{dt}{1+t}",
       "\\int_1^0 \\frac{dt}{1+t}",
       "\\int_0^1 \\frac{dt}{(1+t)^2}",
-      "\\int_0^{\\pi/4} \\frac{dt}{1+t}"
+      "\\int_0^{\\frac{\\pi}{4}} \\frac{dt}{1+t}"
     ],
     correct: 0,
     explanation: "t = \\text{tg} x; dt = dx/\\cos^2 x; межі: 0 і 1."
@@ -4070,7 +4070,7 @@ savedAnswers[13] = {
     explanation: "t = 5x + 2; dt = 5 dx; межі: 2 і 7."
   },
   {
-    integral: "\\int_0^{\\pi/2} \\sin x \\cdot e^{\\cos x} \\, dx",
+    integral: "\\int_0^{\\frac{\\pi}{2}} \\sin x \\cdot e^{\\cos x} \\, dx",
     options: [
       "\\int_0^1 e^t \\, dt",
       "\\int_1^0 e^t \\, dt",
@@ -4270,7 +4270,7 @@ savedAnswers[13] = {
   if (window.katex) {
     katex.render(text, formulaDiv, {
       throwOnError: false,
-      displayMode: false
+      displayMode: true
     });
   } else {
     formulaDiv.textContent = text;
