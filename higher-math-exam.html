@@ -665,37 +665,7 @@
   border-collapse: collapse;
 }
  
-#examTimer {
-  text-align: center;
-  background: #203b4c;
-  border: 2px solid #c9a64e;
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 25px;
-}
 
-.timer-label {
-  color: #e4bd67;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-#timerDisplay {
-  color: #f2cf70;
-  font-size: 32px;
-  font-weight: bold;
-  font-variant-numeric: tabular-nums;
-  margin: 5px 0;
-}
-
-.timer-subtitle {
-  color: #c5ced6;
-  font-size: 12px;
-}
-
-#examTimer.warning #timerDisplay {
-  color: #ff7777;
-}
   </style>
 </head>
 <body>
@@ -705,14 +675,6 @@
     <p>Система проведення підсумкового іспиту</p>
   </header>
   <main class="container">
-
-    <div id="examTimer" hidden>
-  <div class="timer-label">ЧАС ДО ЗАВЕРШЕННЯ ІСПИТУ</div>
-  <div id="timerDisplay">60:00</div>
-  <div class="timer-subtitle">Залишилося часу</div>
-</div>
-
-    
     <!-- ТИТУЛЬНА СТОРІНКА -->
     <div id="titlePage">
       <div class="college">
@@ -739,9 +701,14 @@
         <div><strong>Кількість завдань:</strong> 15</div>
       </div>
       <div class="approval">
-        <strong>Розглянуто на засіданні циклової комісії загальноосвітніх дисциплін</strong><br><br>
-        Протокол № __ від «___» _______ 2026 року
-       
+        <strong>Розглянуто на засіданні циклової комісії</strong><br><br>
+        Протокол № ______ від «___» __________ 2026 року
+        <div class="chairman">
+          Голова циклової комісії<br>
+          майор Іван Мер
+        </div>
+        <br>
+        «___» __________ 2026 року
       </div>
       <div class="separator"></div>
       <button class="start-button" id="startExam">
@@ -997,7 +964,7 @@
   <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
 
   <div class="answers" id="answers15"></div>
-  
+
   <div class="feedback" id="feedback15"></div>
 
   <button class="start-button next-button" id="nextQuestion15" hidden>
@@ -1107,7 +1074,9 @@
     >
       ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ
     </button>
+
   </div>
+
 </section>
   
   </main>
@@ -1134,12 +1103,7 @@
       }
       document.getElementById('startExam').addEventListener('click', function() {
         document.getElementById('titlePage').hidden = true;
-document.getElementById('examTimer').hidden = false;
-startExamTimer();
-        
         document.getElementById('questionPage').hidden = false;
-        startExamTimer();
-        
         const tryGenerate = () => {
           if (window.katex) {
             generateQuestion();
@@ -1152,49 +1116,34 @@ startExamTimer();
       });
     }
 
-let examTimeLeft = 60 * 60;
-let examTimerInterval = null;
+    // Офіційний іспит: вибір можна змінювати до натискання кнопки переходу.
+    const pendingOfficialAnswers = {};
 
-function startExamTimer() {
-  const display = document.getElementById('timerDisplay');
-  const timer = document.getElementById('examTimer');
+    function selectOfficialAnswer(questionNumber, answersBlock, button, answerData) {
+      answersBlock.querySelectorAll('button').forEach(btn => {
+        btn.classList.remove('selected');
+      });
+      button.classList.add('selected');
+      pendingOfficialAnswers[questionNumber] = answerData;
 
-  function updateTimer() {
-    const minutes = Math.floor(examTimeLeft / 60);
-    const seconds = examTimeLeft % 60;
-
-    display.textContent =
-      String(minutes).padStart(2, '0') + ':' +
-      String(seconds).padStart(2, '0');
-
-    if (examTimeLeft <= 300) {
-      timer.classList.add('warning');
+      const nextButtonId = questionNumber === 1
+        ? 'nextQuestion'
+        : `nextQuestion${questionNumber}`;
+      document.getElementById(nextButtonId).hidden = false;
     }
 
-    if (examTimeLeft <= 0) {
-      clearInterval(examTimerInterval);
+    function commitOfficialAnswer(questionNumber) {
+      const answer = pendingOfficialAnswers[questionNumber];
+      if (!answer) return;
 
-      for (let i = 1; i <= 15; i++) {
-        const page = document.getElementById(
-          i === 1 ? 'questionPage' : 'questionPage' + i
-        );
-        if (page) page.hidden = true;
-      }
-
-      document.getElementById('resultsPage').hidden = false;
-      showResults();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
+      const savedAnswers = JSON.parse(
+        sessionStorage.getItem('mathExamAnswers') || '{}'
+      );
+      savedAnswers[questionNumber] = answer;
+      sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
+      delete pendingOfficialAnswers[questionNumber];
     }
 
-    examTimeLeft--;
-  }
-
-  updateTimer();
-  examTimerInterval = setInterval(updateTimer, 1000);
-}
-
-    
     function toLatexComplex(a, b) {
       let imagPart;
       if (b === 1) imagPart = '+ i';
@@ -1277,6 +1226,20 @@ function startExamTimer() {
 
         button.addEventListener('click', function() {
           const isCorrect = option.real === correctReal && option.imag === correctImag;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.findIndex(item =>
+              item.real === correctReal && item.imag === correctImag
+            );
+            selectOfficialAnswer(1, answersBlock, button, {
+              letter: letters[index],
+              value: toLatexComplex(option.real, option.imag),
+              correctLetter: letters[correctIndex],
+              correct: toLatexComplex(correctReal, correctImag),
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -1327,6 +1290,7 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
     }
 
     document.getElementById('nextQuestion').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(1);
       document.getElementById('questionPage').hidden = true;
       document.getElementById('questionPage2').hidden = false;
       generateQuestion2();
@@ -1392,6 +1356,16 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
         button.addEventListener('click', function() {
           const isCorrect = latex === correctLatex;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.indexOf(correctLatex);
+            selectOfficialAnswer(2, answersBlock, button, {
+              letter: letters[index], value: latex,
+              correctLetter: letters[correctIndex], correct: correctLatex,
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -1523,6 +1497,7 @@ savedAnswers[2] = {
     }
 
     document.getElementById('nextQuestion2').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(2);
       document.getElementById('questionPage2').hidden = true;
       document.getElementById('questionPage3').hidden = false;
       generateQuestion3();
@@ -1579,6 +1554,16 @@ savedAnswers[2] = {
 
         button.addEventListener('click', function() {
           const isCorrect = value === correct;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.indexOf(correct);
+            selectOfficialAnswer(3, answersBlock, button, {
+              letter: letters[index], value: value,
+              correctLetter: letters[correctIndex], correct: correct,
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -1620,6 +1605,7 @@ savedAnswers[3] = {
     }
 
     document.getElementById('nextQuestion3').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(3);
       document.getElementById('questionPage3').hidden = true;
       document.getElementById('questionPage4').hidden = false;
       generateQuestion4();
@@ -1676,6 +1662,16 @@ savedAnswers[3] = {
 
         button.addEventListener('click', function() {
           const isCorrect = value === correct;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.indexOf(correct);
+            selectOfficialAnswer(4, answersBlock, button, {
+              letter: letters[index], value: value,
+              correctLetter: letters[correctIndex], correct: correct,
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -1717,6 +1713,7 @@ savedAnswers[4] = {
     }
 
     document.getElementById('nextQuestion4').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(4);
       document.getElementById('questionPage4').hidden = true;
       document.getElementById('questionPage5').hidden = false;
       generateQuestion5();
@@ -1859,6 +1856,16 @@ savedAnswers[4] = {
 
         button.addEventListener('click', function() {
           const isCorrect = str === correctStr;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.indexOf(correctStr);
+            selectOfficialAnswer(5, answersBlock, button, {
+              letter: letters[index], value: str,
+              correctLetter: letters[correctIndex], correct: correctStr,
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -1901,6 +1908,7 @@ savedAnswers[5] = {
 
     // Кнопка "наступне" для питання 5 → питання 6
     document.getElementById('nextQuestion5').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(5);
       document.getElementById('questionPage5').hidden = true;
       document.getElementById('questionPage6').hidden = false;
       generateQuestion6();
@@ -2104,6 +2112,16 @@ savedAnswers[5] = {
 
         button.addEventListener('click', function() {
           const isCorrect = latex === correctLatex;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.indexOf(correctLatex);
+            selectOfficialAnswer(6, answersBlock, button, {
+              letter: letters[index], value: latex,
+              correctLetter: letters[correctIndex], correct: correctLatex,
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -2149,6 +2167,7 @@ savedAnswers[6] = {
 
     // Кнопка переходу з питання 6 → питання 7
     document.getElementById('nextQuestion6').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(6);
       document.getElementById('questionPage6').hidden = true;
       document.getElementById('questionPage7').hidden = false;
       generateQuestion7();
@@ -2296,6 +2315,16 @@ savedAnswers[6] = {
 
         button.addEventListener('click', function() {
           const isCorrect = latex === correctLatex;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.indexOf(correctLatex);
+            selectOfficialAnswer(7, answersBlock, button, {
+              letter: letters[index], value: latex,
+              correctLetter: letters[correctIndex], correct: correctLatex,
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -2341,6 +2370,7 @@ savedAnswers[7] = {
 
     // Кнопка переходу з питання 7 → питання 8
     document.getElementById('nextQuestion7').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(7);
       document.getElementById('questionPage7').hidden = true;
       document.getElementById('questionPage8').hidden = false;
       generateQuestion8();
@@ -2704,6 +2734,16 @@ renderMath(document.getElementById('pointsFormula9'), pointsLatex);
 
     button.addEventListener('click', function() {
       const isCorrect = latex === correctLatex;
+      if (participant.mode !== 'practice') {
+        const correctIndex = options.indexOf(correctLatex);
+        selectOfficialAnswer(9, answersBlock, button, {
+          letter: letters[index], value: latex,
+          correctLetter: letters[correctIndex], correct: correctLatex,
+          isCorrect: isCorrect
+        });
+        return;
+      }
+
       const allButtons = answersBlock.querySelectorAll('button');
       allButtons.forEach(btn => btn.disabled = true);
       button.classList.add('selected');
@@ -2750,6 +2790,7 @@ savedAnswers[9] = {
 
  // Кнопка переходу з питання 9 → питання 10
 document.getElementById('nextQuestion9').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(9);
   document.getElementById('questionPage9').hidden = true;
   document.getElementById('questionPage10').hidden = false;
   generateQuestion10();
@@ -2903,6 +2944,16 @@ function generateQuestion10() {
 
     button.addEventListener('click', function() {
       const isCorrect = latex === correctLatex;
+      if (participant.mode !== 'practice') {
+        const correctIndex = options.indexOf(correctLatex);
+        selectOfficialAnswer(10, answersBlock, button, {
+          letter: letters[index], value: latex,
+          correctLetter: letters[correctIndex], correct: correctLatex,
+          isCorrect: isCorrect
+        });
+        return;
+      }
+
       const allButtons = answersBlock.querySelectorAll('button');
       allButtons.forEach(btn => btn.disabled = true);
       button.classList.add('selected');
@@ -2948,6 +2999,7 @@ savedAnswers[10] = {
 
 // Кнопка переходу з питання 10 → питання 11
 document.getElementById('nextQuestion10').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(10);
   document.getElementById('questionPage10').hidden = true;
   document.getElementById('questionPage11').hidden = false;
   generateQuestion11();
@@ -3086,6 +3138,16 @@ function generateQuestion11() {
 
     button.addEventListener('click', function() {
       const isCorrect = latex === correctLatex;
+      if (participant.mode !== 'practice') {
+        const correctIndex = options.indexOf(correctLatex);
+        selectOfficialAnswer(11, answersBlock, button, {
+          letter: letters[index], value: latex,
+          correctLetter: letters[correctIndex], correct: correctLatex,
+          isCorrect: isCorrect
+        });
+        return;
+      }
+
       const allButtons = answersBlock.querySelectorAll('button');
       allButtons.forEach(btn => btn.disabled = true);
       button.classList.add('selected');
@@ -3283,6 +3345,16 @@ savedAnswers[11] = {
 
         button.addEventListener('click', function() {
           const isCorrect = latex === correctDisplay;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.indexOf(correctDisplay);
+            selectOfficialAnswer(12, answersBlock, button, {
+              letter: letters[index], value: latex,
+              correctLetter: letters[correctIndex], correct: correctDisplay,
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -3438,6 +3510,7 @@ savedAnswers[12] = {
 
     // Кнопка переходу з питання 11 → питання 12
     document.getElementById('nextQuestion11').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(11);
       document.getElementById('questionPage11').hidden = true;
       document.getElementById('questionPage12').hidden = false;
       generateQuestion12();
@@ -3553,6 +3626,16 @@ savedAnswers[12] = {
 
         button.addEventListener('click', function() {
           const isCorrect = latex === correctDisplay;
+          if (participant.mode !== 'practice') {
+            const correctIndex = options.indexOf(correctDisplay);
+            selectOfficialAnswer(13, answersBlock, button, {
+              letter: letters[index], value: latex,
+              correctLetter: letters[correctIndex], correct: correctDisplay,
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -3695,6 +3778,7 @@ savedAnswers[13] = {
 
     // Кнопка переходу з питання 12 → питання 13
     document.getElementById('nextQuestion12').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(12);
       document.getElementById('questionPage12').hidden = true;
       document.getElementById('questionPage13').hidden = false;
       generateQuestion13();
@@ -3872,6 +3956,7 @@ renderMath( document.getElementById('x0_14'), `x_0 = ${task.latexX0}:`);
 
     // Кнопка переходу з питання 13 → питання 14
     document.getElementById('nextQuestion13').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(13);
       document.getElementById('questionPage13').hidden = true;
       document.getElementById('questionPage14').hidden = false;
       generateQuestion14();
@@ -4271,6 +4356,17 @@ const integralTasks = [
 
         button.addEventListener('click', function() {
           const isCorrect = displayIndex === correctDisplayIndex;
+          if (participant.mode !== 'practice') {
+            selectOfficialAnswer(15, answersBlock, button, {
+              letter: letters[displayIndex],
+              value: item.opt,
+              correctLetter: letters[correctDisplayIndex],
+              correct: task.options[correctIndex],
+              isCorrect: isCorrect
+            });
+            return;
+          }
+
           const allButtons = answersBlock.querySelectorAll('button');
           allButtons.forEach(btn => btn.disabled = true);
           button.classList.add('selected');
@@ -4322,6 +4418,7 @@ const integralTasks = [
 
     // Кнопка переходу з питання 15 → результати
     document.getElementById('nextQuestion15').addEventListener('click', function() {
+      if (participant.mode !== 'practice') commitOfficialAnswer(15);
       document.getElementById('questionPage15').hidden = true;
       document.getElementById('resultsPage').hidden = false;
       showResults();
