@@ -4542,8 +4542,10 @@ const integralTasks = [
 }
 
     
+// ========== СТОРІНКА РЕЗУЛЬТАТІВ ТА ЗБЕРЕЖЕННЯ ==========
+
 function showResults() {
-  // Заповнюємо дані курсанта
+  // 1. Заповнюємо дані курсанта
   if (participant.mode === 'practice') {
     document.getElementById('resCadetName').textContent = 'Режим практики';
     document.getElementById('resCadetGroup').textContent = '—';
@@ -4552,141 +4554,133 @@ function showResults() {
     document.getElementById('resCadetGroup').textContent = participant.group || '—';
   }
 
-  const savedAnswers = JSON.parse(
-    sessionStorage.getItem('mathExamAnswers') || '{}'
-  );
-
-  // Кількість балів за кожне питання
-  const questionPoints = {
-    1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1,
-    7: 2, 8: 2, 9: 2,
-    10: 1, 11: 1, 12: 1, 13: 1,
-    14: 2, 15: 2
-  };
-
+  const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
   let correctCount = 0;
-  let earnedPoints = 0;
-
   const tbody = document.getElementById('resultsTableBody');
   tbody.innerHTML = '';
 
-  // Назви питань
   const questionTitles = [
-    'Комплексне число (спряжене/протилежне)',
-    'Модуль комплексного числа',
-    'Дійсна частина добутку',
-    'Визначник 2×2',
-    'Правило Саррюса',
-    'Сума/різниця матриць',
-    'Добуток матриць',
-    'Система рівнянь (x+y+z)',
-    'Рівні вектори AB = CD',
-    'Лінійна комбінація векторів',
-    'Довжина вектора',
-    'Рівняння прямої за графіком',
-    'Рівняння еліпса/кола',
-    'Похідна в точці',
-    'Заміна змінної в інтегралі'
+    'Комплексне число', 'Модуль комплексного числа', 'Дійсна частина добутку',
+    'Визначник', 'Правило Саррюса', 'Сума/різниця матриць',
+    'Добуток матриць', 'Система рівнянь', 'Рівні вектори',
+    'Лінійна комбінація', 'Довжина вектора', 'Рівняння прямої',
+    'Рівняння еліпса/кола', 'Похідна в точці', 'Заміна змінної'
   ];
 
-  // Формуємо таблицю результатів
   for (let q = 1; q <= 15; q++) {
     const ans = savedAnswers[q];
     const tr = document.createElement('tr');
-
     let userAnsText = '—';
     let correctAnsText = '—';
     let isCorrect = false;
 
     if (ans) {
-      // Перевірка правильності відповіді
-      if (typeof ans.isCorrect === 'boolean') {
-        isCorrect = ans.isCorrect;
-      } else if (
-        ans.value !== undefined &&
-        ans.correct !== undefined
-      ) {
-        isCorrect =
-          String(ans.value).trim() === String(ans.correct).trim();
+      // Визначаємо правильність (у вас в об'єктах зберігається isCorrect)
+      isCorrect = ans.isCorrect === true;
+      
+      // Формуємо текст відповіді
+      if (ans.letter) {
+        userAnsText = ans.letter;
+        correctAnsText = ans.correctLetter || '—';
+      } else if (ans.value !== undefined) {
+        userAnsText = ans.value;
+        correctAnsText = ans.correct !== undefined ? ans.correct : '—';
       }
+    }
 
-     userAnsText = String(ans.value ?? '—');
-
-if (ans.correct !== undefined) {
-  correctAnsText = String(ans.correct);
-}
-
-      if (isCorrect) {
-        correctCount++;
-        earnedPoints += questionPoints[q];
-        tr.className = 'correct-row';
-      } else {
-        tr.className = 'wrong-row';
-      }
+    if (isCorrect) {
+      correctCount++;
+      tr.className = 'correct-row';
+    } else if (ans) {
+      tr.className = 'wrong-row';
     } else {
       tr.className = 'skipped-row';
     }
 
-    const statusClass = !ans
-      ? 'status-skipped'
-      : isCorrect
-        ? 'status-correct'
-        : 'status-wrong';
-
-    const statusText = !ans ? '—' : (isCorrect ? '✓' : '✗');
+    const statusIcon = isCorrect ? '<span class="status-icon status-correct">✓</span>' 
+                     : (ans ? '<span class="status-icon status-wrong">✗</span>' 
+                            : '<span class="status-icon status-skipped">—</span>');
 
     tr.innerHTML = `
       <td>${q}</td>
-      <td style="text-align: left;"></td>
-      <td></td>
-      <td></td>
-      <td><span class="status-icon ${statusClass}">${statusText}</span></td>
+      <td style="text-align: left;">${questionTitles[q-1]}</td>
+      <td>${userAnsText}</td>
+      <td>${correctAnsText}</td>
+      <td>${statusIcon}</td>
     `;
-
-    // Вставляємо текст безпечним способом
-    tr.children[1].textContent = questionTitles[q - 1];
-
-renderAnswerCell(
-  tr.children[2],
-  ans?.letter,
-  userAnsText
-);
-
-renderAnswerCell(
-  tr.children[3],
-  ans?.correctLetter,
-  correctAnsText
-);
-
     tbody.appendChild(tr);
   }
 
-   // Виведення підсумків
-  document.getElementById('resCorrectCount').textContent =
-    `${correctCount} з 15`;
+  // 2. Підрахунок балів (20-бальна шкала)
+  // 15 правильних = 20 балів. Формула: (correctCount / 15) * 20
+  const points = Math.round((correctCount / 15) * 20);
+  
+  document.getElementById('resCorrectCount').textContent = `${correctCount} з 15`;
+  document.getElementById('resPoints').textContent = `${points} / 20`;
 
-  document.getElementById('resPoints').textContent =
-    `${earnedPoints} з 20`;
-
-  // Зберігаємо результат для подальшого запису в Supabase
+  // Зберігаємо фінальні дані в sessionStorage для передачі в Supabase
   sessionStorage.setItem('mathExamFinalResult', JSON.stringify({
     correctCount,
-    total: 15,
-    earnedPoints,
-    maxPoints: 20,
+    points,
     answers: savedAnswers
   }));
 }
 
-    // Кнопка "Повернутися до відповідей"
-    document.getElementById('backToAnswersBtn').addEventListener('click', function() {
-      document.getElementById('resultsPage').hidden = true;
-      // Повертаємося до питання 1
-      document.getElementById('questionPage').hidden = false;
-      // Перегенеровуємо питання 1 (або показуємо збережене)
-      generateQuestion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+// Кнопка "ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ"
+document.getElementById('finishExamBtn').addEventListener('click', async function() {
+  const btn = this;
+  btn.disabled = true;
+  btn.textContent = 'ЗБЕРЕЖЕННЯ...';
+
+  try {
+    const finalResult = JSON.parse(sessionStorage.getItem('mathExamFinalResult') || '{}');
+    const savedAnswers = finalResult.answers || {};
+
+    // Підготовка даних для Supabase
+    // Увага: перевірте назви колонок у вашій таблиці math_exam_attempts!
+    const attemptData = {
+      cadet_name: participant.fullName || 'Анонім',
+      cadet_group: participant.group || '—',
+      mode: participant.mode || 'exam',
+      correct_count: finalResult.correctCount,
+      score: finalResult.points,
+      answers_json: savedAnswers,
+      created_at: new Date().toISOString()
+    };
+
+    // Відправка в Supabase
+    const { data, error } = await db
+      .from('math_exam_attempts')
+      .insert([attemptData]);
+
+    if (error) {
+      throw error;
+    }
+
+    alert(`Іспит завершено!\nПравильних відповідей: ${finalResult.correctCount} з 15\nБалів: ${finalResult.points} з 20\n\nРезультат успішно збережено в базі даних.`);
+    
+    // Очищення та перенаправлення
+    sessionStorage.removeItem('mathExamAnswers');
+    sessionStorage.removeItem('mathExamFinalResult');
+    sessionStorage.removeItem('derivativeQueue');
+    sessionStorage.removeItem('integralQueue15');
+    window.location.href = 'index.html';
+
+  } catch (error) {
+    console.error('Помилка збереження:', error);
+    alert('Не вдалося зберегти результат у Supabase.\n' + error.message);
+    btn.disabled = false;
+    btn.textContent = 'ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
+  }
+});
+
+// Кнопка "ПОВЕРНУТИСЯ ДО ВІДПОВІДЕЙ"
+document.getElementById('backToAnswersBtn').addEventListener('click', function() {
+  document.getElementById('resultsPage').hidden = true;
+  document.getElementById('questionPage').hidden = false;
+  generateQuestion(); // Перегенеровуємо питання 1
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
    // Кнопка "Завершити іспит і зберегти результат"
 document.getElementById('finishExamBtn').addEventListener('click', async function() {
