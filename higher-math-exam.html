@@ -2523,14 +2523,24 @@ function generateQuestion9() {
     `${pointLatex('C')},\\quad ${pointLatex('D')}` +
     `\\end{gathered}`;
 
- const questionText = 
+const questionText =
   'Нехай задано точки. Вектори ' +
-  '\\(\\overrightarrow{AB}\\) і ' +
-  '\\(\\overrightarrow{CD}\\) рівні. Знайдіть ' +
+  '<span id="vecAB9"></span> і ' +
+  '<span id="vecCD9"></span> рівні. Знайдіть ' +
   '<strong>' + var1Name + '</strong> та ' +
   '<strong>' + var2Name + '</strong>.';
 
 document.getElementById('questionText9').innerHTML = questionText;
+
+katex.render('\\overrightarrow{AB}',
+  document.getElementById('vecAB9'),
+  { displayMode: false, throwOnError: false }
+);
+
+katex.render('\\overrightarrow{CD}',
+  document.getElementById('vecCD9'),
+  { displayMode: false, throwOnError: false }
+);
 
 renderMath(document.getElementById('pointsFormula9'), pointsLatex);
 
