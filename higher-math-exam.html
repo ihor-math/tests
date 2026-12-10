@@ -3685,10 +3685,10 @@ savedAnswers[13] = {
       const task = derivativeTasks[taskIndex];
       const correctAns = task.ans;
 
-      // Відображення умови
-      document.getElementById('questionText14').innerHTML = 
-        `Знайдіть значення похідної функції, що задана, в точці <span id="x0_14">:</span>`;
-      renderMath(document.getElementById('x0_14'), `x_0 = ${task.latexX0}`);
+    // Відображення умови
+document.getElementById('questionText14').innerHTML =
+  `Знайдіть значення похідної функції, що задана, в точці <span id="x0_14"></span>`;
+renderMath( document.getElementById('x0_14'), `x_0 = ${task.latexX0}:`);
       
       renderMath(document.getElementById('functionFormula14'), `f(x) = ${task.f}`);
 
