@@ -2523,12 +2523,16 @@ function generateQuestion9() {
     `${pointLatex('C')},\\quad ${pointLatex('D')}` +
     `\\end{gathered}`;
 
-  document.getElementById('questionText9').innerHTML =
-    'Нехай задано точки. Вектори <span id="vecAB9"></span> і <span id="vecCD9"></span> рівні. Знайдіть <strong>' +
-    var1Name + '</strong> та <strong>' + var2Name + '</strong>.';
-  renderMath(document.getElementById('vecAB9'), '\\overrightarrow{AB}');
-  renderMath(document.getElementById('vecCD9'), '\\overrightarrow{CD}');
-  renderMath(document.getElementById('pointsFormula9'), pointsLatex);
+ const questionText = 
+  'Нехай задано точки. Вектори ' +
+  '\\(\\overrightarrow{AB}\\) і ' +
+  '\\(\\overrightarrow{CD}\\) рівні. Знайдіть ' +
+  '<strong>' + var1Name + '</strong> та ' +
+  '<strong>' + var2Name + '</strong>.';
+
+document.getElementById('questionText9').innerHTML = questionText;
+
+renderMath(document.getElementById('pointsFormula9'), pointsLatex);
 
   // Правильна відповідь
   function formatAns(v1, v2) {
