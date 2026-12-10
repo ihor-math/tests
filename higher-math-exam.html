@@ -6,6 +6,7 @@
   <title>Екзамен з вищої математики</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -1120,6 +1121,10 @@
   </footer>
 
   <script>
+    const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    
     const participant = JSON.parse(
       sessionStorage.getItem('mathExamParticipant') || 'null'
     );
@@ -4683,25 +4688,65 @@ renderAnswerCell(
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-   // Кнопка "Завершити іспит і зберегти результат"
-document.getElementById('finishExamBtn').addEventListener('click', function() {
+  // Кнопка "Завершити іспит і зберегти результат"
+document.getElementById('finishExamBtn').addEventListener('click', async function() {
+  const finishButton = this;
   const finalResult = JSON.parse(
     sessionStorage.getItem('mathExamFinalResult') || '{}'
   );
 
-  alert(
-    `Іспит завершено!\n` +
-    `Правильних відповідей: ${finalResult.correctCount} з 15\n` +
-    `Набрані бали: ${finalResult.earnedPoints} з 20`
-  );
+ if (!participant || !participant.attemptId) {
+    alert('Не знайдено ID спроби. Результат не записано в таблицю.');
+    return;
+  }
 
-  // Очищаємо сесію
-  sessionStorage.removeItem('mathExamAnswers');
-  sessionStorage.removeItem('mathExamFinalResult');
-  sessionStorage.removeItem('derivativeQueue');
-  sessionStorage.removeItem('integralQueue15');
+  if (!Number.isFinite(Number(finalResult.earnedPoints))) {
+    alert('Не знайдено підсумкові бали. Поверніться до результатів і спробуйте ще раз.');
+    return;
+  }
 
-  window.location.href = 'index.html';
+  finishButton.disabled = true;
+  finishButton.textContent = 'ЗБЕРЕЖЕННЯ РЕЗУЛЬТАТУ...';
+
+  try {
+    const { data, error } = await db
+      .from('math_exam_attempts')
+      .update({
+        finished_at: new Date().toISOString(),
+        score: Number(finalResult.earnedPoints),
+        status: 'completed'
+      })
+      .eq('id', participant.attemptId)
+      .select('id')
+      .single();
+
+    if (error) throw error;
+    if (!data) throw new Error('Запис спроби не знайдено або немає дозволу на його оновлення.');
+
+    alert(
+      `Іспит завершено!\\n` +
+      `Правильних відповідей: ${finalResult.correctCount} з 15\\n` +
+      `Набрані бали: ${finalResult.earnedPoints} з 20\\n` +
+      `Результат успішно збережено.`
+    );
+
+    // Очищаємо сесію лише після успішного запису в Supabase
+    sessionStorage.removeItem('mathExamAnswers');
+    sessionStorage.removeItem('mathExamFinalResult');
+    sessionStorage.removeItem('derivativeQueue');
+    sessionStorage.removeItem('integralQueue15');
+    sessionStorage.removeItem('mathExamParticipant');
+
+    window.location.href = 'index.html';
+  } catch (error) {
+    console.error('Помилка збереження результату в Supabase:', error);
+    alert(
+      'Не вдалося зберегти результат у Supabase.\\n' +
+      (error.message || 'Перевірте політики доступу до таблиці math_exam_attempts.')
+    );
+    finishButton.disabled = false;
+    finishButton.textContent = 'ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
+  }
 });
     
   </script>
