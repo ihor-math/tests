@@ -4744,21 +4744,10 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
       }
 
    } catch (error) {
-  console.error('Повний об’єкт помилки Supabase:', error);
-
-  alert(
-    'Помилка Supabase:\n\n' +
-    'Повідомлення: ' + (error.message || 'немає') + '\n\n' +
-    'Код: ' + (error.code || 'немає') + '\n\n' +
-    'Деталі: ' + (error.details || 'немає') + '\n\n' +
-    'Підказка: ' + (error.hint || 'немає')
-  );
-
-  btn.disabled = false;
-  btn.textContent = 'ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
-       return;
-    }
-
+  console.error('Помилка Supabase:', error);
+  alert('Не вдалося зберегти результат у Supabase.\n' + error.message);
+ return;
+}
 
   // Повідомлення про завершення
   alert(
