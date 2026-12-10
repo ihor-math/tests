@@ -1153,8 +1153,8 @@
       const isConjugate = Math.random() < 0.5;
       const questionText = document.getElementById('questionText');
       questionText.textContent = isConjugate
-        ? 'Знайти число, спряжене з комплексним числом:'
-        : 'Знайти число, протилежне до комплексного числа:';
+        ? 'Обрати число, спряжене з комплексним числом:'
+        : 'Обрати число, протилежне до комплексного числа:';
 
       const formulaEl = document.getElementById('complexNumber');
       renderMath(formulaEl, `z = ${toLatexComplex(a, b)}`);
