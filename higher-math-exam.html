@@ -665,7 +665,37 @@
   border-collapse: collapse;
 }
  
+#examTimer {
+  text-align: center;
+  background: #203b4c;
+  border: 2px solid #c9a64e;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 25px;
+}
 
+.timer-label {
+  color: #e4bd67;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+#timerDisplay {
+  color: #f2cf70;
+  font-size: 32px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  margin: 5px 0;
+}
+
+.timer-subtitle {
+  color: #c5ced6;
+  font-size: 12px;
+}
+
+#examTimer.warning #timerDisplay {
+  color: #ff7777;
+}
   </style>
 </head>
 <body>
@@ -675,6 +705,14 @@
     <p>Система проведення підсумкового іспиту</p>
   </header>
   <main class="container">
+
+    <div id="examTimer" hidden>
+  <div class="timer-label">ЧАС ДО ЗАВЕРШЕННЯ ІСПИТУ</div>
+  <div id="timerDisplay">60:00</div>
+  <div class="timer-subtitle">Залишилося часу</div>
+</div>
+
+    
     <!-- ТИТУЛЬНА СТОРІНКА -->
     <div id="titlePage">
       <div class="college">
@@ -702,13 +740,8 @@
       </div>
       <div class="approval">
         <strong>Розглянуто на засіданні циклової комісії</strong><br><br>
-        Протокол № ______ від «___» __________ 2026 року
-        <div class="chairman">
-          Голова циклової комісії<br>
-          майор Іван Мер
-        </div>
-        <br>
-        «___» __________ 2026 року
+        Протокол № __ від «___» _______ 2026 року
+       
       </div>
       <div class="separator"></div>
       <button class="start-button" id="startExam">
@@ -964,7 +997,7 @@
   <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
 
   <div class="answers" id="answers15"></div>
-
+  
   <div class="feedback" id="feedback15"></div>
 
   <button class="start-button next-button" id="nextQuestion15" hidden>
@@ -1074,9 +1107,7 @@
     >
       ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ
     </button>
-
   </div>
-
 </section>
   
   </main>
@@ -1103,7 +1134,12 @@
       }
       document.getElementById('startExam').addEventListener('click', function() {
         document.getElementById('titlePage').hidden = true;
+document.getElementById('examTimer').hidden = false;
+startExamTimer();
+        
         document.getElementById('questionPage').hidden = false;
+        startExamTimer();
+        
         const tryGenerate = () => {
           if (window.katex) {
             generateQuestion();
@@ -1116,6 +1152,49 @@
       });
     }
 
+let examTimeLeft = 60 * 60;
+let examTimerInterval = null;
+
+function startExamTimer() {
+  const display = document.getElementById('timerDisplay');
+  const timer = document.getElementById('examTimer');
+
+  function updateTimer() {
+    const minutes = Math.floor(examTimeLeft / 60);
+    const seconds = examTimeLeft % 60;
+
+    display.textContent =
+      String(minutes).padStart(2, '0') + ':' +
+      String(seconds).padStart(2, '0');
+
+    if (examTimeLeft <= 300) {
+      timer.classList.add('warning');
+    }
+
+    if (examTimeLeft <= 0) {
+      clearInterval(examTimerInterval);
+
+      for (let i = 1; i <= 15; i++) {
+        const page = document.getElementById(
+          i === 1 ? 'questionPage' : 'questionPage' + i
+        );
+        if (page) page.hidden = true;
+      }
+
+      document.getElementById('resultsPage').hidden = false;
+      showResults();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    examTimeLeft--;
+  }
+
+  updateTimer();
+  examTimerInterval = setInterval(updateTimer, 1000);
+}
+
+    
     function toLatexComplex(a, b) {
       let imagPart;
       if (b === 1) imagPart = '+ i';
