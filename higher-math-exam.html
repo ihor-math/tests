@@ -665,7 +665,37 @@
   border-collapse: collapse;
 }
  
+#examTimer {
+  text-align: center;
+  background: #203b4c;
+  border: 2px solid #c9a64e;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 25px;
+}
 
+.timer-label {
+  color: #e4bd67;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+#timerDisplay {
+  color: #f2cf70;
+  font-size: 32px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  margin: 5px 0;
+}
+
+.timer-subtitle {
+  color: #c5ced6;
+  font-size: 12px;
+}
+
+#examTimer.warning #timerDisplay {
+  color: #ff7777;
+}
   </style>
 </head>
 <body>
@@ -675,6 +705,14 @@
     <p>Система проведення підсумкового іспиту</p>
   </header>
   <main class="container">
+
+    <div id="examTimer" hidden>
+  <div class="timer-label">ЧАС ДО ЗАВЕРШЕННЯ ІСПИТУ</div>
+  <div id="timerDisplay">60:00</div>
+  <div class="timer-subtitle">Залишилося часу</div>
+</div>
+
+    
     <!-- ТИТУЛЬНА СТОРІНКА -->
     <div id="titlePage">
       <div class="college">
@@ -701,14 +739,9 @@
         <div><strong>Кількість завдань:</strong> 15</div>
       </div>
       <div class="approval">
-        <strong>Розглянуто на засіданні циклової комісії</strong><br><br>
-        Протокол № ______ від «___» __________ 2026 року
-        <div class="chairman">
-          Голова циклової комісії<br>
-          майор Іван Мер
-        </div>
-        <br>
-        «___» __________ 2026 року
+        <strong>Розглянуто на засіданні циклової комісії загальноосвітніх дисциплін</strong><br><br>
+        Протокол № __ від «___» _______ 2026 року
+       
       </div>
       <div class="separator"></div>
       <button class="start-button" id="startExam">
@@ -718,7 +751,7 @@
 
     <!-- ПИТАННЯ 1 -->
     <section id="questionPage" hidden>
-      <div class="question-number">ПИТАННЯ 1 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 1 із 15</div>
       <div class="question-text" id="questionText"></div>
       <div class="formula" id="complexNumber"></div>
       <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -731,7 +764,7 @@
 
     <!-- ПИТАННЯ 2 -->
     <section id="questionPage2" hidden>
-      <div class="question-number">ПИТАННЯ 2 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 2 із 15</div>
       <div class="question-text" id="questionText2">
         На рисунку зображено радіус-вектор комплексного числа. Знайти його довжину.
       </div>
@@ -748,7 +781,7 @@
 
     <!-- ПИТАННЯ 3 -->
     <section id="questionPage3" hidden>
-      <div class="question-number">ПИТАННЯ 3 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 3 із 15</div>
       <div class="question-text" id="questionText3"></div>
       <div class="formula" id="productFormula"></div>
       <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -761,7 +794,7 @@
 
     <!-- ПИТАННЯ 4 -->
     <section id="questionPage4" hidden>
-      <div class="question-number">ПИТАННЯ 4 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 4 із 15</div>
       <div class="question-text" id="questionText4">
         Обчислити визначник:
       </div>
@@ -776,7 +809,7 @@
 
     <!-- ПИТАННЯ 5 -->
     <section id="questionPage5" hidden>
-      <div class="question-number">ПИТАННЯ 5 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 5 із 15</div>
       <div class="question-text" id="questionText5">
         Який із наведених добутків входить до правила трикутників (правила Саррюса) для обчислення заданого визначника?
       </div>
@@ -791,7 +824,7 @@
 
     <!-- ПИТАННЯ 6 -->
     <section id="questionPage6" hidden>
-      <div class="question-number">ПИТАННЯ 6 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 6 із 15</div>
       <div class="question-text" id="questionText6"></div>
       <div class="formula" id="matrixFormula6"></div>
       <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -804,7 +837,7 @@
 
     <!-- ПИТАННЯ 7 -->
     <section id="questionPage7" hidden>
-      <div class="question-number">ПИТАННЯ 7 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 7 із 15</div>
       <div class="question-text" id="questionText7"></div>
       <div class="formula" id="matrixFormula7"></div>
       <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -817,7 +850,7 @@
 
     <!-- ПИТАННЯ 8 -->
     <section id="questionPage8" hidden>
-      <div class="question-number">ПИТАННЯ 8 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 8 із 15</div>
       <div class="question-text" id="questionText8">
         Розв’язати систему рівнянь. Для одержаного розв’язку (x; y; z) системи знайти суму (x + y + z).
       </div>
@@ -840,7 +873,7 @@
 
     <!-- ПИТАННЯ 9 -->
     <section id="questionPage9" hidden>
-      <div class="question-number">ПИТАННЯ 9 ІЗ 15</div>
+      <div class="question-number">ПИТАННЯ 9 із 15</div>
       <div class="question-text" id="questionText9"></div>
       <div class="formula points-formula9" id="pointsFormula9"></div>
       <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -853,7 +886,7 @@
 
 <!-- ПИТАННЯ 10 -->
 <section id="questionPage10" hidden>
-  <div class="question-number">ПИТАННЯ 10 ІЗ 15</div>
+  <div class="question-number">ПИТАННЯ 10 із 15</div>
   <div class="question-text" id="questionText10"></div>
   <div class="formula" id="vectorFormula10"></div>
   <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -866,7 +899,7 @@
     
 <!-- ПИТАННЯ 10 -->
 <section id="questionPage10" hidden>
-  <div class="question-number">ПИТАННЯ 10 ІЗ 15</div>
+  <div class="question-number">ПИТАННЯ 10 із 15</div>
   <div class="question-text" id="questionText10"></div>
   <div class="formula" id="vectorFormula10"></div>
   <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -879,7 +912,7 @@
 
   <!-- ПИТАННЯ 11 -->
 <section id="questionPage11" hidden>
-  <div class="question-number">ПИТАННЯ 11 ІЗ 15</div>
+  <div class="question-number">ПИТАННЯ 11 із 15</div>
   <div class="question-text" id="questionText11"></div>
   <div class="formula" id="vectorFormula11"></div>
   <div class="answers-title">ОБЕРІТЬ ПРАВИЛЬНУ ВІДПОВІДЬ</div>
@@ -892,7 +925,7 @@
 
 <!-- ПИТАННЯ 12 -->
 <section id="questionPage12" hidden>
-  <div class="question-number">ПИТАННЯ 12 ІЗ 15</div>
+  <div class="question-number">ПИТАННЯ 12 із 15</div>
   <div class="question-text" id="questionText12">
     На рисунку зображено пряму. Обрати рівняння прямої, що відповідає рисунку.
   </div>
@@ -909,7 +942,7 @@
 
     <!-- ПИТАННЯ 13 -->
 <section id="questionPage13" hidden>
-  <div class="question-number">ПИТАННЯ 13 ІЗ 15</div>
+  <div class="question-number">ПИТАННЯ 13 із 15</div>
   <div class="question-text" id="questionText13">
     На рисунку зображено еліпс (або коло). Обрати рівняння, що відповідає рисунку.
   </div>
@@ -927,7 +960,7 @@
 
 <!-- ПИТАННЯ 14 -->
 <section id="questionPage14" hidden>
-  <div class="question-number">ПИТАННЯ 14 ІЗ 15</div>
+  <div class="question-number">ПИТАННЯ 14 із 15</div>
   <div class="question-text" id="questionText14">
     Знайдіть значення похідної функції, що задана, в точці x₀:
   </div>
@@ -953,7 +986,7 @@
 <!-- ПИТАННЯ 15 -->
 <section id="questionPage15" hidden>
 
-  <div class="question-number">ПИТАННЯ 15 ІЗ 15</div>
+  <div class="question-number">ПИТАННЯ 15 із 15</div>
 
   <div class="question-text" id="questionText15">
     Для заданого інтеграла, використовуючи заміну змінної, обрати правильний запис інтеграла.
@@ -1104,6 +1137,9 @@
       document.getElementById('startExam').addEventListener('click', function() {
         document.getElementById('titlePage').hidden = true;
         document.getElementById('questionPage').hidden = false;
+        startExamTimer();
+
+
         const tryGenerate = () => {
           if (window.katex) {
             generateQuestion();
@@ -1115,6 +1151,50 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
+
+let examTimeLeft = 60 * 60;
+let examTimerInterval = null;
+
+      function startExamTimer() {
+  const display = document.getElementById('timerDisplay');
+  const timer = document.getElementById('examTimer');
+
+  function updateTimer() {
+    const minutes = Math.floor(examTimeLeft / 60);
+    const seconds = examTimeLeft % 60;
+
+    display.textContent =
+      String(minutes).padStart(2, '0') + ':' +
+      String(seconds).padStart(2, '0');
+
+    if (examTimeLeft <= 300) {
+      timer.classList.add('warning');
+    }
+
+    if (examTimeLeft <= 0) {
+      clearInterval(examTimerInterval);
+
+      for (let i = 1; i <= 15; i++) {
+        const page = document.getElementById(
+          i === 1 ? 'questionPage' : 'questionPage' + i
+        );
+        if (page) page.hidden = true;
+      }
+
+      document.getElementById('resultsPage').hidden = false;
+      showResults();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    examTimeLeft--;
+  }
+
+  updateTimer();
+  examTimerInterval = setInterval(updateTimer, 1000);
+}
+
+
 
     // Офіційний іспит: вибір можна змінювати до натискання кнопки переходу.
     const pendingOfficialAnswers = {};
@@ -1144,7 +1224,7 @@
       delete pendingOfficialAnswers[questionNumber];
     }
 
-    function toLatexComplex(a, b) {
+     function toLatexComplex(a, b) {
       let imagPart;
       if (b === 1) imagPart = '+ i';
       else if (b === -1) imagPart = '- i';
@@ -1158,6 +1238,7 @@
       return `${a} ${imagPart}`;
     }
 
+      
    function renderMath(element, latex) {
   if (window.katex) {
     katex.render(latex, element, {
