@@ -1225,7 +1225,15 @@ function startExamTimer() {
     sessionStorage.getItem('mathExamAnswers') || '{}'
   );
 
+ // Для питань 8 і 14 зберігаємо безпосередньо введене число
+if (
+  (questionNumber === 8 || questionNumber === 14) &&
+  savedAnswers[questionNumber]?.value !== undefined
+) {
+  // Не перезаписуємо числову відповідь
+} else {
   savedAnswers[questionNumber] = answer;
+}
 
   sessionStorage.setItem(
     'mathExamAnswers',
