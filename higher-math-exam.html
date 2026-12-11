@@ -1763,7 +1763,7 @@ savedAnswers[3] = {
 
         const formulaSpan = document.createElement('span');
         formulaSpan.className = 'answer-formula';
-        formulaSpan.textContent = value;
+        renderMath(formulaSpan, String.raw`${value}`);
 
         button.appendChild(letterSpan);
         button.appendChild(formulaSpan);
@@ -1957,7 +1957,7 @@ savedAnswers[4] = {
 
         const formulaSpan = document.createElement('span');
         formulaSpan.className = 'answer-formula';
-        formulaSpan.textContent = str;
+       renderMath(formulaSpan, str.replace(/(-?\d+)/g, '\\\\left($1\\\\right)'));
 
         button.appendChild(letterSpan);
         button.appendChild(formulaSpan);
