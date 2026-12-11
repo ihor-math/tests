@@ -1218,16 +1218,25 @@ function startExamTimer() {
     }
 
     function commitOfficialAnswer(questionNumber) {
-      const answer = pendingOfficialAnswers[questionNumber];
-      if (!answer) return;
+  const answer = pendingOfficialAnswers[questionNumber];
+  if (!answer) return;
 
-      const savedAnswers = JSON.parse(
-        sessionStorage.getItem('mathExamAnswers') || '{}'
-      );
-      savedAnswers[questionNumber] = answer;
-      sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
-      delete pendingOfficialAnswers[questionNumber];
-    }
+  const savedAnswers = JSON.parse(
+    sessionStorage.getItem('mathExamAnswers') || '{}'
+  );
+
+  savedAnswers[questionNumber] = answer;
+
+  sessionStorage.setItem(
+    'mathExamAnswers',
+    JSON.stringify(savedAnswers)
+  );
+
+  delete pendingOfficialAnswers[questionNumber];
+
+  // Оновлюємо знімок завдання після підтвердження відповіді
+  captureQuestionSnapshot(questionNumber);
+}
 
      function toLatexComplex(a, b) {
       let imagPart;
