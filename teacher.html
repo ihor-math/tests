@@ -205,31 +205,11 @@
 
   function showMessage(element, message) { element.textContent = message; }
 
- function formatExamDate(value) {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-
-  return date.toLocaleDateString('uk-UA') +
-    ' (' + date.toLocaleTimeString('uk-UA', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    }) + ')';
-}
-
-function formatDuration(start, finish) {
-  if (!start || !finish) return '—';
-
-  const milliseconds = new Date(finish) - new Date(start);
-  if (!Number.isFinite(milliseconds) || milliseconds < 0) return '—';
-
-  const totalSeconds = Math.floor(milliseconds / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-
-  return `${minutes} хв. ${seconds} с.`;
-}
+  function formatDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('uk-UA');
+  }
 
   function showDashboard() {
     loginSection.style.display = 'none';
@@ -263,12 +243,13 @@ function formatDuration(start, finish) {
 
     data.forEach(attempt => {
       const tr = document.createElement('tr');
-     const values = [
-  attempt.full_name || '—',
-  attempt.study_group || '—',
-  (attempt.score ?? '—') + ' / 20',
-  attempt.status || '—'
-];
+      const values = [
+        attempt.full_name || '—',
+        attempt.study_group || '—',
+        formatDate(attempt.finished_at),
+        (attempt.score ?? '—') + ' / 20',
+        attempt.status || '—'
+      ];
       values.forEach(value => {
         const td = document.createElement('td');
         td.textContent = value;
