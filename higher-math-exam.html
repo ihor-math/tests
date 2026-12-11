@@ -4584,23 +4584,62 @@ function showResults() {
   tbody.innerHTML = '';
 
   // Назви питань
-  const questionTitles = [
-    'Комплексне число (спряжене/протилежне)',
-    'Модуль комплексного числа',
-    'Дійсна частина добутку',
-    'Визначник 2×2',
-    'Правило Саррюса',
-    'Сума/різниця матриць',
-    'Добуток матриць',
-    'Система рівнянь (x+y+z)',
-    'Рівні вектори AB = CD',
-    'Лінійна комбінація векторів',
-    'Довжина вектора',
-    'Рівняння прямої за графіком',
-    'Рівняння еліпса/кола',
-    'Похідна в точці',
-    'Заміна змінної в інтегралі'
-  ];
+ const QUESTION_TITLES = {
+  1: "Комплексне число (спряжене/протилежне)",
+  2: "Модуль комплексного числа",
+  3: "Дійсна частина добутку",
+  4: "Визначник 2×2",
+  5: "Правило Саррюса",
+  6: "Сума/різниця матриць",
+  7: "Добуток матриць",
+  8: "Система рівнянь (x+y+z)",
+  9: "Рівні вектори AB = CD",
+  10: "Лінійна комбінація векторів",
+  11: "Довжина вектора",
+  12: "Рівняння прямої за графіком",
+  13: "Рівняння еліпса/кола",
+  14: "Похідна в точці",
+  15: "Заміна змінної в інтегралі"
+};
+
+function getSnapshots() {
+  return JSON.parse(sessionStorage.getItem("mathExamQuestionSnapshots") || "{}");
+}
+
+function setSnapshots(obj) {
+  sessionStorage.setItem("mathExamQuestionSnapshots", JSON.stringify(obj));
+}
+
+function canvasPng(id) {
+  const c = document.getElementById(id);
+  if (!c) return null;
+  try { return c.toDataURL("image/png"); }
+  catch (e) { console.warn("canvas", id, e); return null; }
+}
+
+/** Зберігає умову завдання (у exam — один раз) */
+function saveQuestionSnapshot(questionNumber, data) {
+  const snapshots = getSnapshots();
+  if (participant && participant.mode === "exam" && snapshots[questionNumber]) return;
+
+  snapshots[questionNumber] = {
+    q: questionNumber,
+    title: QUESTION_TITLES[questionNumber] || ("Питання " + questionNumber),
+    text: data.text || "",
+    formulaLatex: data.formulaLatex != null ? data.formulaLatex : null,
+    options: data.options != null ? data.options : null,
+    correctLetter: data.correctLetter != null ? data.correctLetter : null,
+    correctLatex:
+      data.correctLatex != null
+        ? String(data.correctLatex)
+        : data.correct != null
+          ? String(data.correct)
+          : null,
+    canvasDataUrl: data.canvasDataUrl || null,
+    meta: data.meta || null
+  };
+  setSnapshots(snapshots);
+}
 
   // Формуємо таблицю результатів
   for (let q = 1; q <= 15; q++) {
