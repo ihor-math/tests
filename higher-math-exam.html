@@ -1256,6 +1256,19 @@ function startExamTimer() {
   }
 }
 
+    // Збереження точних умов усіх згенерованих завдань
+function saveQuestionSnapshot(questionNumber, snapshot) {
+  const snapshots = JSON.parse(
+    sessionStorage.getItem('mathExamQuestionSnapshots') || '{}'
+  );
+
+  snapshots[questionNumber] = snapshot;
+
+  sessionStorage.setItem(
+    'mathExamQuestionSnapshots',
+    JSON.stringify(snapshots)
+  );
+}
     // ========== ПИТАННЯ 1 ==========
     function generateQuestion() {
       let a, b;
@@ -4688,8 +4701,11 @@ renderAnswerCell(
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-   // Кнопка "Завершити іспит і зберегти результат"
+   
+// Кнопка "Завершити іспит і зберегти результат"
 document.getElementById('finishExamBtn').addEventListener('click', async function() {
+
+  const btn = this;
 
   const finalResult = JSON.parse(
     sessionStorage.getItem('mathExamFinalResult') || '{}'
@@ -4709,19 +4725,29 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
       return;
     }
 
+    btn.disabled = true;
+    btn.textContent = 'ЗБЕРЕЖЕННЯ...';
+
     try {
 
-      const { error } = await db
+      const { data, error } = await db
         .from('math_exam_attempts')
         .update({
           status: 'completed',
           finished_at: new Date().toISOString(),
-          score: Number(finalResult.earnedPoints)
+          score: Number(finalResult.earnedPoints),
+          answers: finalResult.answers || {},
+          total_questions: 15
         })
-        .eq('id', participant.attemptId);
+        .eq('id', participant.attemptId)
+        .select('id');
 
       if (error) {
         throw error;
+      }
+
+      if (!data || data.length === 0) {
+        throw new Error('Запис не оновлено. Перевірте права доступу Supabase.');
       }
 
     } catch (error) {
@@ -4732,6 +4758,9 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
         'Не вдалося зберегти результат у Supabase.\n' +
         error.message
       );
+
+      btn.disabled = false;
+      btn.textContent = 'ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
 
       return;
     }
@@ -4750,10 +4779,12 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
   sessionStorage.removeItem('derivativeQueue');
   sessionStorage.removeItem('integralQueue15');
   sessionStorage.removeItem('mathExamParticipant');
+  sessionStorage.removeItem('mathExamQuestionSnapshots');
 
   window.location.href = 'index.html';
 
 });
+
     
   </script>
 </body>
