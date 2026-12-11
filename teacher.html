@@ -74,6 +74,7 @@
       break-inside: avoid; page-break-inside: avoid;
     }
     .question-card h3 { color: #172944; margin-top: 0; }
+    .tasks-heading { text-align: center; color: #17212c; font-weight: 800; letter-spacing: .4px; margin: 28px 0 18px; }
     .answer-result {
       margin-top: 12px; padding: 10px; border-radius: 6px;
       font-weight: bold; line-height: 1.5;
@@ -96,15 +97,7 @@
     .snapshot-content canvas, .snapshot-content img.canvas-shot {
       display: block; max-width: 100%; height: auto; margin: 12px auto;
     }
-    .snapshot-content {
-  color: #17212c;
-  font-weight: 500;
-}
-
-.snapshot-content .question-text,
-.snapshot-content .question-number {
-  font-weight: 600;
-}
+    .snapshot-content button { color: #17212c !important; }
     .report-footer { margin-top: 25px; padding-top: 12px; border-top: 1px solid #9aa8b8; font-size: 12px; text-align: center; }
     @media (max-width: 650px) {
       .container { padding: 18px 13px; }
@@ -263,6 +256,13 @@
     const template = safeSnapshotHtml(snapshot.html || '');
     const canvasMap = snapshot.canvases || {};
 
+    // Прибираємо дубль номера питання із самого знімка; зовнішній заголовок «ПИТАННЯ 1» залишається.
+    Array.from(template.content.querySelectorAll('*')).forEach(el => {
+      if (el.children.length === 0 && /^питання\s+\d+\s+(?:із|з)\s+15$/i.test(el.textContent.trim())) {
+        el.remove();
+      }
+    });
+
     Array.from(template.content.querySelectorAll('canvas')).forEach((canvas, index) => {
       const imageData = canvasMap[canvas.id || ('canvas_' + (index + 1))];
       if (imageData && typeof imageData === 'string' && imageData.startsWith('data:image/')) {
@@ -328,6 +328,7 @@
     report.appendChild(gradeBox);
 
     const heading = document.createElement('h2');
+    heading.className = 'tasks-heading';
     heading.textContent = 'ЗАВДАННЯ ТА ВІДПОВІДІ';
     report.appendChild(heading);
 
