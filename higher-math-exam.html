@@ -1256,40 +1256,13 @@ function startExamTimer() {
   }
 }
 
-       // Збереження точних умов усіх згенерованих завдань
+    // Збереження точних умов усіх згенерованих завдань
 function saveQuestionSnapshot(questionNumber, snapshot) {
   const snapshots = JSON.parse(
     sessionStorage.getItem('mathExamQuestionSnapshots') || '{}'
   );
 
   snapshots[questionNumber] = snapshot;
-
-  sessionStorage.setItem(
-    'mathExamQuestionSnapshots',
-    JSON.stringify(snapshots)
-  );
-}
-
-// поруч з saveQuestionSnapshot
-function saveCanvasSnapshot(questionNumber, canvasId, drawParams) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-
-  let dataUrl;
-  try {
-    dataUrl = canvas.toDataURL('image/png');
-  } catch (e) {
-    console.warn('Не вдалося зберегти canvas:', canvasId, e);
-    return;
-  }
-
-  const snapshots = JSON.parse(
-    sessionStorage.getItem('mathExamQuestionSnapshots') || '{}'
-  );
-
-  if (!snapshots[questionNumber]) snapshots[questionNumber] = {};
-  snapshots[questionNumber].canvasDataUrl = dataUrl;
-  snapshots[questionNumber].drawParams = drawParams;
 
   sessionStorage.setItem(
     'mathExamQuestionSnapshots',
@@ -1327,19 +1300,6 @@ function saveCanvasSnapshot(questionNumber, canvasId, drawParams) {
         [options[i], options[j]] = [options[j], options[i]];
       }
 
-saveQuestionSnapshot(1, {
-        questionText: questionText.textContent,
-        formulaLatex: `z = ${toLatexComplex(a, b)}`,
-        options: options.map(o => ({
-          real: o.real,
-          imag: o.imag,
-          latex: toLatexComplex(o.real, o.imag)
-        })),
-        correctLatex: toLatexComplex(correctReal, correctImag),
-        isConjugate: isConjugate
-      });
-
-      
       const answersBlock = document.getElementById('answers');
       const feedback = document.getElementById('feedback');
       answersBlock.innerHTML = '';
@@ -1449,16 +1409,6 @@ sessionStorage.setItem('mathExamAnswers', JSON.stringify(savedAnswers));
 
       drawComplexPlane(x, y);
 
-saveQuestionSnapshot(2, {
-  questionText: document.getElementById('questionText2').textContent,
-  canvasParams: { px: x, py: y },
-  options: options,
-  correctLatex: correctLatex
-});
-// Додатково зберегти PNG (опційно)
-saveCanvasSnapshot(2, 'complexPlane', { px: x, py: y });
-
-      
       const wrongSet = new Set([correctLatex]);
       const sumAbs = Math.abs(x) + Math.abs(y);
       if (sumAbs !== correctMod) wrongSet.add(String(sumAbs));
@@ -1678,16 +1628,6 @@ savedAnswers[2] = {
       document.getElementById('questionText3').textContent = 'Знайти дійсну частину добутку комплексних чисел:';
       renderMath(document.getElementById('productFormula'), `(${toLatexComplex(a, b)}) \\cdot (${toLatexComplex(c, d)})`);
 
- saveQuestionSnapshot(3, {
-        questionText: document.getElementById('questionText3').textContent,
-        formulaLatex: productLatex,
-        options: options.map(v => ({ value: v, latex: String(v) })),
-        correctLatex: String(correct),
-        // додатково — «сирі» числа, щоб можна було відтворити/перевірити
-        raw: { a, b, c, d }
-      });
-
-    
       const answersBlock = document.getElementById('answers3');
       const feedback = document.getElementById('feedback3');
       answersBlock.innerHTML = '';
