@@ -51,6 +51,23 @@
       padding: 14px; margin: 18px 0; border: 1px solid #9aa8b8;
       line-height: 1.8; background: #f4f6f8;
     }
+    .final-grade {
+      margin: 18px 0 22px; padding: 17px 22px; text-align: center;
+      border: 2px solid #c5a34a; border-radius: 10px;
+      background: linear-gradient(135deg, #fff8df, #f5e6b5);
+      color: #172944; break-inside: avoid; page-break-inside: avoid;
+    }
+    .final-grade-label {
+      display: block; font-size: 15px; font-weight: bold;
+      letter-spacing: .5px; text-transform: uppercase;
+    }
+    .final-grade-value {
+      display: block; margin-top: 4px; font-size: 32px;
+      line-height: 1.2; font-weight: 800; color: #78570a;
+    }
+    .answer-lines { display: flex; flex-direction: column; gap: 5px; }
+    .answer-line { display: block; }
+    .result-line { font-weight: 800; }
     .question-card {
       border: 1px solid #aab4c0; border-radius: 8px; padding: 15px;
       margin: 14px 0; color: #17212c; background: #fff;
@@ -280,8 +297,7 @@
       ['Дата завершення:', formatDate(attempt.finished_at)],
       ['Набрані бали:', (attempt.score ?? '—') + ' з 20'],
       ['Правильних відповідей:', correctCount + ' з 15'],
-      ['Додаткові бали за семестр:', attempt.semester_score ?? '—'],
-      ['Підсумкова оцінка:', attempt.grade ?? attempt.discipline_grade ?? '—']
+      ['Додаткові бали за семестр:', attempt.semester_score ?? '—']
     ].forEach(([label, value]) => {
       const line = document.createElement('div');
       const strong = document.createElement('strong');
@@ -290,6 +306,18 @@
       meta.appendChild(line);
     });
     report.appendChild(meta);
+
+    const grade = attempt.grade ?? attempt.discipline_grade ?? '—';
+    const gradeBox = document.createElement('div');
+    gradeBox.className = 'final-grade';
+    const gradeLabel = document.createElement('span');
+    gradeLabel.className = 'final-grade-label';
+    gradeLabel.textContent = 'Підсумкова оцінка';
+    const gradeValue = document.createElement('span');
+    gradeValue.className = 'final-grade-value';
+    gradeValue.textContent = String(grade);
+    gradeBox.append(gradeLabel, gradeValue);
+    report.appendChild(gradeBox);
 
     const heading = document.createElement('h2');
     heading.textContent = 'ЗАВДАННЯ ТА ВІДПОВІДІ';
@@ -321,10 +349,25 @@
       if (!answer) {
         result.textContent = 'Відповідь не надано.';
       } else {
-        result.textContent =
-          'Відповідь курсанта: ' + (answer.letter || '') + ' ' + (answer.value ?? '—') +
-          ' | Правильна відповідь: ' + (answer.correctLetter || '') + ' ' + (answer.correct ?? '—') +
-          ' | Результат: ' + (isCorrect ? 'ПРАВИЛЬНО' : 'НЕПРАВИЛЬНО');
+        const isNumericQuestion = q === 8 || q === 14;
+        const selectedAnswer = isNumericQuestion
+          ? (answer.value ?? answer.selectedValue ?? answer.answer ?? answer.numericAnswer ?? '—')
+          : (answer.letter ?? answer.selectedLetter ?? '—');
+        const correctAnswer = isNumericQuestion
+          ? (answer.correctValue ?? answer.correctAnswer ?? answer.correct ?? '—')
+          : (answer.correctLetter ?? '—');
+
+        const lines = document.createElement('div');
+        lines.className = 'answer-lines';
+        const answerLine = document.createElement('div');
+        answerLine.className = 'answer-line';
+        answerLine.textContent = 'Відповідь курсанта: ' + selectedAnswer +
+          '  |  Правильна відповідь: ' + correctAnswer;
+        const resultLine = document.createElement('div');
+        resultLine.className = 'answer-line result-line';
+        resultLine.textContent = 'Результат: ' + (isCorrect ? 'ПРАВИЛЬНО' : 'НЕПРАВИЛЬНО');
+        lines.append(answerLine, resultLine);
+        result.appendChild(lines);
       }
       card.appendChild(result);
       report.appendChild(card);
