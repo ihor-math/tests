@@ -1957,7 +1957,12 @@ savedAnswers[4] = {
 
         const formulaSpan = document.createElement('span');
         formulaSpan.className = 'answer-formula';
-       renderMath(formulaSpan, str.replace(/(-?\d+)/g, '\\\\left($1\\\\right)'));
+      
+       renderMath(
+  formulaSpan,
+  str.replace(/ · /g, '\\cdot ')
+     .replace(/\((-?\d+)\)/g, '\\left($1\\right)')
+);
 
         button.appendChild(letterSpan);
         button.appendChild(formulaSpan);
