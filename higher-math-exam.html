@@ -2633,6 +2633,10 @@ savedAnswers[7] = {
         minusBtn.disabled = true;
         plusBtn.disabled = true;
 
+// Записуємо введене число у знімок завдання
+input.setAttribute('value', String(userVal));
+captureQuestionSnapshot(8);
+        
         const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
        savedAnswers[8] = {
   value: userVal,
@@ -4046,6 +4050,10 @@ renderMath( document.getElementById('x0_14'), `x_0 = ${task.latexX0}:`);
         minusBtn.disabled = true;
         plusBtn.disabled = true;
 
+// Записуємо введене число у знімок завдання
+input.setAttribute('value', String(userVal));
+captureQuestionSnapshot(14);
+        
         const savedAnswers = JSON.parse(sessionStorage.getItem('mathExamAnswers') || '{}');
         savedAnswers[14] = {
   value: userVal,
