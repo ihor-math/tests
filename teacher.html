@@ -1,141 +1,377 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Кабінет викладача — Вища математика</title>
-
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 25px 15px;
+      margin: 0; padding: 25px 15px; min-height: 100vh;
       background: linear-gradient(135deg, #101d35, #243b60);
-      color: white;
-      font-family: Arial, sans-serif;
-      min-height: 100vh;
+      color: #fff; font-family: Arial, sans-serif;
     }
-
     .container {
-      max-width: 950px;
-      margin: 30px auto;
-      padding: 30px;
-      background: #172944;
-      border: 1px solid #c5a34a;
-      border-radius: 14px;
+      max-width: 1100px; margin: 25px auto; padding: 28px;
+      background: #172944; border: 1px solid #c5a34a; border-radius: 14px;
     }
-
-    h1 {
-      text-align: center;
-      color: #e5c66b;
-      font-size: 25px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #d6ddeb;
-      margin-bottom: 30px;
-    }
-
+    h1 { text-align: center; color: #e5c66b; font-size: 25px; }
+    h2 { color: #e5c66b; }
+    .subtitle { text-align: center; color: #d6ddeb; margin-bottom: 28px; }
     input {
-      width: 100%;
-      padding: 13px;
-      margin: 10px 0;
-      border: 1px solid #8294ad;
-      border-radius: 7px;
-      font-size: 16px;
+      display: block; width: 100%; padding: 13px; margin: 10px 0;
+      border: 1px solid #8294ad; border-radius: 7px; font-size: 16px;
     }
-
     button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      background: #c5a34a;
-      color: #14213a;
-      border: none;
-      border-radius: 7px;
-      font-weight: bold;
-      font-size: 16px;
-      cursor: pointer;
+      padding: 12px 16px; margin: 7px 5px 7px 0; background: #c5a34a;
+      color: #14213a; border: 0; border-radius: 7px; font-weight: bold;
+      font-size: 15px; cursor: pointer;
     }
-
-    button:hover {
-      background: #e5c66b;
-    }
-
+    button:hover { background: #e5c66b; }
+    button:disabled { opacity: .6; cursor: wait; }
     .notice {
-      margin-top: 25px;
-      padding: 15px;
-      background: #203858;
-      border-radius: 8px;
-      color: #d6ddeb;
-      line-height: 1.5;
+      margin-top: 20px; padding: 14px; background: #203858;
+      border-radius: 8px; color: #d6ddeb; line-height: 1.5;
     }
-
-    #dashboard {
-      display: none;
+    .muted { color: #c6d0df; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+    th, td { border: 1px solid #53677f; padding: 10px 8px; text-align: center; }
+    th { background: #203858; color: #e5c66b; }
+    td { background: #10233b; }
+    .action-btn { white-space: nowrap; }
+    #dashboard, #reportView { display: none; }
+    #report {
+      background: #fff; color: #17212c; padding: 28px; border-radius: 8px;
+    }
+    .report-title { text-align: center; color: #172944; }
+    .report-meta {
+      padding: 14px; margin: 18px 0; border: 1px solid #9aa8b8;
+      line-height: 1.8; background: #f4f6f8;
+    }
+    .question-card {
+      border: 1px solid #aab4c0; border-radius: 8px; padding: 15px;
+      margin: 14px 0; color: #17212c; background: #fff;
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    .question-card h3 { color: #172944; margin-top: 0; }
+    .answer-result {
+      margin-top: 12px; padding: 10px; border-radius: 6px;
+      font-weight: bold; line-height: 1.5;
+    }
+    .answer-result.correct { background: #e1f4e9; color: #145b32; border: 1px solid #5caa79; }
+    .answer-result.wrong { background: #fbe7e7; color: #842c2c; border: 1px solid #c87979; }
+    .answer-result.skipped { background: #eee; color: #555; border: 1px solid #aaa; }
+    .snapshot-content { color: #17212c; }
+    .snapshot-content .question-number,
+    .snapshot-content .answers-title { color: #172944 !important; }
+    .snapshot-content .formula { color: #17212c !important; background: #f3f6f9 !important; box-shadow: none !important; }
+    .snapshot-content .formula .katex,
+    .snapshot-content .answer-formula .katex { color: #17212c !important; }
+    .snapshot-content .answer-option {
+      color: #17212c !important; background: #f5f7f9 !important;
+      border: 1px solid #9aa8b8 !important; box-shadow: none !important;
+      cursor: default !important; transform: none !important;
+    }
+    .snapshot-content .answer-option.selected { border: 2px solid #c5a34a !important; }
+    .snapshot-content canvas, .snapshot-content img.canvas-shot {
+      display: block; max-width: 100%; height: auto; margin: 12px auto;
+    }
+    .snapshot-content button { color: #17212c !important; }
+    .report-footer { margin-top: 25px; padding-top: 12px; border-top: 1px solid #9aa8b8; font-size: 12px; text-align: center; }
+    @media (max-width: 650px) {
+      .container { padding: 18px 13px; }
+      h1 { font-size: 21px; }
+      th, td { font-size: 12px; padding: 7px 5px; }
+    }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #fff !important; color: #17212c !important; padding: 0; }
+      .container { max-width: none; margin: 0; padding: 0; border: 0; background: #fff; }
+      body > .container > :not(#reportView) { display: none !important; }
+      #reportView { display: block !important; }
+      #reportActions { display: none !important; }
+      #report { display: block !important; padding: 0; border: 0; }
+      .question-card { break-inside: avoid; page-break-inside: avoid; }
+      .snapshot-content .answer-option { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     }
   </style>
 </head>
-
 <body>
-
-  <div class="container">
-
+  <main class="container">
     <h1>КАБІНЕТ ВИКЛАДАЧА</h1>
-
-    <div class="subtitle">
-      Електронне тестування з дисципліни «Вища математика»
-    </div>
+    <div class="subtitle">Електронне тестування з дисципліни «Вища математика»</div>
 
     <section id="login">
       <h2>Вхід викладача</h2>
-
-      <input
-        type="email"
-        id="teacherEmail"
-        placeholder="Електронна пошта"
-      >
-
-      <input
-        type="password"
-        id="teacherPassword"
-        placeholder="Пароль"
-      >
-
-      <button id="loginBtn">
-        УВІЙТИ
-      </button>
-
-      <div class="notice">
-        Сторінка призначена для перегляду результатів
-        іспиту та формування PDF-звітів.
-      </div>
+      <input type="email" id="teacherEmail" placeholder="Електронна пошта" autocomplete="username">
+      <input type="password" id="teacherPassword" placeholder="Пароль" autocomplete="current-password">
+      <button id="loginBtn">УВІЙТИ</button>
+      <div id="loginMessage" class="notice">Увійдіть за обліковим записом викладача Supabase.</div>
     </section>
 
     <section id="dashboard">
-      <h2>Результати іспиту</h2>
-
-      <p>
-        Ви увійшли до кабінету викладача.
-      </p>
-
-      <div class="notice">
-        Тут буде список курсантів, їхні відповіді,
-        результати та формування PDF.
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <h2>Результати іспиту</h2>
+        <div>
+          <button id="refreshBtn">ОНОВИТИ СПИСОК</button>
+          <button id="logoutBtn">ВИЙТИ</button>
+        </div>
       </div>
-
-      <button id="logoutBtn">
-        ВИЙТИ
-      </button>
+      <div id="dashboardMessage" class="notice">Завантаження результатів...</div>
+      <div class="table-wrap">
+        <table id="attemptsTable" hidden>
+          <thead>
+            <tr>
+              <th>Курсант</th><th>Група</th><th>Дата завершення</th>
+              <th>Бали</th><th>Статус</th><th>Звіт</th>
+            </tr>
+          </thead>
+          <tbody id="attemptsBody"></tbody>
+        </table>
+      </div>
     </section>
 
-  </div>
+    <section id="reportView">
+      <div id="reportActions">
+        <button id="backBtn">← ДО СПИСКУ</button>
+        <button id="printBtn">ЗБЕРЕГТИ PDF / ДРУК</button>
+      </div>
+      <article id="report"></article>
+    </section>
+  </main>
 
+<script>
+  const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const loginSection = document.getElementById('login');
+  const dashboardSection = document.getElementById('dashboard');
+  const reportView = document.getElementById('reportView');
+  const loginMessage = document.getElementById('loginMessage');
+  const dashboardMessage = document.getElementById('dashboardMessage');
+
+  function showMessage(element, message) { element.textContent = message; }
+
+  function formatDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('uk-UA');
+  }
+
+  function showDashboard() {
+    loginSection.style.display = 'none';
+    reportView.style.display = 'none';
+    dashboardSection.style.display = 'block';
+    loadAttempts();
+  }
+
+  async function loadAttempts() {
+    showMessage(dashboardMessage, 'Завантаження результатів...');
+    document.getElementById('attemptsTable').hidden = true;
+
+    const { data, error } = await db
+      .from('math_exam_attempts')
+      .select('*')
+      .eq('status', 'completed')
+      .order('finished_at', { ascending: false });
+
+    if (error) {
+      showMessage(dashboardMessage, 'Помилка завантаження: ' + error.message);
+      return;
+    }
+
+    const tbody = document.getElementById('attemptsBody');
+    tbody.replaceChildren();
+
+    if (!data || data.length === 0) {
+      showMessage(dashboardMessage, 'Завершених іспитів поки немає або обліковий запис не має доступу до цих записів.');
+      return;
+    }
+
+    data.forEach(attempt => {
+      const tr = document.createElement('tr');
+      const values = [
+        attempt.full_name || '—',
+        attempt.study_group || '—',
+        formatDate(attempt.finished_at),
+        (attempt.score ?? '—') + ' / 20',
+        attempt.status || '—'
+      ];
+      values.forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const actionCell = document.createElement('td');
+      const button = document.createElement('button');
+      button.className = 'action-btn';
+      button.textContent = 'ПЕРЕГЛЯНУТИ / PDF';
+      button.addEventListener('click', () => openAttempt(attempt));
+      actionCell.appendChild(button);
+      tr.appendChild(actionCell);
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('attemptsTable').hidden = false;
+    showMessage(dashboardMessage, 'Знайдено завершених спроб: ' + data.length);
+  }
+
+  function safeSnapshotHtml(html) {
+    const template = document.createElement('template');
+    template.innerHTML = html || '';
+    template.content.querySelectorAll('script, iframe, object, embed, form').forEach(el => el.remove());
+    template.content.querySelectorAll('*').forEach(el => {
+      Array.from(el.attributes).forEach(attr => {
+        if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+      });
+    });
+    return template;
+  }
+
+  function appendSnapshot(container, snapshot) {
+    const template = safeSnapshotHtml(snapshot.html || '');
+    const canvasMap = snapshot.canvases || {};
+
+    Array.from(template.content.querySelectorAll('canvas')).forEach((canvas, index) => {
+      const imageData = canvasMap[canvas.id || ('canvas_' + (index + 1))];
+      if (imageData && typeof imageData === 'string' && imageData.startsWith('data:image/')) {
+        const img = document.createElement('img');
+        img.src = imageData;
+        img.alt = 'Знімок графіка Canvas';
+        img.className = 'canvas-shot';
+        canvas.replaceWith(img);
+      } else {
+        const note = document.createElement('p');
+        note.textContent = '[Зображення Canvas для цього елемента не знайдено]';
+        canvas.replaceWith(note);
+      }
+    });
+
+    container.appendChild(template.content.cloneNode(true));
+  }
+
+  function openAttempt(attempt) {
+    dashboardSection.style.display = 'none';
+    reportView.style.display = 'block';
+
+    const report = document.getElementById('report');
+    report.replaceChildren();
+
+    const title = document.createElement('h1');
+    title.className = 'report-title';
+    title.textContent = 'ЗВІТ ЗА РЕЗУЛЬТАТАМИ ІСПИТУ З ВИЩОЇ МАТЕМАТИКИ';
+    report.appendChild(title);
+
+    const meta = document.createElement('div');
+    meta.className = 'report-meta';
+    const answers = attempt.answers || {};
+    const snapshots = attempt.question_snapshots || {};
+    const correctCount = Object.values(answers).filter(a => a && a.isCorrect === true).length;
+    meta.innerHTML = '';
+    [
+      ['Курсант:', attempt.full_name || '—'],
+      ['Навчальна група:', attempt.study_group || '—'],
+      ['Дата завершення:', formatDate(attempt.finished_at)],
+      ['Набрані бали:', (attempt.score ?? '—') + ' з 20'],
+      ['Правильних відповідей:', correctCount + ' з 15'],
+      ['Додаткові бали за семестр:', attempt.semester_score ?? '—'],
+      ['Підсумкова оцінка:', attempt.grade ?? attempt.discipline_grade ?? '—']
+    ].forEach(([label, value]) => {
+      const line = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = label + ' ';
+      line.append(strong, document.createTextNode(String(value)));
+      meta.appendChild(line);
+    });
+    report.appendChild(meta);
+
+    const heading = document.createElement('h2');
+    heading.textContent = 'ЗАВДАННЯ ТА ВІДПОВІДІ';
+    report.appendChild(heading);
+
+    for (let q = 1; q <= 15; q++) {
+      const card = document.createElement('section');
+      card.className = 'question-card';
+      const qTitle = document.createElement('h3');
+      qTitle.textContent = 'ПИТАННЯ ' + q;
+      card.appendChild(qTitle);
+
+      const snapshot = snapshots[q] || snapshots[String(q)];
+      if (snapshot && snapshot.html) {
+        const content = document.createElement('div');
+        content.className = 'snapshot-content';
+        appendSnapshot(content, snapshot);
+        card.appendChild(content);
+      } else {
+        const missing = document.createElement('p');
+        missing.textContent = 'Знімок завдання не збережено.';
+        card.appendChild(missing);
+      }
+
+      const answer = answers[q] || answers[String(q)];
+      const result = document.createElement('div');
+      const isCorrect = answer && answer.isCorrect === true;
+      result.className = 'answer-result ' + (!answer ? 'skipped' : isCorrect ? 'correct' : 'wrong');
+      if (!answer) {
+        result.textContent = 'Відповідь не надано.';
+      } else {
+        result.textContent =
+          'Відповідь курсанта: ' + (answer.letter || '') + ' ' + (answer.value ?? '—') +
+          ' | Правильна відповідь: ' + (answer.correctLetter || '') + ' ' + (answer.correct ?? '—') +
+          ' | Результат: ' + (isCorrect ? 'ПРАВИЛЬНО' : 'НЕПРАВИЛЬНО');
+      }
+      card.appendChild(result);
+      report.appendChild(card);
+    }
+
+    const footer = document.createElement('div');
+    footer.className = 'report-footer';
+    footer.textContent = 'Електронне тестування з дисципліни «Вища математика». Звіт сформовано з даних збереженої спроби.';
+    report.appendChild(footer);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const button = document.getElementById('loginBtn');
+    const email = document.getElementById('teacherEmail').value.trim();
+    const password = document.getElementById('teacherPassword').value;
+    if (!email || !password) {
+      showMessage(loginMessage, 'Введіть електронну пошту та пароль.');
+      return;
+    }
+    button.disabled = true;
+    showMessage(loginMessage, 'Виконується вхід...');
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    button.disabled = false;
+    if (error) {
+      showMessage(loginMessage, 'Не вдалося увійти: ' + error.message);
+      return;
+    }
+    document.getElementById('teacherPassword').value = '';
+    showDashboard();
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await db.auth.signOut();
+    dashboardSection.style.display = 'none';
+    reportView.style.display = 'none';
+    loginSection.style.display = 'block';
+    showMessage(loginMessage, 'Ви вийшли з кабінету.');
+  });
+
+  document.getElementById('refreshBtn').addEventListener('click', loadAttempts);
+  document.getElementById('backBtn').addEventListener('click', showDashboard);
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+  db.auth.getSession().then(({ data }) => {
+    if (data.session) showDashboard();
+  });
+</script>
 </body>
 </html>
-
