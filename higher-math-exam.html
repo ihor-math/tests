@@ -4737,7 +4737,10 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
           finished_at: new Date().toISOString(),
           score: Number(finalResult.earnedPoints),
           answers: finalResult.answers || {},
-          total_questions: 15
+total_questions: 15,
+question_snapshots: JSON.parse(
+  sessionStorage.getItem('mathExamQuestionSnapshots') || '{}'
+)
         })
         .eq('id', participant.attemptId)
         .select('id');
