@@ -107,6 +107,22 @@
   font-weight: 600;
 }
     .report-footer { margin-top: 25px; padding-top: 12px; border-top: 1px solid #9aa8b8; font-size: 12px; text-align: center; }
+.password-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.password-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.password-row button {
+  flex-shrink: 0;
+  margin: 10px 0;
+}
+    
     @media (max-width: 650px) {
       .container { padding: 18px 13px; }
       h1 { font-size: 21px; }
@@ -134,7 +150,13 @@
     <section id="login">
       <h2>Вхід викладача</h2>
       <input type="email" id="teacherEmail" placeholder="Електронна пошта" autocomplete="username">
-      <input type="password" id="teacherPassword" placeholder="Пароль" autocomplete="current-password">
+     
+      <div class="password-row">
+  <input type="password" id="teacherPassword"
+         placeholder="Пароль" autocomplete="current-password">
+  <button type="button" id="togglePassword">ПОКАЗАТИ</button>
+</div>
+     
       <button id="loginBtn">УВІЙТИ</button>
       <div id="loginMessage" class="notice">Увійдіть за обліковим записом викладача Supabase.</div>
     </section>
@@ -398,6 +420,18 @@
   }
 
   document.getElementById('loginBtn').addEventListener('click', async () => {
+    document.getElementById('togglePassword').addEventListener('click', function() {
+  const password = document.getElementById('teacherPassword');
+
+  if (password.type === 'password') {
+    password.type = 'text';
+    this.textContent = 'ПРИХОВАТИ';
+  } else {
+    password.type = 'password';
+    this.textContent = 'ПОКАЗАТИ';
+  }
+});
+    
     const button = document.getElementById('loginBtn');
     const email = document.getElementById('teacherEmail').value.trim();
     const password = document.getElementById('teacherPassword').value;
