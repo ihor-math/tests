@@ -4785,7 +4785,87 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
 
 });
 
-    
+ 
+// Збереження повного вигляду кожного екзаменаційного завдання
+function captureQuestionSnapshot(questionNumber) {
+
+  if (!participant || participant.mode !== 'exam') return;
+
+  const pageId = questionNumber === 1
+    ? 'questionPage'
+    : 'questionPage' + questionNumber;
+
+  const page = document.getElementById(pageId);
+  if (!page) return;
+
+  // Зберігаємо зображення графіків і рисунків
+  const canvases = {};
+
+  page.querySelectorAll('canvas').forEach((canvas, index) => {
+    const canvasId = canvas.id || 'canvas_' + (index + 1);
+
+    try {
+      canvases[canvasId] = canvas.toDataURL('image/png');
+    } catch (error) {
+      console.warn('Не вдалося зберегти графік:', error);
+    }
+  });
+
+  // Зберігаємо всі варіанти відповідей
+  const options = Array.from(
+    page.querySelectorAll('.answer-option')
+  ).map(button => ({
+    letter: button.dataset.letter || '',
+    html: button.querySelector('.answer-formula')?.innerHTML || '',
+    text: button.querySelector('.answer-formula')?.textContent || ''
+  }));
+
+  saveQuestionSnapshot(questionNumber, {
+    questionNumber: questionNumber,
+    html: page.innerHTML,
+    options: options,
+    canvases: canvases
+  });
+}
+
+// Автоматично фіксуємо всі 15 питань після генерації
+const questionGenerators = [
+  ['generateQuestion', 1],
+  ['generateQuestion2', 2],
+  ['generateQuestion3', 3],
+  ['generateQuestion4', 4],
+  ['generateQuestion5', 5],
+  ['generateQuestion6', 6],
+  ['generateQuestion7', 7],
+  ['generateQuestion8', 8],
+  ['generateQuestion9', 9],
+  ['generateQuestion10', 10],
+  ['generateQuestion11', 11],
+  ['generateQuestion12', 12],
+  ['generateQuestion13', 13],
+  ['generateQuestion14', 14],
+  ['generateQuestion15', 15]
+];
+
+questionGenerators.forEach(([functionName, questionNumber]) => {
+
+  const originalFunction = window[functionName];
+
+  if (typeof originalFunction !== 'function') {
+    console.error('Не знайдено генератор:', functionName);
+    return;
+  }
+
+  window[functionName] = function(...args) {
+
+    const result = originalFunction.apply(this, args);
+
+    captureQuestionSnapshot(questionNumber);
+
+    return result;
+  };
+});
+   
   </script>
 </body>
 </html>
