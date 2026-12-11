@@ -1,1 +1,141 @@
 
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кабінет викладача — Вища математика</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      background: linear-gradient(135deg, #101d35, #243b60);
+      color: white;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 30px auto;
+      padding: 30px;
+      background: #172944;
+      border: 1px solid #c5a34a;
+      border-radius: 14px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #e5c66b;
+      font-size: 25px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #d6ddeb;
+      margin-bottom: 30px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #8294ad;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      background: #c5a34a;
+      color: #14213a;
+      border: none;
+      border-radius: 7px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e5c66b;
+    }
+
+    .notice {
+      margin-top: 25px;
+      padding: 15px;
+      background: #203858;
+      border-radius: 8px;
+      color: #d6ddeb;
+      line-height: 1.5;
+    }
+
+    #dashboard {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>КАБІНЕТ ВИКЛАДАЧА</h1>
+
+    <div class="subtitle">
+      Електронне тестування з дисципліни «Вища математика»
+    </div>
+
+    <section id="login">
+      <h2>Вхід викладача</h2>
+
+      <input
+        type="email"
+        id="teacherEmail"
+        placeholder="Електронна пошта"
+      >
+
+      <input
+        type="password"
+        id="teacherPassword"
+        placeholder="Пароль"
+      >
+
+      <button id="loginBtn">
+        УВІЙТИ
+      </button>
+
+      <div class="notice">
+        Сторінка призначена для перегляду результатів
+        іспиту та формування PDF-звітів.
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <h2>Результати іспиту</h2>
+
+      <p>
+        Ви увійшли до кабінету викладача.
+      </p>
+
+      <div class="notice">
+        Тут буде список курсантів, їхні відповіді,
+        результати та формування PDF.
+      </div>
+
+      <button id="logoutBtn">
+        ВИЙТИ
+      </button>
+    </section>
+
+  </div>
+
+</body>
+</html>
+
