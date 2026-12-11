@@ -4750,16 +4750,11 @@ total_questions: 15,
 question_snapshots: JSON.parse(
   sessionStorage.getItem('mathExamQuestionSnapshots') || '{}'
 )
-        })
-        .eq('id', participant.attemptId)
-        .select('id');
+               })
+        .eq('id', participant.attemptId);
 
       if (error) {
         throw error;
-      }
-
-      if (!data || data.length === 0) {
-        throw new Error('Запис не оновлено. Перевірте права доступу Supabase.');
       }
 
     } catch (error) {
