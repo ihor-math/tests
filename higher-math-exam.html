@@ -4739,18 +4739,18 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
 
     try {
 
-      const { data, error } = await db
+           const { error } = await db
         .from('math_exam_attempts')
         .update({
           status: 'completed',
           finished_at: new Date().toISOString(),
           score: Number(finalResult.earnedPoints),
           answers: finalResult.answers || {},
-total_questions: 15,
-question_snapshots: JSON.parse(
-  sessionStorage.getItem('mathExamQuestionSnapshots') || '{}'
-)
-               })
+          total_questions: 15,
+          question_snapshots: JSON.parse(
+            sessionStorage.getItem('mathExamQuestionSnapshots') || '{}'
+          )
+        })
         .eq('id', participant.attemptId);
 
       if (error) {
