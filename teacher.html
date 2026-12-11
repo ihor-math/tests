@@ -48,8 +48,23 @@
     }
     .report-title { text-align: center; color: #172944; }
     .report-meta {
-      padding: 14px; margin: 18px 0; border: 1px solid #9aa8b8;
-      line-height: 1.8; background: #f4f6f8;
+      padding: 14px 18px; margin: 18px 0; border: 1px solid #9aa8b8;
+      line-height: 1.9; background: #f4f6f8;
+    }
+    .report-meta .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: baseline;
+    }
+    .report-meta .meta-value-highlight {
+      font-weight: 800;
+      font-size: 1.08em;
+      color: #78570a;
+      background: linear-gradient(135deg, #fff8df, #f5e6b5);
+      padding: 1px 10px;
+      border-radius: 6px;
+      border: 1px solid #c5a34a;
     }
     .final-grade {
       margin: 18px 0 22px; padding: 17px 22px; text-align: center;
@@ -384,26 +399,36 @@
     meta.className = 'report-meta';
     const answers = attempt.answers || {};
     const snapshots = attempt.question_snapshots || {};
-    const correctCount = Object.values(answers).filter(a => a && a.isCorrect === true).length;
 
     // Дата проходження + витрачений час
     const dateStr = formatDateShort(attempt.finished_at);
     const durationStr = formatDuration(attempt.started_at, attempt.finished_at);
 
-    meta.innerHTML = '';
-    [
-      ['Курсант:', attempt.full_name || '—'],
-      ['Навчальна група:', attempt.study_group || '—'],
-      ['Дата проходження:', dateStr],
-      ['Витрачено часу:', durationStr],
-      ['Набрані бали:', (attempt.score ?? '—') + ' з 20'],
-      ['Правильних відповідей:', correctCount + ' з 15'],
-      ['Додаткові бали за семестр:', attempt.semester_score ?? '—']
-    ].forEach(([label, value]) => {
+    // Порядок і назви згідно з вимогами
+    const metaItems = [
+      { label: 'Курсант:', value: attempt.full_name || '—', highlight: false },
+      { label: 'Навчальна група:', value: attempt.study_group || '—', highlight: false },
+      { label: 'Дата проходження:', value: dateStr, highlight: false },
+      { label: 'Витрачено часу:', value: durationStr, highlight: false },
+      { label: 'Набрані бали за змістові модулі:', value: attempt.semester_score ?? '—', highlight: true },
+      { label: 'Набрані бали за екзамен:', value: (attempt.score ?? '—') + ' з 20', highlight: true }
+    ];
+
+    metaItems.forEach(item => {
       const line = document.createElement('div');
+      line.className = 'meta-line';
       const strong = document.createElement('strong');
-      strong.textContent = label + ' ';
-      line.append(strong, document.createTextNode(String(value)));
+      strong.textContent = item.label + ' ';
+      line.appendChild(strong);
+
+      if (item.highlight) {
+        const span = document.createElement('span');
+        span.className = 'meta-value-highlight';
+        span.textContent = String(item.value);
+        line.appendChild(span);
+      } else {
+        line.appendChild(document.createTextNode(String(item.value)));
+      }
       meta.appendChild(line);
     });
     report.appendChild(meta);
