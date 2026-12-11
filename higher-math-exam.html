@@ -4868,7 +4868,12 @@ questionGenerators.forEach(([functionName, questionNumber]) => {
     return result;
   };
 });
-   
+
+// Оновлення знімка перед переходом до наступного питання
+function updateQuestionSnapshot(questionNumber) {
+  captureQuestionSnapshot(questionNumber);
+}
+    
   </script>
 </body>
 </html>
