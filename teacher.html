@@ -73,7 +73,33 @@
       margin: 14px 0; color: #17212c; background: #fff;
       break-inside: avoid; page-break-inside: avoid;
     }
-    .question-card h3 { color: #172944; margin-top: 0; }
+    .question-card h3 {
+      color: #172944;
+      margin: 0 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .question-points {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    .question-points.points-1 {
+      background: #e8eef6;
+      color: #2c4a6e;
+      border: 1px solid #9bb0c9;
+    }
+    .question-points.points-2 {
+      background: linear-gradient(135deg, #fff3cd, #ffe8a3);
+      color: #78570a;
+      border: 1px solid #c5a34a;
+    }
     .tasks-heading { text-align: center; color: #17212c; font-weight: 800; letter-spacing: .4px; margin: 28px 0 18px; }
     .answer-result {
       margin-top: 12px; padding: 10px; border-radius: 6px;
@@ -98,30 +124,27 @@
       display: block; max-width: 100%; height: auto; margin: 12px auto;
     }
     .snapshot-content {
-  color: #17212c;
-  font-weight: 500;
-}
-
-.snapshot-content .question-text,
-.snapshot-content .question-number {
-  font-weight: 600;
-}
+      color: #17212c;
+      font-weight: 500;
+    }
+    .snapshot-content .question-text,
+    .snapshot-content .question-number {
+      font-weight: 600;
+    }
     .report-footer { margin-top: 25px; padding-top: 12px; border-top: 1px solid #9aa8b8; font-size: 12px; text-align: center; }
-.password-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.password-row input {
-  flex: 1;
-  min-width: 0;
-}
-
-.password-row button {
-  flex-shrink: 0;
-  margin: 10px 0;
-}
+    .password-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .password-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .password-row button {
+      flex-shrink: 0;
+      margin: 10px 0;
+    }
     
     @media (max-width: 650px) {
       .container { padding: 18px 13px; }
@@ -152,10 +175,10 @@
       <input type="email" id="teacherEmail" placeholder="Електронна пошта" autocomplete="username">
      
       <div class="password-row">
-  <input type="password" id="teacherPassword"
-         placeholder="Пароль" autocomplete="current-password">
-  <button type="button" id="togglePassword">ПОКАЗАТИ</button>
-</div>
+        <input type="password" id="teacherPassword"
+               placeholder="Пароль" autocomplete="current-password">
+        <button type="button" id="togglePassword">ПОКАЗАТИ</button>
+      </div>
      
       <button id="loginBtn">УВІЙТИ</button>
       <div id="loginMessage" class="notice">Увійдіть за обліковим записом викладача Supabase.</div>
@@ -197,6 +220,14 @@
   const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  // Бали за кожне питання (1-15)
+  const QUESTION_POINTS = {
+    1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1,
+    7: 2, 8: 2, 9: 2,
+    10: 1, 11: 1, 12: 1, 13: 1,
+    14: 2, 15: 2
+  };
+
   const loginSection = document.getElementById('login');
   const dashboardSection = document.getElementById('dashboard');
   const reportView = document.getElementById('reportView');
@@ -209,6 +240,32 @@
     if (!value) return '—';
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('uk-UA');
+  }
+
+  // Формат дати проходження: 11.12.2026 (13:42)
+  function formatDateShort(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${day}.${month}.${year} (${hours}:${minutes})`;
+  }
+
+  // Розрахунок витраченого часу
+  function formatDuration(startedAt, finishedAt) {
+    if (!startedAt || !finishedAt) return '—';
+    const start = new Date(startedAt);
+    const end = new Date(finishedAt);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '—';
+    let seconds = Math.round((end - start) / 1000);
+    if (seconds < 0) return '—';
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins} хв. ${secs} с.`;
   }
 
   function showDashboard() {
@@ -286,7 +343,7 @@
     const template = safeSnapshotHtml(snapshot.html || '');
     const canvasMap = snapshot.canvases || {};
 
-    // Прибираємо дубль номера питання із самого знімка; зовнішній заголовок «ПИТАННЯ 1» залишається.
+    // Прибираємо дубль номера питання із самого знімка
     Array.from(template.content.querySelectorAll('*')).forEach(el => {
       if (el.children.length === 0 && /^питання\s+\d+\s+(?:із|з)\s+15$/i.test(el.textContent.trim())) {
         el.remove();
@@ -328,11 +385,17 @@
     const answers = attempt.answers || {};
     const snapshots = attempt.question_snapshots || {};
     const correctCount = Object.values(answers).filter(a => a && a.isCorrect === true).length;
+
+    // Дата проходження + витрачений час
+    const dateStr = formatDateShort(attempt.finished_at);
+    const durationStr = formatDuration(attempt.started_at, attempt.finished_at);
+
     meta.innerHTML = '';
     [
       ['Курсант:', attempt.full_name || '—'],
       ['Навчальна група:', attempt.study_group || '—'],
-      ['Дата завершення:', formatDate(attempt.finished_at)],
+      ['Дата проходження:', dateStr],
+      ['Витрачено часу:', durationStr],
       ['Набрані бали:', (attempt.score ?? '—') + ' з 20'],
       ['Правильних відповідей:', correctCount + ' з 15'],
       ['Додаткові бали за семестр:', attempt.semester_score ?? '—']
@@ -365,8 +428,18 @@
     for (let q = 1; q <= 15; q++) {
       const card = document.createElement('section');
       card.className = 'question-card';
+
       const qTitle = document.createElement('h3');
-      qTitle.textContent = 'ПИТАННЯ ' + q;
+      
+      const titleText = document.createElement('span');
+      titleText.textContent = 'ПИТАННЯ ' + q;
+      
+      const points = QUESTION_POINTS[q] || 1;
+      const pointsBadge = document.createElement('span');
+      pointsBadge.className = 'question-points points-' + points;
+      pointsBadge.textContent = points === 1 ? '(1 бал)' : `(${points} бали)`;
+      
+      qTitle.append(titleText, pointsBadge);
       card.appendChild(qTitle);
 
       const snapshot = snapshots[q] || snapshots[String(q)];
@@ -419,19 +492,18 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  document.getElementById('loginBtn').addEventListener('click', async () => {
-    document.getElementById('togglePassword').addEventListener('click', function() {
-  const password = document.getElementById('teacherPassword');
+  document.getElementById('togglePassword').addEventListener('click', function() {
+    const password = document.getElementById('teacherPassword');
+    if (password.type === 'password') {
+      password.type = 'text';
+      this.textContent = 'ПРИХОВАТИ';
+    } else {
+      password.type = 'password';
+      this.textContent = 'ПОКАЗАТИ';
+    }
+  });
 
-  if (password.type === 'password') {
-    password.type = 'text';
-    this.textContent = 'ПРИХОВАТИ';
-  } else {
-    password.type = 'password';
-    this.textContent = 'ПОКАЗАТИ';
-  }
-});
-    
+  document.getElementById('loginBtn').addEventListener('click', async () => {
     const button = document.getElementById('loginBtn');
     const email = document.getElementById('teacherEmail').value.trim();
     const password = document.getElementById('teacherPassword').value;
