@@ -4736,12 +4736,9 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
           status: 'completed',
           finished_at: new Date().toISOString(),
          
-                    score: Number(finalResult.earnedPoints),
+                            score: Number(finalResult.earnedPoints),
           answers: finalResult.answers || {},
-          total_questions: 15,
-          question_snapshots: JSON.parse(
-            sessionStorage.getItem('mathExamQuestionSnapshots') || '{}'
-          )
+          total_questions: 15
 
 
           
