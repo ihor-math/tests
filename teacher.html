@@ -390,10 +390,16 @@
     const report = document.getElementById('report');
     report.replaceChildren();
 
-    const title = document.createElement('h1');
-    title.className = 'report-title';
-    title.textContent = 'ЗВІТ ЗА РЕЗУЛЬТАТАМИ ЕЛЕКТРОННОГО ТЕСТУВАННЯ З ВИЩОЇ МАТЕМАТИКИ';
-    report.appendChild(title);
+   const title = document.createElement('h1');
+title.className = 'report-title';
+
+title.innerHTML = `
+  ЗВІТ ЗА РЕЗУЛЬТАТАМИ ЕЛЕКТРОННОГО ТЕСТУВАННЯ
+  <br>
+  З ВИЩОЇ МАТЕМАТИКИ
+`;
+
+report.appendChild(title);
 
     const meta = document.createElement('div');
     meta.className = 'report-meta';
