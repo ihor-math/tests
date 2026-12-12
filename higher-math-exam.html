@@ -1106,7 +1106,7 @@
         color: #0d141c;
       "
     >
-      ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ
+      ЗАВЕРШИТИ ЕКЗАМЕН І ЗБЕРЕГТИ РЕЗУЛЬТАТ
     </button>
 
   </div>
@@ -4743,7 +4743,7 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
 
   // Перевіряємо, чи є результат
   if (finalResult.earnedPoints === undefined) {
-    alert('Не знайдено результат іспиту.');
+    alert('Не знайдено результат екзамену.');
     return;
   }
 
@@ -4788,7 +4788,7 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
       );
 
       btn.disabled = false;
-      btn.textContent = 'ЗАВЕРШИТИ ІСПИТ І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
+      btn.textContent = 'ЗАВЕРШИТИ ЕКЗАМЕН І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
 
       return;
     }
@@ -4796,7 +4796,7 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
 
   // Повідомлення про завершення
   alert(
-    `Іспит завершено!\n` +
+    `Екзамен завершено!\n` +
     `Правильних відповідей: ${finalResult.correctCount} з 15\n` +
     `Набрані бали: ${finalResult.earnedPoints} з 20`
   );
