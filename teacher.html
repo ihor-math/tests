@@ -201,7 +201,7 @@
 
     <section id="dashboard">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <h2>Результати іспиту</h2>
+        <h2>Результати тестування</h2>
         <div>
           <button id="refreshBtn">ОНОВИТИ СПИСОК</button>
           <button id="logoutBtn">ВИЙТИ</button>
@@ -392,7 +392,7 @@
 
     const title = document.createElement('h1');
     title.className = 'report-title';
-    title.textContent = 'ЗВІТ ЗА РЕЗУЛЬТАТАМИ ІСПИТУ З ВИЩОЇ МАТЕМАТИКИ';
+    title.textContent = 'ЗВІТ ЗА РЕЗУЛЬТАТАМИ ЕЛЕКТРОННОГО ТЕСТУВАННЯ З ВИЩОЇ МАТЕМАТИКИ';
     report.appendChild(title);
 
     const meta = document.createElement('div');
@@ -404,7 +404,7 @@
     const dateStr = formatDateShort(attempt.finished_at);
     const durationStr = formatDuration(attempt.started_at, attempt.finished_at);
 
-    // Порядок і назви згідно з вимогами
+    // Порядок і назви
     const metaItems = [
       { label: 'Курсант:', value: attempt.full_name || '—', highlight: false },
       { label: 'Навчальна група:', value: attempt.study_group || '—', highlight: false },
@@ -417,7 +417,7 @@
     : '—', 
   highlight: true 
 },
-      { label: 'Набрані бали за екзамен:', value: (attempt.score ?? '—') + ' з 20', highlight: true }
+      { label: 'Набрані бали за тестування:', value: (attempt.score ?? '—') + ' з 20', highlight: true }
     ];
 
     metaItems.forEach(item => {
