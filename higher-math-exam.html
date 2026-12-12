@@ -708,7 +708,7 @@
   <main class="container">
 
     <div id="examTimer" hidden>
-  <div class="timer-label">ЧАС ДО ЗАВЕРШЕННЯ ЕКЗАМЕНУ</div>
+  <div class="timer-label">ЧАС ДО ЗАВЕРШЕННЯ ТЕСТУВАННЯ</div>
   <div id="timerDisplay">60:00</div>
   <div class="timer-subtitle">Залишилося часу</div>
 </div>
@@ -746,7 +746,7 @@
       </div>
       <div class="separator"></div>
       <button class="start-button" id="startExam">
-        ПОЧАТИ ЕКЗАМЕН
+        РОЗПОЧАТИ ТЕСТУВАННЯ
       </button>
     </div>
 
@@ -4732,7 +4732,7 @@ renderAnswerCell(
     });
 
    
-// Кнопка "Завершити іспит і зберегти результат"
+// Кнопка "Завершити тестування і зберегти результат"
 document.getElementById('finishExamBtn').addEventListener('click', async function() {
 
   const btn = this;
@@ -4743,15 +4743,15 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
 
   // Перевіряємо, чи є результат
   if (finalResult.earnedPoints === undefined) {
-    alert('Не знайдено результат екзамену.');
+    alert('Не знайдено результат тестування.');
     return;
   }
 
-  // Зберігаємо результат лише для офіційного іспиту
+  // Зберігаємо результат лише для офіційного екзамену
   if (participant.mode === 'exam') {
 
     if (!participant.attemptId) {
-      alert('Не знайдено ID спроби іспиту.');
+      alert('Не знайдено ID спроби тестування.');
       return;
     }
 
@@ -4788,7 +4788,7 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
       );
 
       btn.disabled = false;
-      btn.textContent = 'ЗАВЕРШИТИ ЕКЗАМЕН І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
+      btn.textContent = 'ЗАВЕРШИТИ ТЕСТУВАННЯ І ЗБЕРЕГТИ РЕЗУЛЬТАТ';
 
       return;
     }
@@ -4796,7 +4796,7 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
 
   // Повідомлення про завершення
   alert(
-    `Екзамен завершено!\n` +
+    `Тестування завершено!\n` +
     `Правильних відповідей: ${finalResult.correctCount} з 15\n` +
     `Набрані бали: ${finalResult.earnedPoints} з 20`
   );
