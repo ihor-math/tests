@@ -1125,6 +1125,36 @@
     const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Утримання екрана телефона увімкненим під час іспиту
+let screenWakeLock = null;
+
+async function keepScreenAwake() {
+  if (!('wakeLock' in navigator)) {
+    console.warn('Браузер не підтримує Screen Wake Lock API');
+    return;
+  }
+
+  try {
+    screenWakeLock = await navigator.wakeLock.request('screen');
+
+    screenWakeLock.addEventListener('release', () => {
+      screenWakeLock = null;
+    });
+
+  } catch (error) {
+    console.warn('Не вдалося утримати екран увімкненим:', error);
+  }
+}
+
+// Звільнення блокування екрана
+async function releaseScreenWakeLock() {
+  if (screenWakeLock) {
+    await screenWakeLock.release();
+    screenWakeLock = null;
+  }
+}
+
+    
 let automaticFinishStarted = false;
 
 
@@ -1144,6 +1174,10 @@ let automaticFinishStarted = false;
         document.getElementById('cadetGroup').textContent = participant.group || '';
       }
       document.getElementById('startExam').addEventListener('click', function() {
+
+        if (participant.mode === 'exam') {
+  keepScreenAwake();
+}
         document.getElementById('titlePage').hidden = true;
         document.getElementById('questionPage').hidden = false;
         document.getElementById('examTimer').hidden = false;
@@ -1181,6 +1215,9 @@ function startExamTimer() {
     }
 
     if (examTimeLeft <= 0) {
+
+releaseScreenWakeLock();
+      
       clearInterval(examTimerInterval);
 
       for (let i = 1; i <= 15; i++) {
@@ -4798,6 +4835,8 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
     }
   }
 
+await releaseScreenWakeLock();
+  
   // Повідомлення про завершення
   if (!automaticFinishStarted) {
   alert(
