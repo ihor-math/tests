@@ -1124,6 +1124,10 @@
     const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let automaticFinishStarted = false;
+
+
     
     const participant = JSON.parse(
       sessionStorage.getItem('mathExamParticipant') || 'null'
@@ -4795,11 +4799,13 @@ document.getElementById('finishExamBtn').addEventListener('click', async functio
   }
 
   // Повідомлення про завершення
+  if (!automaticFinishStarted) {
   alert(
     `Тестування завершено!\n` +
     `Правильних відповідей: ${finalResult.correctCount} з 15\n` +
     `Набрані бали: ${finalResult.earnedPoints} з 20`
   );
+}
 
   // Очищаємо сесію
   sessionStorage.removeItem('mathExamAnswers');
@@ -4898,6 +4904,78 @@ questionGenerators.forEach(([functionName, questionNumber]) => {
 function updateQuestionSnapshot(questionNumber) {
   captureQuestionSnapshot(questionNumber);
 }
+
+// АВТОМАТИЧНЕ ЗАВЕРШЕННЯ ІСПИТУ
+// при переході на іншу вкладку або згортанні браузера
+
+document.addEventListener('visibilitychange', async function() {
+
+  // Працює лише під час офіційного іспиту
+  if (
+    document.visibilityState !== 'hidden' ||
+    !participant ||
+    participant.mode !== 'exam' ||
+    document.getElementById('examTimer').hidden ||
+    automaticFinishStarted
+  ) {
+    return;
+  }
+
+  automaticFinishStarted = true;
+
+  console.warn('Виявлено перехід з вкладки. Іспит завершується.');
+
+  // Зупиняємо таймер
+  clearInterval(examTimerInterval);
+
+  // Визначаємо поточне питання
+  let activeQuestion = null;
+
+  for (let i = 1; i <= 15; i++) {
+    const pageId = i === 1
+      ? 'questionPage'
+      : 'questionPage' + i;
+
+    const page = document.getElementById(pageId);
+
+    if (page && !page.hidden) {
+      activeQuestion = i;
+      break;
+    }
+  }
+
+  // Зберігаємо відповідь на поточне питання,
+  // якщо курсант уже її вибрав
+  if (activeQuestion !== null) {
+
+    if (pendingOfficialAnswers[activeQuestion]) {
+      commitOfficialAnswer(activeQuestion);
+    }
+
+    // Оновлюємо знімок поточного завдання
+    captureQuestionSnapshot(activeQuestion);
+  }
+
+  // Переходимо до формування результатів
+  for (let i = 1; i <= 15; i++) {
+    const pageId = i === 1
+      ? 'questionPage'
+      : 'questionPage' + i;
+
+    const page = document.getElementById(pageId);
+
+    if (page) page.hidden = true;
+  }
+
+  document.getElementById('resultsPage').hidden = false;
+
+  // Формуємо таблицю та підсумкові бали
+  showResults();
+
+  // Викликаємо наявний механізм збереження в Supabase
+  document.getElementById('finishExamBtn').click();
+
+});
     
   </script>
 </body>
