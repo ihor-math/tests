@@ -153,6 +153,33 @@
       font-weight: 600;
     }
     .report-footer { margin-top: 25px; padding-top: 12px; border-top: 1px solid #9aa8b8; font-size: 12px; text-align: center; }
+
+.examiner-signature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 8px;
+  padding: 0 12px;
+  color: #17212c;
+  font-size: 14px;
+  font-weight: 600;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.examiner-signature img {
+  display: block;
+  width: 165px;
+  max-width: 35%;
+  height: auto;
+  object-fit: contain;
+}
+
+.examiner-signature strong {
+  white-space: nowrap;
+}
+    
     .password-row {
       display: flex;
       align-items: center;
@@ -525,8 +552,20 @@ report.appendChild(title);
         result.appendChild(lines);
       }
       card.appendChild(result);
-      report.appendChild(card);
+     report.appendChild(card);
     }
+
+    // Підпис екзаменатора
+    const examiner = document.createElement('div');
+    examiner.className = 'examiner-signature';
+
+    examiner.innerHTML = `
+      <span>Екзаменатор</span>
+      <img src="pidpys_prozoryi_fon.png" alt="Підпис екзаменатора">
+      <strong>Ігор МОРМІЛЬ</strong>
+    `;
+
+    report.appendChild(examiner);
 
     const footer = document.createElement('div');
     footer.className = 'report-footer';
