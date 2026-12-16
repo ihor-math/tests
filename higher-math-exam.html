@@ -2541,16 +2541,21 @@ savedAnswers[7] = {
 
     // ========== ПИТАННЯ 8: система лінійних рівнянь ==========
     function generateQuestion8() {
+      
       function randRoot() {
         return Math.floor(Math.random() * 7) - 3; // −3 … 3
       }
 
       let x, y, z;
+
+      // Щонайменше два корені мають бути ненульовими
       do {
         x = randRoot();
         y = randRoot();
         z = randRoot();
-      } while (x === 0 && y === 0 && z === 0);
+      } while (
+        [x, y, z].filter(v => v !== 0).length < 2
+      );
 
       const correctSum = x + y + z;
 
@@ -2562,19 +2567,35 @@ savedAnswers[7] = {
         return v;
       }
 
-      // Перше рівняння: коеф. при x завжди 1
+      // Перше рівняння: коефіцієнт біля x завжди 1
       const a12 = randCoef();
       const a13 = randCoef();
+
+      // Підбираємо два інші рівняння так,
+      // щоб визначник системи не дорівнював нулю
+      let a21, a22, a23;
+      let a31, a32, a33;
+      let determinant;
+
+      do {
+        a21 = randCoef();
+        a22 = randCoef();
+        a23 = randCoef();
+
+        a31 = randCoef();
+        a32 = randCoef();
+        a33 = randCoef();
+
+        determinant =
+          a22 * a33 - a23 * a32
+          - a12 * (a21 * a33 - a23 * a31)
+          + a13 * (a21 * a32 - a22 * a31);
+
+      } while (determinant === 0);
+
+      // Обчислюємо праві частини за заданими коренями
       const b1 = x + a12 * y + a13 * z;
-
-      const a21 = randCoef();
-      const a22 = randCoef();
-      const a23 = randCoef();
       const b2 = a21 * x + a22 * y + a23 * z;
-
-      const a31 = randCoef();
-      const a32 = randCoef();
-      const a33 = randCoef();
       const b3 = a31 * x + a32 * y + a33 * z;
 
       function term(coef, variable) {
@@ -2587,12 +2608,15 @@ savedAnswers[7] = {
 
       function eqLatex(cx, cy, cz, b) {
         let s = '';
+
         if (cx === 1) s += 'x';
         else if (cx === -1) s += '-x';
         else s += `${cx}x`;
+
         s += term(cy, 'y');
         s += term(cz, 'z');
         s += `=${b}`;
+
         return s;
       }
 
@@ -2600,8 +2624,11 @@ savedAnswers[7] = {
       const eq2 = eqLatex(a21, a22, a23, b2);
       const eq3 = eqLatex(a31, a32, a33, b3);
 
-      const systemLatex = `\\begin{cases} ${eq1} \\\\ ${eq2} \\\\ ${eq3} \\end{cases}`;
+      const systemLatex =
+        `\\begin{cases} ${eq1} \\\\ ${eq2} \\\\ ${eq3} \\end{cases}`;
+
       renderMath(document.getElementById('systemFormula8'), systemLatex);
+renderMath(document.getElementById('systemFormula8'), systemLatex);
 
       // Скидаємо поле вводу
       const input = document.getElementById('answerInput8');
@@ -3732,33 +3759,63 @@ savedAnswers[12] = {
       }
 
       // 5. Генерація варіантів
+     
+
+      // 5. Генерація варіантів
       const options = [correctDisplay];
 
       if (isCircle) {
-        // Неправильні варіанти для кола
-        // 1. Забули піднести радіус до квадрату
-        options.push(`${x0 === 0 ? 'x^2' : `${xShift}^2`} + ${y0 === 0 ? 'y^2' : `${yShift}^2`} = ${a}`);
-        
-        // 2. Неправильний знак зсуву
-        const xWrong = x0 === 0 ? 'x' : (x0 > 0 ? `(x + ${x0})` : `(x - ${Math.abs(x0)})`);
-        const yWrong = y0 === 0 ? 'y' : (y0 > 0 ? `(y + ${y0})` : `(y - ${Math.abs(y0)})`);
-        options.push(`${xWrong === 'x' ? 'x^2' : `${xWrong}^2`} + ${yWrong === 'y' ? 'y^2' : `${yWrong}^2`} = ${a * a}`);
+        // Неправильний варіант: радіус не піднесено до квадрата
+        options.push(
+          `${x0 === 0 ? 'x^2' : `${xShift}^2`} + ${y0 === 0 ? 'y^2' : `${yShift}^2`} = ${a}`
+        );
 
-        // 3. Центр на початку координат (забули зсув)
-        options.push(`x^2 + y^2 = ${a * a}`);
+        if (x0 === 0 && y0 === 0) {
+          // Коло з центром у початку координат
+          options.push(`x^2 + y^2 = ${a * a + 1}`);
+          options.push(`x^2 + y^2 = ${a * a - 1}`);
+        } else {
+          // Неправильні знаки зсуву
+          const xWrong = x0 === 0 ? 'x' : (x0 > 0 ? `(x + ${x0})` : `(x - ${Math.abs(x0)})`);
+          const yWrong = y0 === 0 ? 'y' : (y0 > 0 ? `(y + ${y0})` : `(y - ${Math.abs(y0)})`);
+
+          options.push(
+            `${xWrong === 'x' ? 'x^2' : `${xWrong}^2`} + ${yWrong === 'y' ? 'y^2' : `${yWrong}^2`} = ${a * a}`
+          );
+
+          // Забули зсув
+          options.push(`x^2 + y^2 = ${a * a}`);
+        }
       } else {
-        // Неправильні варіанти для еліпса
-        // 1. Переплутані півосі (a^2 та b^2 місцями)
-        options.push(`\\frac{${xShift}^2}{${b * b}} + \\frac{${yShift}^2}{${a * a}} = 1`);
+        // Неправильний варіант: переплутані півосі
+        options.push(
+          `\\frac{${xShift}^2}{${b * b}} + \\frac{${yShift}^2}{${a * a}} = 1`
+        );
 
-        // 2. Неправильний знак зсуву
-        const xWrong = x0 === 0 ? 'x' : (x0 > 0 ? `(x + ${x0})` : `(x - ${Math.abs(x0)})`);
-        const yWrong = y0 === 0 ? 'y' : (y0 > 0 ? `(y + ${y0})` : `(y - ${Math.abs(y0)})`);
-        options.push(`\\frac{${xWrong}^2}{${a * a}} + \\frac{${yWrong}^2}{${b * b}} = 1`);
+        if (x0 === 0 && y0 === 0) {
+          // Еліпс із центром у початку координат
+          options.push(
+            `\\frac{x^2}{${a * a + 1}} + \\frac{y^2}{${b * b}} = 1`
+          );
+          options.push(
+            `\\frac{x^2}{${a * a}} + \\frac{y^2}{${b * b + 1}} = 1`
+          );
+        } else {
+          // Неправильні знаки зсуву
+          const xWrong = x0 === 0 ? 'x' : (x0 > 0 ? `(x + ${x0})` : `(x - ${Math.abs(x0)})`);
+          const yWrong = y0 === 0 ? 'y' : (y0 > 0 ? `(y + ${y0})` : `(y - ${Math.abs(y0)})`);
 
-        // 3. Забули зсув (центр на початку)
-        options.push(`\\frac{x^2}{${a * a}} + \\frac{y^2}{${b * b}} = 1`);
+          options.push(
+            `\\frac{${xWrong}^2}{${a * a}} + \\frac{${yWrong}^2}{${b * b}} = 1`
+          );
+
+          // Забули зсув
+          options.push(
+            `\\frac{x^2}{${a * a}} + \\frac{y^2}{${b * b}} = 1`
+          );
+        }
       }
+
 
       // Перемішуємо
       for (let i = options.length - 1; i > 0; i--) {
