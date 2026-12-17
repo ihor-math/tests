@@ -244,10 +244,15 @@
       <div class="table-wrap">
         <table id="attemptsTable" hidden>
           <thead>
-            <tr>
-              <th>Курсант</th><th>Група</th><th>Дата завершення</th>
-              <th>Бали</th><th>Статус</th><th>Звіт</th>
-            </tr>
+           <tr>
+  <th>№</th>
+  <th>Курсант</th>
+  <th>Група</th>
+  <th>Дата завершення</th>
+  <th>Бали</th>
+  <th>Статус</th>
+  <th>Звіт</th>
+</tr>
           </thead>
           <tbody id="attemptsBody"></tbody>
         </table>
@@ -346,8 +351,13 @@
       return;
     }
 
-    data.forEach(attempt => {
-      const tr = document.createElement('tr');
+  data.forEach((attempt, index) => {
+  const tr = document.createElement('tr');
+
+  const numberCell = document.createElement('td');
+  numberCell.textContent = index + 1;
+  tr.appendChild(numberCell);
+    
       const values = [
         attempt.full_name || '—',
         attempt.study_group || '—',
