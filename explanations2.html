@@ -622,12 +622,13 @@ footer {
   </div>
 
   <!-- Крок 2: Зчитування з рисунка -->
+  
   <div class="formula-step cyan" id="step2">
-    <div class="figure-box">
+   
+    <div class="step-label">ЗЧИТУЄМО КООРДИНАТИ З РИСУНКА</div>
+     <div class="figure-box">
       <img src="static/vector-explanation.webp" alt="Вектор до точки (3;2)">
     </div>
-    <div class="step-label">ЗЧИТУЄМО КООРДИНАТИ З РИСУНКА</div>
-    
     <div class="math">$$z=3+2i$$</div>
     <p style="margin:8px 0 0; font-size:16px;">
       Кінець вектора: дійсна частина \(a=3\), уявна частина \(b=2\).
@@ -659,15 +660,9 @@ $$
       <img src="static/vector2.webp" alt="Вектор вздовж дійсної осі">
     </div>
     <p style="font-size:16px; margin-bottom:10px;">
-      Коли вектор лежить на дійсній осі (\(b=0\)), модуль дорівнює абсолютному значенню дійсної частини.
+   Якщо радіус-вектор лежить на будь-якій координатній осі, то його довжина дорівнює модулю відповідної координати
     </p>
-    <div class="math">$$z=4+0i,\qquad |z|=|4|=4$$</div>
-    <p style="font-size:15px; color:#475569; margin-top:8px;">
-      Аналогічно, якщо вектор на уявній осі (\(a=0\)), то \(|z|=|b|\).
-    </p>
-  </div>
-
-  <!-- Тренувальне запитання 1 -->
+     <!-- Тренувальне запитання 1 -->
   <div class="quiz-block" id="quiz1">
     <div class="quiz-title">ТРЕНУВАЛЬНЕ ЗАПИТАННЯ 1</div>
     <p class="quiz-question">Яка довжина радіус-вектора числа \(z=3+2i\)?</p>
@@ -692,11 +687,11 @@ $$
 
   <div class="quiz-block" id="quiz2">
     <div class="quiz-title">ТРЕНУВАЛЬНЕ ЗАПИТАННЯ 2 · ТЕСТОВИЙ РИСУНОК</div>
-    <p class="quiz-question">Яка приблизно довжина цього радіус-вектора?</p>
+    <p class="quiz-question">Яка  довжина цього радіус-вектора?</p>
     <div class="controls">
-      <button onclick="checkAnswer(this, false, 'feedback2', 2)">3</button>
-      <button onclick="checkAnswer(this, true, 'feedback2', 2)">5</button>
-      <button onclick="checkAnswer(this, false, 'feedback2', 2)">\(\sqrt{5}\)</button>
+      <button onclick="checkAnswer(this, false, 'feedback2', 2)">\(\sqrt{26}\)</button>
+      <button onclick="checkAnswer(this, true, 'feedback2', 2)">26</button>
+      <button onclick="checkAnswer(this, false, 'feedback2', 2)">\(\sqrt{6}\)</button>
     </div>
     <div class="feedback" id="feedback2"></div>
   </div>
@@ -725,7 +720,7 @@ const lesson = [
     formula: null
   },
   {
-    text: "Модуль комплексного числа z дорівнює квадратному кореню з суми квадратів дійсної та уявної частин. Це і є довжина радіус-вектора.",
+    text: "Модуль комплексного числа дорівнює квадратному кореню з суми квадратів дійсної та уявної частин. Це і є довжина радіус-вектора.",
     formula: "step1"
   },
   {
@@ -741,7 +736,7 @@ const lesson = [
     formula: "finalAnswer"
   },
   {
-    text: "Важливий особливий випадок! Коли вектор лежить точно вздовж дійсної осі, уявна частина дорівнює нулю. Тоді модуль — просто абсолютне значення дійсної частини. На рисунку вектор йде до четвірки, отже довжина дорівнює чотирьом.",
+    text: "Важливий особливий випадок!  Якщо радіус-вектор лежить на будь-якій координатній осі, то його довжина дорівнює модулю відповідної координати.",
     formula: "stepAxis"
   },
   {
@@ -750,11 +745,11 @@ const lesson = [
     waitForAnswer: true
   },
   {
-    text: "Молодець! Тепер подивись на тестовий рисунок. Вектор йде вліво майже по дійсній осі. Спробуй сам зчитати координати і знайти довжину.",
+    text: "Молодець! Тепер подивись на рисунок. Вектор йде вліво по дійсній осі. Спробуй сам зчитати координати і знайти довжину.",
     formula: "stepTest"
   },
   {
-    text: "Яка приблизно довжина цього радіус-вектора? Вибери відповідь. Я чекаю.",
+    text: "Яка довжина цього радіус-вектора? Вибери відповідь. Я чекаю.",
     formula: "quiz2",
     waitForAnswer: true
   },
