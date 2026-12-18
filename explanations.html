@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -143,24 +142,25 @@ h2 {
   overflow: visible;
 }
 
+/* ===== БІЛЬШ ЖИВІ РУХИ ЛЕВА ===== */
 .lion .head {
   transform-origin: 150px 112px;
-  animation: headMove 5s ease-in-out infinite;
+  animation: headMove 4.2s ease-in-out infinite;
 }
 
 .lion .left-arm {
   transform-origin: 82px 205px;
-  animation: leftArm 3.8s ease-in-out infinite;
+  animation: leftArm 2.8s ease-in-out infinite;
 }
 
 .lion .right-arm {
   transform-origin: 218px 205px;
-  animation: rightArm 3.2s ease-in-out infinite;
+  animation: rightArm 2.5s ease-in-out infinite;
 }
 
 .lion .body {
   transform-origin: 150px 220px;
-  animation: bodyMove 3s ease-in-out infinite;
+  animation: bodyMove 2.6s ease-in-out infinite;
 }
 
 .lion .mouth-open {
@@ -169,39 +169,55 @@ h2 {
 
 .lion.talking .mouth-open {
   opacity: 1;
-  animation: mouthMove .19s infinite alternate;
+  animation: mouthMove .16s infinite alternate;
 }
 
 .lion.talking .mouth-closed {
   opacity: 0;
 }
 
+/* Під час розмови голова трохи киває */
+.lion.talking .head {
+  animation: headTalk 1.1s ease-in-out infinite;
+}
+
 @keyframes headMove {
-  0%, 100% { transform: rotate(0); }
-  45% { transform: rotate(3deg); }
-  65% { transform: rotate(-2deg); }
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(4deg) translateY(-2px); }
+  50% { transform: rotate(-3deg) translateY(1px); }
+  75% { transform: rotate(2.5deg) translateY(-1px); }
+}
+
+@keyframes headTalk {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30% { transform: rotate(3deg) translateY(-3px); }
+  60% { transform: rotate(-2deg) translateY(1px); }
+  85% { transform: rotate(1.5deg) translateY(-2px); }
 }
 
 @keyframes leftArm {
-  0%, 100% { transform: rotate(0); }
-  45% { transform: rotate(-17deg); }
-  65% { transform: rotate(5deg); }
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-22deg); }
+  55% { transform: rotate(8deg); }
+  80% { transform: rotate(-12deg); }
 }
 
 @keyframes rightArm {
-  0%, 100% { transform: rotate(0); }
-  35% { transform: rotate(28deg); }
-  55% { transform: rotate(-5deg); }
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(32deg); }
+  50% { transform: rotate(-8deg); }
+  75% { transform: rotate(18deg); }
 }
 
 @keyframes bodyMove {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-5px) rotate(0.8deg); }
+  70% { transform: translateY(-2px) rotate(-0.6deg); }
 }
 
 @keyframes mouthMove {
-  from { transform: scaleY(.6); }
-  to { transform: scaleY(1.3); }
+  from { transform: scaleY(0.55); }
+  to { transform: scaleY(1.35); }
 }
 
 .speech-box {
@@ -367,6 +383,12 @@ button:disabled {
 
 .warning.visible {
   display: block;
+}
+
+.warning h3 {
+  margin: 0 0 12px;
+  color: #b36a19;
+  letter-spacing: 1px;
 }
 
 .warning .math {
@@ -645,11 +667,24 @@ footer {
     <div class="math">$$\boxed{-6-7i}$$</div>
   </div>
 
+  <!-- НОВИЙ БЛОК: протилежне число -->
+  <div class="formula-step" id="opposite">
+    <div class="step-label">ПРОТИЛЕЖНЕ КОМПЛЕКСНЕ ЧИСЛО</div>
+    <div class="math">
+      $$-z=-(-6+7i)=6-7i$$
+    </div>
+  </div>
+
+  <!-- ОНОВЛЕНИЙ БЛОК: попередження -->
   <div class="warning" id="warning">
-    <strong>НЕ ПЛУТАЙ!</strong>
-    <p>Спряжене та протилежне комплексні числа — це різні поняття.</p>
+    <h3>НЕ ПЛУТАЙ!</h3>
+    <p><strong>Спряжене комплексне число:</strong></p>
     <div class="math">
       $$\overline z=-6-7i$$
+    </div>
+
+    <p><strong>Протилежне комплексне число:</strong></p>
+    <div class="math">
       $$-z=6-7i$$
     </div>
   </div>
@@ -701,7 +736,11 @@ const lesson = [
     formula: "finalAnswer"
   },
   {
-    text: "УВАГА! Не плутай спряжене число з протилежним. Це різні математичні операції. Запам'ятай різницю!",
+    text: "Тепер розглянемо інше поняття — протилежне комплексне число. Щоб його знайти, потрібно змінити знаки і дійсної, і уявної частин. Застосуємо це правило до нашого числа.",
+    formula: "opposite"
+  },
+  {
+    text: "Отже, спряжене число має вигляд мінус шість мінус сім і, а протилежне — плюс шість мінус сім і. НЕ ПЛУТАЙ ЦІ ДВА ПОНЯТТЯ!",
     formula: "warning"
   }
 ];
@@ -714,6 +753,8 @@ function showFormula(id) {
   if (!id) return;
 
   const element = document.getElementById(id);
+  if (!element) return;
+
   element.classList.add("visible");
 
   if (window.MathJax && MathJax.typesetPromise) {
@@ -747,32 +788,26 @@ function speakSegment(index) {
   const utterance = new SpeechSynthesisUtterance(part.text);
   utterance.lang = "uk-UA";
   utterance.rate = 0.88;
-  utterance.pitch = 0.9;
   utterance.volume = 1;
 
+  // Чоловічий голос: нижчий pitch + пріоритет чоловічих імен
+  utterance.pitch = 0.65;
+
   const voices = speechSynthesis.getVoices();
+  const ukrainianVoices = voices.filter(v =>
+    v.lang.toLowerCase().startsWith("uk")
+  );
 
-const ukrainianVoices = voices.filter(v =>
-  v.lang.toLowerCase().startsWith("uk")
-);
+  // Шукаємо чоловічий український голос
+  const maleVoice = ukrainianVoices.find(v =>
+    /ostap|mykhailo|михайло|міхаїл|dmytro|дмитро|andriy|андрій|male|man|masculine/i.test(v.name)
+  );
 
-// Насамперед шукаємо чоловічий український голос
-const maleVoice = ukrainianVoices.find(v =>
-  /ostap|mykhailo|міхаїл|михайло|male|man/i.test(v.name)
-);
-
-if (maleVoice) {
-  utterance.voice = maleVoice;
-} else if (ukrainianVoices.length > 0) {
-  utterance.voice = ukrainianVoices[0];
-}
-
-utterance.rate = 0.85;
-utterance.pitch = 0.75;
-utterance.volume = 1;
-
-  if (ukrainianVoice) {
-    utterance.voice = ukrainianVoice;
+  if (maleVoice) {
+    utterance.voice = maleVoice;
+  } else if (ukrainianVoices.length > 0) {
+    // Якщо чоловічого немає — беремо будь-який український, але pitch уже знижений
+    utterance.voice = ukrainianVoices[0];
   }
 
   utterance.onend = () => {
@@ -806,7 +841,14 @@ function startLesson() {
   document.getElementById("speechStatus").textContent =
     "ГОТУЄМОСЯ ДО ПОЯСНЕННЯ";
 
-  speakSegment(0);
+  // Іноді голоси підвантажуються із затримкою
+  if (speechSynthesis.getVoices().length === 0) {
+    speechSynthesis.onvoiceschanged = () => {
+      speakSegment(0);
+    };
+  } else {
+    speakSegment(0);
+  }
 }
 
 function stopSpeechOnly() {
