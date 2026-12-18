@@ -520,9 +520,15 @@ footer {
 </section>
 
 <div class="controls">
-  <button class="play" id="playButton" onclick="startLesson()">▶ Розпочати пояснення</button>
-  <button class="stop" onclick="stopLesson()">■ Зупинити</button>
-  <button class="reset" onclick="resetLesson()">↻ Спочатку</button>
+  <button class="play" id="playButton" onclick="startOrResume()">
+    ▶ Розпочати пояснення
+  </button>
+  <button class="stop" onclick="stopLesson()">
+    ■ Зупинити
+  </button>
+  <button class="reset" onclick="resetLesson()">
+    ↻ Спочатку
+  </button>
 </div>
 
 <section class="panel">
@@ -691,6 +697,7 @@ let playing = false;
 let stopped = false;
 let waitingForAnswer = false;
 let selectedMaleVoice = null;
+let hasStarted = false;   // ← ДОДАТИ
 
 function pickMaleVoice() {
   const voices = speechSynthesis.getVoices();
@@ -738,12 +745,16 @@ function speakSegment(index) {
   if (!("speechSynthesis" in window)) {
     lion.classList.remove("talking");
     showFormula(part.formula);
+   
     if (part.waitForAnswer) {
-      waitingForAnswer = true;
-      document.getElementById("speechStatus").textContent = "ОЧІКУЮ ПРАВИЛЬНУ ВІДПОВІДЬ...";
-      document.getElementById("speechStatus").classList.add("waiting-answer");
-      return;
-    }
+  waitingForAnswer = true;
+  playing = false;
+  document.getElementById("lion").classList.remove("talking");
+  document.getElementById("speechStatus").textContent = "ОЧІКУЮ ПРАВИЛЬНУ ВІДПОВІДЬ...";
+  document.getElementById("speechStatus").classList.add("waiting-answer");
+  updatePlayButton();
+  return;
+}
     setTimeout(() => speakSegment(index + 1), 800);
     return;
   }
@@ -761,11 +772,15 @@ function speakSegment(index) {
     showFormula(part.formula);
 
     if (part.waitForAnswer) {
-      waitingForAnswer = true;
-      document.getElementById("speechStatus").textContent = "ОЧІКУЮ ПРАВИЛЬНУ ВІДПОВІДЬ...";
-      document.getElementById("speechStatus").classList.add("waiting-answer");
-      return;
-    }
+  waitingForAnswer = true;
+  playing = false;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  document.getElementById("lion").classList.remove("talking");
+  document.getElementById("speechStatus").textContent = "ОЧІКУЮ ПРАВИЛЬНУ ВІДПОВІДЬ...";
+  document.getElementById("speechStatus").classList.add("waiting-answer");
+  updatePlayButton();
+  return;
+}
 
     setTimeout(() => {
       if (!stopped && !waitingForAnswer) speakSegment(index + 1);
@@ -782,24 +797,90 @@ function speakSegment(index) {
 
 function resumeAfterAnswer() {
   if (!waitingForAnswer) return;
+
   waitingForAnswer = false;
   document.getElementById("speechStatus").classList.remove("waiting-answer");
+
   const nextIndex = current + 1;
+  playing = true;
+  updatePlayButton();
+
   setTimeout(() => {
     if (!stopped) speakSegment(nextIndex);
   }, 900);
 }
 
+function updatePlayButton() {
+  const btn = document.getElementById("playButton");
+  if (!btn) return;
+
+  if (playing) {
+    btn.disabled = true;
+    btn.textContent = "▶ Йде пояснення...";
+  } else if (waitingForAnswer) {
+    btn.disabled = true;
+    btn.textContent = "▶ Чекаю відповідь...";
+  } else if (hasStarted && current < lesson.length) {
+    btn.disabled = false;
+    btn.textContent = "▶ Продовжити";
+  } else {
+    btn.disabled = false;
+    btn.textContent = "▶ Розпочати пояснення";
+  }
+}
+
+function startOrResume() {
+  if (playing) return;
+
+  if (hasStarted && current < lesson.length) {
+    // Продовжити з місця зупинки
+    resumeLesson();
+  } else {
+    // Почати спочатку
+    startLesson();
+  }
+}
+
+function resumeLesson() {
+  if (playing || waitingForAnswer) return;
+
+  stopSpeechOnly();
+  stopped = false;
+  playing = true;
+
+  updatePlayButton();
+  document.getElementById("speechStatus").textContent = "ПРОДОВЖУЄМО ПОЯСНЕННЯ";
+  document.getElementById("speechStatus").classList.remove("waiting-answer");
+
+  selectedMaleVoice = pickMaleVoice();
+  speakSegment(current);   // ← з того етапу, де зупинили
+}
+
 function startLesson() {
   if (playing) return;
+
   stopSpeechOnly();
   stopped = false;
   playing = true;
   waitingForAnswer = false;
-  document.getElementById("playButton").disabled = true;
+  hasStarted = true;
+  current = 0;
+
+  // Скидаємо формули при новому старті
+  document.querySelectorAll(".formula-step, .final-answer, .warning, .quiz-block")
+    .forEach(el => el.classList.remove("visible"));
+  document.querySelectorAll(".feedback").forEach(f => f.textContent = "");
+  document.querySelectorAll(".quiz-block button").forEach(b => {
+    b.classList.remove("correct", "wrong");
+    b.disabled = false;
+  });
+
+  updatePlayButton();
   document.getElementById("speechStatus").textContent = "ГОТУЄМОСЯ ДО ПОЯСНЕННЯ";
   document.getElementById("speechStatus").classList.remove("waiting-answer");
+
   selectedMaleVoice = pickMaleVoice();
+
   if (speechSynthesis.getVoices().length === 0) {
     speechSynthesis.onvoiceschanged = () => {
       selectedMaleVoice = pickMaleVoice();
@@ -818,37 +899,47 @@ function stopSpeechOnly() {
 function stopLesson() {
   stopped = true;
   playing = false;
-  waitingForAnswer = false;
   stopSpeechOnly();
-  document.getElementById("playButton").disabled = false;
+
+  updatePlayButton();
   document.getElementById("speechStatus").textContent = "ПОЯСНЕННЯ ЗУПИНЕНО";
   document.getElementById("speechStatus").classList.remove("waiting-answer");
 }
-
+  
 function finishLesson() {
   playing = false;
   stopped = true;
   waitingForAnswer = false;
+  hasStarted = false;
+  current = lesson.length;
+
   document.getElementById("lion").classList.remove("talking");
-  document.getElementById("playButton").disabled = false;
+  updatePlayButton();
   document.getElementById("speechStatus").textContent = "ПОЯСНЕННЯ ЗАВЕРШЕНО";
   document.getElementById("speechStatus").classList.remove("waiting-answer");
 }
-
 function resetLesson() {
   stopLesson();
   current = 0;
   waitingForAnswer = false;
+  hasStarted = false;
+  playing = false;
+  stopped = false;
+
   document.querySelectorAll(".formula-step, .final-answer, .warning, .quiz-block")
     .forEach(el => el.classList.remove("visible"));
+
   document.getElementById("speechText").textContent = lesson[0].text;
   document.getElementById("speechStatus").textContent = "ГОТОВИЙ ДО ПОЯСНЕННЯ";
   document.getElementById("speechStatus").classList.remove("waiting-answer");
+
   document.querySelectorAll(".feedback").forEach(f => f.textContent = "");
   document.querySelectorAll(".quiz-block button").forEach(b => {
     b.classList.remove("correct", "wrong");
     b.disabled = false;
   });
+
+  updatePlayButton();
 }
 
 function checkAnswer(button, correct, feedbackId, quizNum) {
