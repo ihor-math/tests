@@ -751,9 +751,25 @@ function speakSegment(index) {
   utterance.volume = 1;
 
   const voices = speechSynthesis.getVoices();
-  const ukrainianVoice = voices.find(v =>
-    v.lang.toLowerCase().startsWith("uk")
-  );
+
+const ukrainianVoices = voices.filter(v =>
+  v.lang.toLowerCase().startsWith("uk")
+);
+
+// Насамперед шукаємо чоловічий український голос
+const maleVoice = ukrainianVoices.find(v =>
+  /ostap|mykhailo|міхаїл|михайло|male|man/i.test(v.name)
+);
+
+if (maleVoice) {
+  utterance.voice = maleVoice;
+} else if (ukrainianVoices.length > 0) {
+  utterance.voice = ukrainianVoices[0];
+}
+
+utterance.rate = 0.85;
+utterance.pitch = 0.75;
+utterance.volume = 1;
 
   if (ukrainianVoice) {
     utterance.voice = ukrainianVoice;
