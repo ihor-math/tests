@@ -792,6 +792,7 @@ function showFormula(id) {
   }
 }
 
+
 function speakSegment(index) {
   if (stopped || index >= lesson.length) {
     finishLesson();
@@ -809,11 +810,9 @@ function speakSegment(index) {
   const lion = document.getElementById("lion");
   lion.classList.add("talking");
 
-  // === ГОЛОВНА ЗМІНА: показуємо формулу/малюнок ПЕРЕД голосом ===
-  showFormula(part.formula);
-
   if (!("speechSynthesis" in window)) {
     lion.classList.remove("talking");
+    showFormula(part.formula);
     if (part.waitForAnswer) {
       waitingForAnswer = true;
       playing = false;
@@ -823,10 +822,16 @@ function speakSegment(index) {
       updatePlayButton();
       return;
     }
-    setTimeout(() => speakSegment(index + 1), 800);
+    // замість показу одразу
+setTimeout(() => {
+  if (!stopped) showFormula(part.formula);
+}, 400);   // 300–600 мс — підберіть на слух
     return;
   }
 
+
+
+  
   const utterance = new SpeechSynthesisUtterance(part.text);
   utterance.lang = "uk-UA";
   utterance.rate = 0.86;
