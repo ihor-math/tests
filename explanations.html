@@ -315,6 +315,7 @@ button:disabled {
 .formula-step.cyan { border-left: 5px solid var(--cyan); }
 .formula-step.orange { border-left: 5px solid var(--orange); }
 .formula-step.green { border-left: 5px solid var(--green); }
+.formula-step.purple { border-left: 5px solid #7c3aed; }
 
 .final-answer {
   background: #eaf7ef;
@@ -357,10 +358,11 @@ button:disabled {
 
 .quiz-block {
   background: #f7fafc;
-  border: 1px solid #dce8f2;
+  border: 2px solid #1674bd;
   border-radius: 15px;
   padding: 20px;
   margin: 18px 0;
+  box-shadow: 0 4px 18px rgba(22, 116, 189, 0.12);
 }
 
 .quiz-block .quiz-title {
@@ -397,6 +399,11 @@ button:disabled {
   min-height: 24px;
   font-weight: 700;
   margin-top: 10px;
+}
+
+.waiting-answer {
+  color: #b36a19 !important;
+  font-weight: 800;
 }
 
 footer {
@@ -532,6 +539,11 @@ footer {
     <div class="math">$$\overline{z}=a-bi$$</div>
   </div>
 
+  <div class="formula-step purple" id="formulaExample">
+    <div class="step-label">НАШ ПРИКЛАД</div>
+    <div class="math">$$z=-6+7i$$</div>
+  </div>
+
   <div class="formula-step orange" id="formula3">
     <div class="step-label">ПІДСТАВЛЯЄМО ЗНАЧЕННЯ</div>
     <div class="math">$$\overline{z}=-6-7i$$</div>
@@ -542,22 +554,36 @@ footer {
     <div class="math">$$\boxed{-6-7i}$$</div>
   </div>
 
-  <!-- Тренування 1 -->
   <div class="quiz-block" id="quiz1">
-    <div class="quiz-title">ТРЕНУВАЛЬНЕ ЗАПИТАННЯ 1</div>
+    <div class="quiz-title">ТРЕНУВАЛЬНЕ ЗАПИТАННЯ 1 · СПРЯЖЕНЕ</div>
     <p class="quiz-question">Яке число є спряженим до \(z=3-5i\)?</p>
     <div class="controls">
-      <button onclick="checkAnswer(this, false, 'feedback1')">−3 + 5i</button>
-      <button onclick="checkAnswer(this, true, 'feedback1')">3 + 5i</button>
-      <button onclick="checkAnswer(this, false, 'feedback1')">−3 − 5i</button>
+      <button onclick="checkAnswer(this, false, 'feedback1', 1)">−3 + 5i</button>
+      <button onclick="checkAnswer(this, true, 'feedback1', 1)">3 + 5i</button>
+      <button onclick="checkAnswer(this, false, 'feedback1', 1)">−3 − 5i</button>
     </div>
     <div class="feedback" id="feedback1"></div>
   </div>
 
   <!-- ПРОТИЛЕЖНЕ -->
-  <div class="formula-step green" id="opposite">
-    <div class="step-label">ПРОТИЛЕЖНЕ КОМПЛЕКСНЕ ЧИСЛО</div>
-    <div class="math">$$-z=-(-6+7i)=6-7i$$</div>
+  <div class="formula-step blue" id="opp1">
+    <div class="step-label">ЗАГАЛЬНИЙ ВИГЛЯД</div>
+    <div class="math">$$z=a+bi$$</div>
+  </div>
+
+  <div class="formula-step cyan" id="opp2">
+    <div class="step-label">ПРАВИЛО ПРОТИЛЕЖНОГО</div>
+    <div class="math">$$-z=-a-bi$$</div>
+  </div>
+
+  <div class="formula-step purple" id="oppExample">
+    <div class="step-label">НАШ ПРИКЛАД</div>
+    <div class="math">$$z=-6+7i$$</div>
+  </div>
+
+  <div class="formula-step orange" id="opp3">
+    <div class="step-label">ПІДСТАВЛЯЄМО ЗНАЧЕННЯ</div>
+    <div class="math">$$-z=-(-6)-7i=6-7i$$</div>
   </div>
 
   <div class="final-answer" id="oppositeAnswer">
@@ -565,14 +591,13 @@ footer {
     <div class="math">$$\boxed{6-7i}$$</div>
   </div>
 
-  <!-- Тренування 2 -->
   <div class="quiz-block" id="quiz2">
-    <div class="quiz-title">ТРЕНУВАЛЬНЕ ЗАПИТАННЯ 2</div>
+    <div class="quiz-title">ТРЕНУВАЛЬНЕ ЗАПИТАННЯ 2 · ПРОТИЛЕЖНЕ</div>
     <p class="quiz-question">Яке число є протилежним до \(z=-4+2i\)?</p>
     <div class="controls">
-      <button onclick="checkAnswer(this, false, 'feedback2')">−4 − 2i</button>
-      <button onclick="checkAnswer(this, true, 'feedback2')">4 − 2i</button>
-      <button onclick="checkAnswer(this, false, 'feedback2')">4 + 2i</button>
+      <button onclick="checkAnswer(this, false, 'feedback2', 2)">−4 − 2i</button>
+      <button onclick="checkAnswer(this, true, 'feedback2', 2)">4 − 2i</button>
+      <button onclick="checkAnswer(this, false, 'feedback2', 2)">4 + 2i</button>
     </div>
     <div class="feedback" id="feedback2"></div>
   </div>
@@ -609,7 +634,11 @@ const lesson = [
     formula: "formula2"
   },
   {
-    text: "Переходимо до конкретного прикладу. Мінус шість залишаємо без змін. Плюс сім і змінюємо на мінус сім і.",
+    text: "Ось наше число. Дійсна частина — мінус шість, уявна частина — плюс сім і.",
+    formula: "formulaExample"
+  },
+  {
+    text: "Підставляємо значення. Мінус шість залишаємо без змін. Плюс сім і змінюємо на мінус сім і.",
     formula: "formula3"
   },
   {
@@ -617,27 +646,41 @@ const lesson = [
     formula: "finalAnswer"
   },
   {
-    text: "Тепер перевір себе! Вибери правильну відповідь у тренувальному запитанні про спряжене число.",
-    formula: "quiz1"
+    text: "Тепер перевір себе! Вибери правильну відповідь у тренувальному запитанні про спряжене число. Я чекаю на твою відповідь.",
+    formula: "quiz1",
+    waitForAnswer: true
   },
   {
-    text: "Тепер розглянемо інше поняття — протилежне комплексне число. Щоб його знайти, потрібно змінити знаки і дійсної, і уявної частин.",
+    text: "Молодець! Тепер розглянемо інше поняття — протилежне комплексне число.",
     formula: null
   },
   {
-    text: "Застосуємо це правило до нашого числа. Мінус шість змінюємо на плюс шість. Плюс сім і змінюємо на мінус сім і.",
-    formula: "opposite"
+    text: "Знову починаємо із загального вигляду комплексного числа.",
+    formula: "opp1"
+  },
+  {
+    text: "Щоб знайти протилежне число, потрібно змінити знаки і дійсної, і уявної частин.",
+    formula: "opp2"
+  },
+  {
+    text: "Повертаємося до нашого прикладу. Число мінус шість плюс сім і.",
+    formula: "oppExample"
+  },
+  {
+    text: "Підставляємо. Мінус шість змінюємо на плюс шість. Плюс сім і змінюємо на мінус сім і.",
+    formula: "opp3"
   },
   {
     text: "Отже, протилежне число дорівнює плюс шість мінус сім і.",
     formula: "oppositeAnswer"
   },
   {
-    text: "А тепер тренувальне запитання вже про протилежне число. Вибери правильну відповідь!",
-    formula: "quiz2"
+    text: "А тепер тренувальне запитання вже про протилежне число. Вибери правильну відповідь! Я чекаю.",
+    formula: "quiz2",
+    waitForAnswer: true
   },
   {
-    text: "УВАГА! Запам'ятай різницю. Спряжене — змінюємо лише знак уявної частини. Протилежне — змінюємо знаки обох частин. НЕ ПЛУТАЙ ЦІ ДВА ПОНЯТТЯ!",
+    text: "Відмінно! УВАГА! Запам'ятай різницю. Спряжене — змінюємо лише знак уявної частини. Протилежне — змінюємо знаки обох частин. НЕ ПЛУТАЙ ЦІ ДВА ПОНЯТТЯ!",
     formula: "warning"
   }
 ];
@@ -645,25 +688,22 @@ const lesson = [
 let current = 0;
 let playing = false;
 let stopped = false;
+let waitingForAnswer = false;
 let selectedMaleVoice = null;
 
 function pickMaleVoice() {
   const voices = speechSynthesis.getVoices();
-
   const maleUk = voices.find(v =>
     v.lang.toLowerCase().startsWith("uk") &&
     /ostap|mykhailo|михайло|dmytro|дмитро|andriy|андрій|male|man|masculine/i.test(v.name)
   );
   if (maleUk) return maleUk;
-
   const anyUk = voices.find(v => v.lang.toLowerCase().startsWith("uk"));
   if (anyUk) return anyUk;
-
   const maleOther = voices.find(v =>
     /male|man|david|mark|paul|george|alexander|dmitri|yuri/i.test(v.name)
   );
   if (maleOther) return maleOther;
-
   return null;
 }
 
@@ -672,7 +712,6 @@ function showFormula(id) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.add("visible");
-
   if (window.MathJax && MathJax.typesetPromise) {
     MathJax.typesetPromise([el]).catch(() => {});
   }
@@ -683,6 +722,7 @@ function speakSegment(index) {
     finishLesson();
     return;
   }
+  if (waitingForAnswer) return;
 
   current = index;
   const part = lesson[index];
@@ -697,6 +737,12 @@ function speakSegment(index) {
   if (!("speechSynthesis" in window)) {
     lion.classList.remove("talking");
     showFormula(part.formula);
+    if (part.waitForAnswer) {
+      waitingForAnswer = true;
+      document.getElementById("speechStatus").textContent = "ОЧІКУЮ ПРАВИЛЬНУ ВІДПОВІДЬ...";
+      document.getElementById("speechStatus").classList.add("waiting-answer");
+      return;
+    }
     setTimeout(() => speakSegment(index + 1), 800);
     return;
   }
@@ -705,23 +751,24 @@ function speakSegment(index) {
   utterance.lang = "uk-UA";
   utterance.rate = 0.86;
   utterance.volume = 1;
-  utterance.pitch = 0.55;   // мужній низький голос
-
-  if (selectedMaleVoice) {
-    utterance.voice = selectedMaleVoice;
-  }
+  utterance.pitch = 0.55;
+  if (selectedMaleVoice) utterance.voice = selectedMaleVoice;
 
   utterance.onend = () => {
     lion.classList.remove("talking");
     if (stopped) return;
-
     showFormula(part.formula);
 
-    const delay = (part.formula === "quiz1" || part.formula === "quiz2") ? 1400 : 700;
+    if (part.waitForAnswer) {
+      waitingForAnswer = true;
+      document.getElementById("speechStatus").textContent = "ОЧІКУЮ ПРАВИЛЬНУ ВІДПОВІДЬ...";
+      document.getElementById("speechStatus").classList.add("waiting-answer");
+      return;
+    }
 
     setTimeout(() => {
-      if (!stopped) speakSegment(index + 1);
-    }, delay);
+      if (!stopped && !waitingForAnswer) speakSegment(index + 1);
+    }, 700);
   };
 
   utterance.onerror = () => {
@@ -732,18 +779,26 @@ function speakSegment(index) {
   speechSynthesis.speak(utterance);
 }
 
+function resumeAfterAnswer() {
+  if (!waitingForAnswer) return;
+  waitingForAnswer = false;
+  document.getElementById("speechStatus").classList.remove("waiting-answer");
+  const nextIndex = current + 1;
+  setTimeout(() => {
+    if (!stopped) speakSegment(nextIndex);
+  }, 900);
+}
+
 function startLesson() {
   if (playing) return;
-
   stopSpeechOnly();
   stopped = false;
   playing = true;
-
+  waitingForAnswer = false;
   document.getElementById("playButton").disabled = true;
   document.getElementById("speechStatus").textContent = "ГОТУЄМОСЯ ДО ПОЯСНЕННЯ";
-
+  document.getElementById("speechStatus").classList.remove("waiting-answer");
   selectedMaleVoice = pickMaleVoice();
-
   if (speechSynthesis.getVoices().length === 0) {
     speechSynthesis.onvoiceschanged = () => {
       selectedMaleVoice = pickMaleVoice();
@@ -755,56 +810,57 @@ function startLesson() {
 }
 
 function stopSpeechOnly() {
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   document.getElementById("lion").classList.remove("talking");
 }
 
 function stopLesson() {
   stopped = true;
   playing = false;
+  waitingForAnswer = false;
   stopSpeechOnly();
   document.getElementById("playButton").disabled = false;
   document.getElementById("speechStatus").textContent = "ПОЯСНЕННЯ ЗУПИНЕНО";
+  document.getElementById("speechStatus").classList.remove("waiting-answer");
 }
 
 function finishLesson() {
   playing = false;
   stopped = true;
+  waitingForAnswer = false;
   document.getElementById("lion").classList.remove("talking");
   document.getElementById("playButton").disabled = false;
   document.getElementById("speechStatus").textContent = "ПОЯСНЕННЯ ЗАВЕРШЕНО";
+  document.getElementById("speechStatus").classList.remove("waiting-answer");
 }
 
 function resetLesson() {
   stopLesson();
   current = 0;
-
+  waitingForAnswer = false;
   document.querySelectorAll(".formula-step, .final-answer, .warning, .quiz-block")
     .forEach(el => el.classList.remove("visible"));
-
   document.getElementById("speechText").textContent = lesson[0].text;
   document.getElementById("speechStatus").textContent = "ГОТОВИЙ ДО ПОЯСНЕННЯ";
-
+  document.getElementById("speechStatus").classList.remove("waiting-answer");
   document.querySelectorAll(".feedback").forEach(f => f.textContent = "");
   document.querySelectorAll(".quiz-block button").forEach(b => {
     b.classList.remove("correct", "wrong");
+    b.disabled = false;
   });
 }
 
-function checkAnswer(button, correct, feedbackId) {
+function checkAnswer(button, correct, feedbackId, quizNum) {
   const feedback = document.getElementById(feedbackId);
   const parent = button.closest(".quiz-block");
-
-  parent.querySelectorAll("button").forEach(b => {
-    b.classList.remove("correct", "wrong");
-  });
+  parent.querySelectorAll("button").forEach(b => b.classList.remove("correct", "wrong"));
 
   if (correct) {
     button.classList.add("correct");
-    feedback.textContent = "ПРАВИЛЬНО!";
+    feedback.textContent = "ПРАВИЛЬНО! Продовжуємо.";
     feedback.style.color = "#198754";
+    parent.querySelectorAll("button").forEach(b => b.disabled = true);
+    resumeAfterAnswer();
   } else {
     button.classList.add("wrong");
     feedback.textContent = "НЕПРАВИЛЬНО. Спробуй ще раз!";
