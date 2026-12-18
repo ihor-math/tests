@@ -823,9 +823,7 @@ function speakSegment(index) {
       return;
     }
     // замість показу одразу
-setTimeout(() => {
-  if (!stopped) showFormula(part.formula);
-}, 400);   // 300–600 мс — підберіть на слух
+setTimeout(() => speakSegment(index + 1), 800);
     return;
   }
 
