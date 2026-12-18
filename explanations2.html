@@ -792,7 +792,6 @@ function showFormula(id) {
   }
 }
 
-
 function speakSegment(index) {
   if (stopped || index >= lesson.length) {
     finishLesson();
@@ -822,50 +821,9 @@ function speakSegment(index) {
       updatePlayButton();
       return;
     }
-    // замість показу одразу
-setTimeout(() => speakSegment(index + 1), 800);
+    setTimeout(() => speakSegment(index + 1), 800);
     return;
   }
-
-
-
-  
-  const utterance = new SpeechSynthesisUtterance(part.text);
-  utterance.lang = "uk-UA";
-  utterance.rate = 0.86;
-  utterance.volume = 1;
-  utterance.pitch = 0.55;
-  if (selectedMaleVoice) utterance.voice = selectedMaleVoice;
-
-  utterance.onend = () => {
-    lion.classList.remove("talking");
-    if (stopped) return;
-
-    // showFormula вже викликали раніше — тут більше не треба
-
-    if (part.waitForAnswer) {
-      waitingForAnswer = true;
-      playing = false;
-      if ("speechSynthesis" in window) speechSynthesis.cancel();
-      document.getElementById("lion").classList.remove("talking");
-      document.getElementById("speechStatus").textContent = "ОЧІКУЮ ПРАВИЛЬНУ ВІДПОВІДЬ...";
-      document.getElementById("speechStatus").classList.add("waiting-answer");
-      updatePlayButton();
-      return;
-    }
-
-    setTimeout(() => {
-      if (!stopped && !waitingForAnswer) speakSegment(index + 1);
-    }, 700);
-  };
-
-  utterance.onerror = () => {
-    lion.classList.remove("talking");
-    if (!stopped) finishLesson();
-  };
-
-  speechSynthesis.speak(utterance);
-}
 
   const utterance = new SpeechSynthesisUtterance(part.text);
   utterance.lang = "uk-UA";
