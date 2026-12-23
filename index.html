@@ -188,6 +188,27 @@ input::placeholder {
     background: linear-gradient(90deg, #d5ad55, transparent);
 }
 
+/* Підтвердження режиму підготовки */
+
+.practice-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #e1e7ed;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 15px 0;
+}
+
+.practice-choice input {
+    width: 20px;
+    height: 20px;
+    accent-color: #d5ad55;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
 .mode-note {
     text-align: center;
     color: #c5ced6;
@@ -216,6 +237,7 @@ input::placeholder {
     background: #4a5a68;
     color: #a8b4be;
     cursor: not-allowed;
+    transform: none;
 }
 
 .start-button:not(:disabled):hover {
@@ -435,6 +457,14 @@ footer .author {
                 РЕЖИМ 2 — ПІДГОТОВКА
             </div>
 
+            <label class="practice-choice" for="confirmPractice">
+                <input
+                    type="checkbox"
+                    id="confirmPractice"
+                >
+                <span>Я обираю режим підготовки</span>
+            </label>
+
             <p class="mode-note">
                 Без введення прізвища та групи.
                 Результат не зараховується.
@@ -444,6 +474,7 @@ footer .author {
                 type="button"
                 class="start-button practice-button"
                 id="practiceButton"
+                disabled
             >
                 РОЗПОЧАТИ ПІДГОТОВКУ
             </button>
@@ -473,17 +504,24 @@ footer .author {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
 
 const form = document.getElementById('startForm');
 const fullName = document.getElementById('fullName');
 const group = document.getElementById('group');
+
 const examButton = document.getElementById('examButton');
 const practiceButton = document.getElementById('practiceButton');
+const confirmPractice = document.getElementById('confirmPractice');
+
 const message = document.getElementById('message');
 
-function updatePage() {
+/* Активація кнопки режиму 1 */
+
+function updateExamButton() {
+
     const ready =
         fullName.value.trim() !== '' &&
         group.value.trim() !== '';
@@ -491,17 +529,38 @@ function updatePage() {
     examButton.disabled = !ready;
 }
 
-fullName.addEventListener('input', updatePage);
-group.addEventListener('input', updatePage);
+fullName.addEventListener('input', updateExamButton);
+group.addEventListener('input', updateExamButton);
+
+/* Активація кнопки режиму 2 */
+
+confirmPractice.addEventListener('change', function() {
+
+    practiceButton.disabled = !this.checked;
+
+});
+
+/* Запуск офіційного екзамену */
 
 form.addEventListener('submit', function(event) {
+
     event.preventDefault();
+
     startAttempt('exam');
+
 });
 
+/* Запуск підготовки */
+
 practiceButton.addEventListener('click', function() {
+
+    if (!confirmPractice.checked) return;
+
     startAttempt('practice');
+
 });
+
+/* Створення спроби та перехід до тесту */
 
 async function startAttempt(mode) {
 
@@ -511,13 +570,18 @@ async function startAttempt(mode) {
     const studyGroup = practice ? '' : group.value.trim();
 
     if (!practice && (!name || !studyGroup)) {
+
         message.textContent =
             'Заповніть прізвище, ім’я та групу.';
+
         return;
     }
 
     examButton.disabled = true;
     practiceButton.disabled = true;
+    confirmPractice.disabled = true;
+    fullName.disabled = true;
+    group.disabled = true;
 
     const activeButton = practice ? practiceButton : examButton;
 
@@ -529,7 +593,11 @@ async function startAttempt(mode) {
     try {
 
         if (!window.supabase) {
-            throw new Error('Бібліотека Supabase не завантажилася.');
+
+            throw new Error(
+                'Бібліотека Supabase не завантажилася.'
+            );
+
         }
 
         const db = window.supabase.createClient(
@@ -547,14 +615,21 @@ async function startAttempt(mode) {
         );
 
         if (error) throw error;
-        if (!data) throw new Error('Не отримано ID спроби.');
+
+        if (!data) {
+
+            throw new Error('Не отримано ID спроби.');
+
+        }
 
         const participant = {
+
             attemptId: data,
             mode: mode,
             fullName: name,
             group: studyGroup,
             startedAt: new Date().toISOString()
+
         };
 
         sessionStorage.setItem(
@@ -569,20 +644,27 @@ async function startAttempt(mode) {
         console.error(error);
 
         message.style.color = '#ff9999';
+
         message.textContent =
             'Помилка збереження даних. Спробуйте ще раз.';
-
-        examButton.disabled = false;
-        practiceButton.disabled = false;
 
         examButton.textContent = 'РОЗПОЧАТИ ЕКЗАМЕН';
         practiceButton.textContent = 'РОЗПОЧАТИ ПІДГОТОВКУ';
 
-        updatePage();
+        confirmPractice.disabled = false;
+        fullName.disabled = false;
+        group.disabled = false;
+
+        updateExamButton();
+
+        practiceButton.disabled = !confirmPractice.checked;
+
     }
+
 }
 
-updatePage();
+updateExamButton();
+
 </script>
 
 </body>
