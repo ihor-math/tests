@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -14,8 +15,7 @@ body {
     margin: 0;
     min-height: 100vh;
     font-family: Arial, sans-serif;
-    background:
-        radial-gradient(ellipse at top, #2a4259 0%, #0d141c 70%);
+    background: radial-gradient(ellipse at top, #2a4259 0%, #0d141c 70%);
     color: #f1f3f5;
     display: flex;
     flex-direction: column;
@@ -29,11 +29,10 @@ header {
 }
 
 header .logo {
-    height: 2.5cm;   /* ≈ 2–3 см */
+    height: 2.5cm;
     width: auto;
     display: block;
     margin: 0 auto;
-    background: transparent;
     object-fit: contain;
 }
 
@@ -46,13 +45,15 @@ header h1 {
 header p {
     color: #c5ced6;
     margin: 0;
+    font-size: clamp(12px, 3.1vw, 16px);
+    white-space: nowrap;
 }
 
 .container {
     width: 92%;
     max-width: 560px;
-    margin: 45px auto;
-    padding: 30px;
+    margin: 35px auto;
+    padding: 27px 30px;
     background: #172530;
     border: 1px solid #4a5f72;
     border-top: 4px solid #d5ad55;
@@ -60,29 +61,91 @@ header p {
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
 }
 
+/* Заголовок і ялинка */
+
+.intro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.intro-text {
+    text-align: center;
+}
+
 h2 {
     color: #e4bd67;
-    text-align: center;
-    margin-top: 0;
+    margin: 0 0 7px;
+    font-size: 25px;
 }
 
 .description {
-    text-align: center;
     color: #c5ced6;
-    line-height: 1.6;
-    margin-bottom: 25px;
+    line-height: 1.5;
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Новорічна ялинка */
+
+.tree {
+    width: 76px;
+    height: 94px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 5px rgba(255, 210, 100, 0.3));
+}
+
+.tree-lights {
+    animation: glow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+}
+
+/* Блоки режимів */
+
+.mode-box {
+    padding: 17px;
+    border-radius: 11px;
+    background: #1e3346;
+}
+
+.exam-box {
+    border: 1px solid #b8954d;
+}
+
+.practice-box {
+    border: 1px solid #4a718e;
+    background: #1b3040;
+}
+
+.mode-title {
+    color: #e4bd67;
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.practice-box .mode-title {
+    color: #a9cde8;
 }
 
 label.field-label {
     display: block;
-    margin: 18px 0 8px;
+    margin: 13px 0 7px;
     color: #e1e7ed;
     font-weight: bold;
+    font-size: 14px;
 }
 
 input[type="text"] {
     width: 100%;
-    padding: 14px;
+    padding: 13px;
     border: 1px solid #4a5f72;
     border-radius: 8px;
     background: #0d141c;
@@ -100,48 +163,50 @@ input::placeholder {
     color: #8493a2;
 }
 
-.practice-box {
+/* Золотиста лінія */
+
+.mode-divider {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
-    margin-top: 25px;
-    padding: 17px;
-    background: #1e3346;
-    border: 1px solid #4a5f72;
-    border-radius: 10px;
-    cursor: pointer;
+    margin: 17px 0;
+    color: #d5ad55;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
 }
 
-.practice-box input {
-    width: 21px;
-    height: 21px;
-    margin: 2px 0 0;
-    accent-color: #d5ad55;
-    cursor: pointer;
-    flex-shrink: 0;
+.mode-divider::before,
+.mode-divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, #d5ad55);
 }
 
-.practice-box strong {
-    display: block;
-    color: #e4bd67;
-    font-size: 16px;
-    margin-bottom: 6px;
+.mode-divider::after {
+    background: linear-gradient(90deg, #d5ad55, transparent);
 }
 
-.practice-box small {
+.mode-note {
+    text-align: center;
     color: #c5ced6;
+    font-size: 13px;
+    margin: 0 0 15px;
     line-height: 1.5;
 }
 
+/* Кнопки */
+
 .start-button {
     width: 100%;
-    padding: 16px;
-    margin-top: 25px;
+    padding: 15px;
+    margin-top: 17px;
     border: none;
     border-radius: 9px;
     background: #d5ad55;
     color: #0d141c;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     transition: 0.2s;
@@ -156,6 +221,15 @@ input::placeholder {
 .start-button:not(:disabled):hover {
     background: #edcb79;
     transform: translateY(-2px);
+}
+
+.practice-button {
+    background: #426b88;
+    color: white;
+}
+
+.practice-button:not(:disabled):hover {
+    background: #5685a6;
 }
 
 #message {
@@ -191,14 +265,10 @@ footer .author {
     font-size: 12px;
 }
 
-[hidden] {
-    display: none !important;
-}
-
 @media(max-width: 480px) {
     .container {
-        padding: 23px 18px;
-        margin: 28px auto;
+        padding: 22px 17px;
+        margin: 25px auto;
     }
 
     header {
@@ -209,17 +279,23 @@ footer .author {
         height: 2cm;
     }
 
+    .tree {
+        width: 62px;
+        height: 82px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
     .info {
         gap: 12px;
     }
+
+    .mode-box {
+        padding: 14px;
+    }
 }
-header p {
-    color: #c5ced6;
-    margin: 0;
-    font-size: clamp(12px, 3.1vw, 16px);   /* автоматично зменшується */
-    white-space: nowrap;
-}
-    
 </style>
 </head>
 
@@ -233,65 +309,146 @@ header p {
 
 <main class="container">
 
-    <h2>Вітаю!</h2>
+    <div class="intro">
 
-    <p class="description">
-        Для початку роботи заповніть дані учасника
-        або оберіть режим підготовки до екзамену
-    </p>
+        <div class="intro-text">
+            <h2>Вітаю!</h2>
+            <p class="description">
+                Оберіть потрібний режим роботи
+            </p>
+        </div>
+
+        <!-- Новорічна ялинка -->
+        <svg class="tree" viewBox="0 0 100 125"
+             xmlns="http://www.w3.org/2000/svg">
+
+            <defs>
+                <radialGradient id="starGlow">
+                    <stop offset="0%" stop-color="#fff5bd"/>
+                    <stop offset="100%" stop-color="#e4bd67" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+
+            <circle cx="50" cy="12" r="15"
+                    fill="url(#starGlow)"/>
+
+            <path d="M50 2 L53 9 L61 10 L55 15
+                     L57 23 L50 19 L43 23 L45 15
+                     L39 10 L47 9 Z"
+                  fill="#f5d77c"/>
+
+            <path d="M50 20 L24 55 H38 L16 83
+                     H40 L28 103 H72 L60 83
+                     H84 L62 55 H76 Z"
+                  fill="#176448"
+                  stroke="#287e59"
+                  stroke-width="1.5"/>
+
+            <rect x="43" y="102" width="14" height="13"
+                  rx="2" fill="#93633e"/>
+
+            <!-- Гірлянда -->
+            <path d="M32 51 Q50 63 68 51
+                     M25 77 Q50 90 75 77
+                     M37 97 Q50 103 63 97"
+                  fill="none" stroke="#e4bd67"
+                  stroke-width="1.5"/>
+
+            <!-- Іграшки -->
+            <g stroke="#f5d77c" stroke-width="0.8">
+                <circle cx="39" cy="47" r="4" fill="#d74e45"/>
+                <circle cx="58" cy="58" r="4" fill="#e4bd67"/>
+                <circle cx="48" cy="72" r="4" fill="#5d9cc3"/>
+                <circle cx="68" cy="78" r="4" fill="#d74e45"/>
+                <circle cx="34" cy="84" r="4" fill="#e4bd67"/>
+                <circle cx="52" cy="94" r="4" fill="#d74e45"/>
+            </g>
+
+            <!-- Вогники -->
+            <g class="tree-lights">
+                <circle cx="48" cy="51" r="2.2" fill="#fff2a3"/>
+                <circle cx="61" cy="72" r="2.2" fill="#fff2a3"/>
+                <circle cx="40" cy="90" r="2.2" fill="#fff2a3"/>
+                <circle cx="54" cy="83" r="2.2" fill="#ffffff"/>
+                <circle cx="31" cy="65" r="2.2" fill="#ffffff"/>
+            </g>
+
+        </svg>
+    </div>
 
     <form id="startForm">
 
-        <div id="participantFields">
+        <!-- РЕЖИМ 1 -->
+        <section class="mode-box exam-box">
 
-            <label class="field-label" for="fullName">
-                Прізвище та ім'я
-            </label>
+            <div class="mode-title">
+                РЕЖИМ 1 — ЕКЗАМЕН
+            </div>
 
-            <input
-                type="text"
-                id="fullName"
-                placeholder="Введіть прізвище та ім'я"
-                autocomplete="name"
+            <div id="participantFields">
+
+                <label class="field-label" for="fullName">
+                    Прізвище та ім'я
+                </label>
+
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Введіть прізвище та ім'я"
+                    autocomplete="name"
+                    required
+                >
+
+                <label class="field-label" for="group">
+                    Навчальна група
+                </label>
+
+                <input
+                    type="text"
+                    id="group"
+                    placeholder="Наприклад, 211ВК"
+                    required
+                >
+
+            </div>
+
+            <button
+                type="submit"
+                class="start-button"
+                id="examButton"
+                disabled
             >
+                РОЗПОЧАТИ ЕКЗАМЕН
+            </button>
 
-            <label class="field-label" for="group">
-                Навчальна група
-            </label>
+        </section>
 
-            <input
-                type="text"
-                id="group"
-                placeholder="Наприклад, 211ВК"
-            >
-
+        <!-- РОЗДІЛЮВАЧ -->
+        <div class="mode-divider">
+            АБО
         </div>
 
-        <label class="practice-box" for="practiceMode">
+        <!-- РЕЖИМ 2 -->
+        <section class="mode-box practice-box">
 
-            <input
-                type="checkbox"
-                id="practiceMode"
+            <div class="mode-title">
+                РЕЖИМ 2 — ПІДГОТОВКА
+            </div>
+
+            <p class="mode-note">
+                Без введення прізвища та групи.
+                Результат не зараховується.
+            </p>
+
+            <button
+                type="button"
+                class="start-button practice-button"
+                id="practiceButton"
             >
+                РОЗПОЧАТИ ПІДГОТОВКУ
+            </button>
 
-            <span>
-                <strong>Підготовка до екзамену</strong>
-                <small>
-                    Тренувальний режим без введення
-                    прізвища та навчальної групи.
-                </small>
-            </span>
-
-        </label>
-
-        <button
-            type="submit"
-            class="start-button"
-            id="startButton"
-            disabled
-        >
-            РОЗПОЧАТИ ЕКЗАМЕН
-        </button>
+        </section>
 
         <div id="message"></div>
 
@@ -322,57 +479,55 @@ const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
 const form = document.getElementById('startForm');
 const fullName = document.getElementById('fullName');
 const group = document.getElementById('group');
-const practiceMode = document.getElementById('practiceMode');
-const participantFields = document.getElementById('participantFields');
-const startButton = document.getElementById('startButton');
+const examButton = document.getElementById('examButton');
+const practiceButton = document.getElementById('practiceButton');
 const message = document.getElementById('message');
 
 function updatePage() {
-    const practice = practiceMode.checked;
+    const ready =
+        fullName.value.trim() !== '' &&
+        group.value.trim() !== '';
 
-    participantFields.hidden = practice;
-    fullName.required = !practice;
-    group.required = !practice;
-
-    if (practice) {
-        startButton.disabled = false;
-        startButton.textContent = 'РОЗПОЧАТИ ПІДГОТОВКУ';
-    } else {
-        const ready =
-            fullName.value.trim() !== '' &&
-            group.value.trim() !== '';
-
-        startButton.disabled = !ready;
-        startButton.textContent = 'РОЗПОЧАТИ ЕКЗАМЕН';
-    }
-
-    message.textContent = '';
-    message.style.color = '#ff9999';
+    examButton.disabled = !ready;
 }
 
 fullName.addEventListener('input', updatePage);
 group.addEventListener('input', updatePage);
-practiceMode.addEventListener('change', updatePage);
 
-form.addEventListener('submit', async function(event) {
+form.addEventListener('submit', function(event) {
     event.preventDefault();
+    startAttempt('exam');
+});
 
-    const practice = practiceMode.checked;
+practiceButton.addEventListener('click', function() {
+    startAttempt('practice');
+});
+
+async function startAttempt(mode) {
+
+    const practice = mode === 'practice';
+
     const name = practice ? '' : fullName.value.trim();
     const studyGroup = practice ? '' : group.value.trim();
-    const mode = practice ? 'practice' : 'exam';
 
     if (!practice && (!name || !studyGroup)) {
-        message.textContent = 'Заповніть прізвище, ім’я та групу.';
+        message.textContent =
+            'Заповніть прізвище, ім’я та групу.';
         return;
     }
 
-    startButton.disabled = true;
-    startButton.textContent = 'ЗБЕРЕЖЕННЯ ДАНИХ...';
+    examButton.disabled = true;
+    practiceButton.disabled = true;
+
+    const activeButton = practice ? practiceButton : examButton;
+
+    activeButton.textContent = 'ЗБЕРЕЖЕННЯ ДАНИХ...';
+
     message.style.color = '#e4bd67';
     message.textContent = 'Зачекайте, записуємо дані...';
 
     try {
+
         if (!window.supabase) {
             throw new Error('Бібліотека Supabase не завантажилася.');
         }
@@ -410,18 +565,22 @@ form.addEventListener('submit', async function(event) {
         window.location.href = 'higher-math-exam.html';
 
     } catch (error) {
+
         console.error(error);
 
         message.style.color = '#ff9999';
         message.textContent =
             'Помилка збереження даних. Спробуйте ще раз.';
 
-        startButton.disabled = false;
-        startButton.textContent = practice
-            ? 'РОЗПОЧАТИ ПІДГОТОВКУ'
-            : 'РОЗПОЧАТИ ЕКЗАМЕН';
+        examButton.disabled = false;
+        practiceButton.disabled = false;
+
+        examButton.textContent = 'РОЗПОЧАТИ ЕКЗАМЕН';
+        practiceButton.textContent = 'РОЗПОЧАТИ ПІДГОТОВКУ';
+
+        updatePage();
     }
-});
+}
 
 updatePage();
 </script>
