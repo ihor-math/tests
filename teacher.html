@@ -602,40 +602,765 @@ report.appendChild(title);
   });
 
   document.getElementById('loginBtn').addEventListener('click', async () => {
-    const button = document.getElementById('loginBtn');
-    const email = document.getElementById('teacherEmail').value.trim();
-    const password = document.getElementById('teacherPassword').value;
-    if (!email || !password) {
-      showMessage(loginMessage, 'Введіть електронну пошту та пароль.');
+<script>
+'use strict';
+
+// ==========================================
+// 1. НАЛАШТУВАННЯ SUPABASE
+// ==========================================
+
+const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
+
+let db = null;
+let supabaseLoading = null;
+
+const QUESTION_POINTS = {
+  1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1,
+  7: 2, 8: 2, 9: 2,
+  10: 1, 11: 1, 12: 1, 13: 1,
+  14: 2, 15: 2
+};
+
+// ==========================================
+// 2. ЕЛЕМЕНТИ СТОРІНКИ
+// ==========================================
+
+const loginSection = document.getElementById('login');
+const dashboardSection = document.getElementById('dashboard');
+const reportView = document.getElementById('reportView');
+
+const loginMessage = document.getElementById('loginMessage');
+const dashboardMessage = document.getElementById('dashboardMessage');
+
+const loginBtn = document.getElementById('loginBtn');
+const togglePasswordBtn = document.getElementById('togglePassword');
+
+function showMessage(element, message) {
+  element.textContent = message;
+}
+
+// ==========================================
+// 3. ЗАВАНТАЖЕННЯ SUPABASE
+// ==========================================
+
+function loadSupabaseScript(url) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+
+    script.src = url;
+    script.async = true;
+
+    script.onload = () => {
+      if (window.supabase &&
+          typeof window.supabase.createClient === 'function') {
+        resolve();
+      } else {
+        reject(new Error('Бібліотека Supabase завантажилась некоректно.'));
+      }
+    };
+
+    script.onerror = () => {
+      reject(new Error('Не вдалося завантажити бібліотеку Supabase.'));
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+async function ensureSupabase() {
+  if (db) return db;
+
+  if (supabaseLoading) return supabaseLoading;
+
+  supabaseLoading = (async () => {
+    const sources = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+
+    let lastError = null;
+
+    for (const url of sources) {
+      try {
+        if (!window.supabase) {
+          await loadSupabaseScript(url);
+        }
+
+        db = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_KEY
+        );
+
+        return db;
+
+      } catch (error) {
+        lastError = error;
+        console.error('Помилка завантаження Supabase:', error);
+      }
+    }
+
+    throw lastError || new Error('Supabase недоступний.');
+  })();
+
+  try {
+    return await supabaseLoading;
+  } finally {
+    supabaseLoading = null;
+  }
+}
+
+// ==========================================
+// 4. ПОКАЗАТИ / ПРИХОВАТИ ПАРОЛЬ
+// ==========================================
+
+togglePasswordBtn.addEventListener('click', function () {
+  const password = document.getElementById('teacherPassword');
+
+  if (password.type === 'password') {
+    password.type = 'text';
+    this.textContent = 'ПРИХОВАТИ';
+  } else {
+    password.type = 'password';
+    this.textContent = 'ПОКАЗАТИ';
+  }
+});
+
+// ==========================================
+// 5. ФОРМАТУВАННЯ ДАТИ І ЧАСУ
+// ==========================================
+
+function formatDate(value) {
+  if (!value) return '—';
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? '—'
+    : date.toLocaleString('uk-UA');
+}
+
+function formatDateShort(value) {
+  if (!value) return '—';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return '—';
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+
+  return `${day}.${month}.${year} (${hours}:${minutes})`;
+}
+
+function formatDuration(startedAt, finishedAt) {
+  if (!startedAt || !finishedAt) return '—';
+
+  const start = new Date(startedAt);
+  const end = new Date(finishedAt);
+
+  if (Number.isNaN(start.getTime()) ||
+      Number.isNaN(end.getTime())) return '—';
+
+  const seconds = Math.round((end - start) / 1000);
+
+  if (seconds < 0) return '—';
+
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+
+  return `${mins} хв. ${secs} с.`;
+}
+
+// ==========================================
+// 6. ВІДКРИТТЯ КАБІНЕТУ
+// ==========================================
+
+function showDashboard() {
+  loginSection.style.display = 'none';
+  reportView.style.display = 'none';
+  dashboardSection.style.display = 'block';
+
+  loadAttempts();
+}
+
+// ==========================================
+// 7. ЗАВАНТАЖЕННЯ РЕЗУЛЬТАТІВ
+// ==========================================
+
+async function loadAttempts() {
+  const table = document.getElementById('attemptsTable');
+
+  showMessage(dashboardMessage, 'Завантаження результатів...');
+  table.hidden = true;
+
+  try {
+    await ensureSupabase();
+
+    const { data, error } = await db
+      .from('math_exam_attempts')
+      .select('*')
+      .eq('status', 'completed')
+      .order('finished_at', { ascending: false });
+
+    if (error) throw error;
+
+    const tbody = document.getElementById('attemptsBody');
+
+    tbody.replaceChildren();
+
+    if (!data || data.length === 0) {
+      showMessage(
+        dashboardMessage,
+        'Завершених іспитів поки немає або обліковий запис не має доступу до цих записів.'
+      );
       return;
     }
-    button.disabled = true;
+
+    data.forEach((attempt, index) => {
+      const tr = document.createElement('tr');
+
+      const numberCell = document.createElement('td');
+      numberCell.textContent = index + 1;
+      tr.appendChild(numberCell);
+
+      const values = [
+        attempt.full_name || '—',
+        attempt.study_group || '—',
+        formatDate(attempt.finished_at),
+        (attempt.score ?? '—') + ' / 20',
+        attempt.status || '—'
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement('td');
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const actionCell = document.createElement('td');
+
+      const button = document.createElement('button');
+      button.className = 'action-btn';
+      button.textContent = 'ПЕРЕГЛЯНУТИ / PDF';
+
+      button.addEventListener('click', () => {
+        openAttempt(attempt);
+      });
+
+      actionCell.appendChild(button);
+      tr.appendChild(actionCell);
+      tbody.appendChild(tr);
+    });
+
+    table.hidden = false;
+
+    showMessage(
+      dashboardMessage,
+      'Знайдено завершених спроб: ' + data.length
+    );
+
+  } catch (error) {
+    console.error('Помилка завантаження результатів:', error);
+
+    showMessage(
+      dashboardMessage,
+      'Помилка завантаження: ' + error.message
+    );
+  }
+}
+
+// ==========================================
+// 8. БЕЗПЕЧНЕ ВІДОБРАЖЕННЯ ЗНІМКІВ
+// ==========================================
+
+function safeSnapshotHtml(html) {
+  const template = document.createElement('template');
+
+  template.innerHTML = html || '';
+
+  template.content.querySelectorAll(
+    'script, iframe, object, embed, form'
+  ).forEach(el => el.remove());
+
+  template.content.querySelectorAll('*').forEach(el => {
+    Array.from(el.attributes).forEach(attr => {
+      if (/^on/i.test(attr.name)) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+
+  return template;
+}
+
+function appendSnapshot(container, snapshot) {
+  const template = safeSnapshotHtml(snapshot.html || '');
+  const canvasMap = snapshot.canvases || {};
+
+  Array.from(template.content.querySelectorAll('*')).forEach(el => {
+    if (
+      el.children.length === 0 &&
+      /^питання\s+\d+\s+(?:із|з)\s+15$/i.test(el.textContent.trim())
+    ) {
+      el.remove();
+    }
+  });
+
+  Array.from(template.content.querySelectorAll('canvas')).forEach(
+    (canvas, index) => {
+      const imageData = canvasMap[
+        canvas.id || ('canvas_' + (index + 1))
+      ];
+
+      if (
+        imageData &&
+        typeof imageData === 'string' &&
+        imageData.startsWith('data:image/')
+      ) {
+        const img = document.createElement('img');
+
+        img.src = imageData;
+        img.alt = 'Знімок графіка Canvas';
+        img.className = 'canvas-shot';
+
+        canvas.replaceWith(img);
+
+      } else {
+        const note = document.createElement('p');
+
+        note.textContent =
+          '[Зображення Canvas для цього елемента не знайдено]';
+
+        canvas.replaceWith(note);
+      }
+    }
+  );
+
+  container.appendChild(template.content.cloneNode(true));
+}
+
+// ==========================================
+// 9. ФОРМУВАННЯ ЗВІТУ
+// ==========================================
+
+function openAttempt(attempt) {
+  dashboardSection.style.display = 'none';
+  reportView.style.display = 'block';
+
+  const report = document.getElementById('report');
+
+  report.replaceChildren();
+
+  const title = document.createElement('h1');
+
+  title.className = 'report-title';
+
+  title.innerHTML = `
+    ЗВІТ ЗА РЕЗУЛЬТАТАМИ ЕЛЕКТРОННОГО ТЕСТУВАННЯ
+    <br>
+    З ВИЩОЇ МАТЕМАТИКИ
+  `;
+
+  report.appendChild(title);
+
+  const meta = document.createElement('div');
+  meta.className = 'report-meta';
+
+  const answers = attempt.answers || {};
+  const snapshots = attempt.question_snapshots || {};
+
+  const dateStr = formatDateShort(attempt.finished_at);
+  const durationStr = formatDuration(
+    attempt.started_at,
+    attempt.finished_at
+  );
+
+  const metaItems = [
+    {
+      label: 'Курсант:',
+      value: attempt.full_name || '—',
+      highlight: false
+    },
+    {
+      label: 'Навчальна група:',
+      value: attempt.study_group || '—',
+      highlight: false
+    },
+    {
+      label: 'Дата проходження:',
+      value: dateStr,
+      highlight: false
+    },
+    {
+      label: 'Витрачено часу:',
+      value: durationStr,
+      highlight: false
+    },
+    {
+      label: 'Набрані бали за змістові модулі:',
+      value: attempt.semester_score != null &&
+        attempt.semester_score !== ''
+          ? `${attempt.semester_score} з 80`
+          : '—',
+      highlight: true
+    },
+    {
+      label: 'Набрані бали за тестування:',
+      value: (attempt.score ?? '—') + ' з 20',
+      highlight: true
+    }
+  ];
+
+  metaItems.forEach(item => {
+    const line = document.createElement('div');
+    line.className = 'meta-line';
+
+    const strong = document.createElement('strong');
+    strong.textContent = item.label + ' ';
+
+    line.appendChild(strong);
+
+    if (item.highlight) {
+      const span = document.createElement('span');
+
+      span.className = 'meta-value-highlight';
+      span.textContent = String(item.value);
+
+      line.appendChild(span);
+    } else {
+      line.appendChild(
+        document.createTextNode(String(item.value))
+      );
+    }
+
+    meta.appendChild(line);
+  });
+
+  report.appendChild(meta);
+
+  // Підсумкова оцінка
+
+  const grade = attempt.grade ??
+    attempt.discipline_grade ??
+    '—';
+
+  const gradeBox = document.createElement('div');
+  gradeBox.className = 'final-grade';
+
+  const gradeLabel = document.createElement('span');
+  gradeLabel.className = 'final-grade-label';
+  gradeLabel.textContent = 'Підсумкова оцінка';
+
+  const gradeValue = document.createElement('span');
+  gradeValue.className = 'final-grade-value';
+  gradeValue.textContent = String(grade);
+
+  gradeBox.append(gradeLabel, gradeValue);
+  report.appendChild(gradeBox);
+
+  // Заголовок завдань
+
+  const heading = document.createElement('h2');
+  heading.className = 'tasks-heading';
+  heading.textContent = 'ЗАВДАННЯ ТА ВІДПОВІДІ';
+
+  report.appendChild(heading);
+
+  // Питання 1–15
+
+  for (let q = 1; q <= 15; q++) {
+    const card = document.createElement('section');
+    card.className = 'question-card';
+
+    const qTitle = document.createElement('h3');
+
+    const titleText = document.createElement('span');
+    titleText.textContent = 'ПИТАННЯ ' + q;
+
+    const points = QUESTION_POINTS[q] || 1;
+
+    const pointsBadge = document.createElement('span');
+
+    pointsBadge.className =
+      'question-points points-' + points;
+
+    pointsBadge.textContent =
+      points === 1 ? '(1 бал)' : '(2 бали)';
+
+    qTitle.append(titleText, pointsBadge);
+    card.appendChild(qTitle);
+
+    const snapshot = snapshots[q] || snapshots[String(q)];
+
+    if (snapshot && snapshot.html) {
+      const content = document.createElement('div');
+
+      content.className = 'snapshot-content';
+
+      appendSnapshot(content, snapshot);
+
+      card.appendChild(content);
+
+    } else {
+      const missing = document.createElement('p');
+
+      missing.textContent = 'Знімок завдання не збережено.';
+
+      card.appendChild(missing);
+    }
+
+    const answer = answers[q] || answers[String(q)];
+
+    const result = document.createElement('div');
+
+    const isCorrect = answer && answer.isCorrect === true;
+
+    result.className =
+      'answer-result ' +
+      (!answer ? 'skipped' : isCorrect ? 'correct' : 'wrong');
+
+    if (!answer) {
+      result.textContent = 'Відповідь не надано.';
+
+    } else {
+      const isNumericQuestion = q === 8 || q === 14;
+
+      const selectedAnswer = isNumericQuestion
+        ? (
+            answer.value ??
+            answer.selectedValue ??
+            answer.answer ??
+            answer.numericAnswer ??
+            '—'
+          )
+        : (
+            answer.letter ??
+            answer.selectedLetter ??
+            '—'
+          );
+
+      const correctAnswer = isNumericQuestion
+        ? (
+            answer.correctValue ??
+            answer.correctAnswer ??
+            answer.correct ??
+            '—'
+          )
+        : (
+            answer.correctLetter ??
+            '—'
+          );
+
+      const lines = document.createElement('div');
+      lines.className = 'answer-lines';
+
+      const answerLine = document.createElement('div');
+      answerLine.className = 'answer-line';
+
+      answerLine.textContent =
+        'Відповідь курсанта: ' + selectedAnswer +
+        '  |  Правильна відповідь: ' + correctAnswer;
+
+      const resultLine = document.createElement('div');
+      resultLine.className = 'answer-line result-line';
+
+      resultLine.textContent =
+        'Результат: ' +
+        (isCorrect ? 'ПРАВИЛЬНО' : 'НЕПРАВИЛЬНО');
+
+      lines.append(answerLine, resultLine);
+
+      result.appendChild(lines);
+    }
+
+    card.appendChild(result);
+    report.appendChild(card);
+  }
+
+  // ========================================
+  // ПІДПИС ЕКЗАМЕНАТОРА
+  // ========================================
+
+  const examiner = document.createElement('div');
+
+  examiner.className = 'examiner-signature';
+
+  examiner.innerHTML = `
+    <span>Екзаменатор</span>
+    <img src="static/pidpys_prozoryi_fon.png"
+         alt="Підпис екзаменатора">
+    <strong>Ігор МОРМІЛЬ</strong>
+  `;
+
+  report.appendChild(examiner);
+
+  const footer = document.createElement('div');
+
+  footer.className = 'report-footer';
+
+  footer.textContent =
+    'Електронне тестування з дисципліни «Вища математика». ' +
+    'Звіт сформовано з даних збереженої спроби.';
+
+  report.appendChild(footer);
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
+
+// ==========================================
+// 10. АВТОРИЗАЦІЯ ВИКЛАДАЧА
+// ==========================================
+
+loginBtn.addEventListener('click', async () => {
+  const email = document
+    .getElementById('teacherEmail')
+    .value.trim();
+
+  const password = document
+    .getElementById('teacherPassword')
+    .value;
+
+  if (!email || !password) {
+    showMessage(
+      loginMessage,
+      'Введіть електронну пошту та пароль.'
+    );
+    return;
+  }
+
+  loginBtn.disabled = true;
+
+  showMessage(
+    loginMessage,
+    'Перевірка підключення до Supabase...'
+  );
+
+  try {
+    await ensureSupabase();
+
     showMessage(loginMessage, 'Виконується вхід...');
-    const { error } = await db.auth.signInWithPassword({ email, password });
-    button.disabled = false;
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
     if (error) {
-      showMessage(loginMessage, 'Не вдалося увійти: ' + error.message);
-      return;
+      throw error;
     }
+
+    if (!data.session) {
+      throw new Error('Сесію користувача не створено.');
+    }
+
     document.getElementById('teacherPassword').value = '';
+
     showDashboard();
+
+  } catch (error) {
+    console.error('Помилка входу:', error);
+
+    showMessage(
+      loginMessage,
+      'Не вдалося увійти: ' + error.message
+    );
+
+  } finally {
+    loginBtn.disabled = false;
+  }
+});
+
+// ==========================================
+// 11. ВИХІД
+// ==========================================
+
+document.getElementById('logoutBtn')
+  .addEventListener('click', async () => {
+
+    try {
+      if (db) {
+        const { error } = await db.auth.signOut();
+
+        if (error) throw error;
+      }
+
+      dashboardSection.style.display = 'none';
+      reportView.style.display = 'none';
+      loginSection.style.display = 'block';
+
+      showMessage(
+        loginMessage,
+        'Ви вийшли з кабінету.'
+      );
+
+    } catch (error) {
+      showMessage(
+        loginMessage,
+        'Помилка виходу: ' + error.message
+      );
+    }
   });
 
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await db.auth.signOut();
-    dashboardSection.style.display = 'none';
-    reportView.style.display = 'none';
-    loginSection.style.display = 'block';
-    showMessage(loginMessage, 'Ви вийшли з кабінету.');
+// ==========================================
+// 12. ІНШІ КНОПКИ
+// ==========================================
+
+document.getElementById('refreshBtn')
+  .addEventListener('click', loadAttempts);
+
+document.getElementById('backBtn')
+  .addEventListener('click', showDashboard);
+
+document.getElementById('printBtn')
+  .addEventListener('click', () => {
+    window.print();
   });
 
-  document.getElementById('refreshBtn').addEventListener('click', loadAttempts);
-  document.getElementById('backBtn').addEventListener('click', showDashboard);
-  document.getElementById('printBtn').addEventListener('click', () => window.print());
+// ==========================================
+// 13. ПЕРЕВІРКА ПОПЕРЕДНЬОЇ СЕСІЇ
+// ==========================================
 
-  db.auth.getSession().then(({ data }) => {
-    if (data.session) showDashboard();
-  });
+(async function initialize() {
+  try {
+    showMessage(
+      loginMessage,
+      'Перевірка підключення...'
+    );
+
+    await ensureSupabase();
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      showDashboard();
+    } else {
+      showMessage(
+        loginMessage,
+        'Увійдіть за обліковим записом викладача Supabase.'
+      );
+    }
+
+  } catch (error) {
+    console.error('Помилка ініціалізації:', error);
+
+    showMessage(
+      loginMessage,
+      'Не вдалося підключитися до Supabase. ' +
+      'Перевірте інтернет-з’єднання. ' +
+      'Деталі: ' + error.message
+    );
+  }
+})();
+
 </script>
 </body>
 </html>
