@@ -640,24 +640,23 @@ async function startAttempt(mode) {
 
     } catch (error) {
 
-        console.error(error);
+        console.error('ПОМИЛКА ЗАПУСКУ:', error);
 
-        message.style.color = '#ff9999';
+message.style.color = '#ff9999';
 
-        message.textContent =
-            'Помилка збереження даних. Спробуйте ще раз.';
+message.textContent =
+    'Помилка: ' +
+    (error.message || JSON.stringify(error));
 
-        examButton.textContent = 'РОЗПОЧАТИ ЕКЗАМЕН';
-        practiceButton.textContent = 'РОЗПОЧАТИ ПІДГОТОВКУ';
+examButton.textContent = 'РОЗПОЧАТИ ЕКЗАМЕН';
+practiceButton.textContent = 'РОЗПОЧАТИ ПІДГОТОВКУ';
 
-        confirmPractice.disabled = false;
-        fullName.disabled = false;
-        group.disabled = false;
+confirmPractice.disabled = false;
+fullName.disabled = false;
+group.disabled = false;
 
-        updateExamButton();
-
-        practiceButton.disabled = !confirmPractice.checked;
-
+updateExamButton();
+practiceButton.disabled = !confirmPractice.checked;
     }
 
 }
