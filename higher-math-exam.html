@@ -1123,8 +1123,19 @@
   <script>
     const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let db = null;
 
+if (
+    window.supabase &&
+    typeof window.supabase.createClient === 'function'
+) {
+    db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+} else {
+    console.error('Supabase не завантажився. Тест можна пройти, але збереження результату потребуватиме підключення.');
+}
 // Утримання екрана телефона увімкненим під час іспиту
 let screenWakeLock = null;
 
