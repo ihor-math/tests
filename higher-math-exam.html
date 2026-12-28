@@ -1125,16 +1125,15 @@
     const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
     let db = null;
 
-if (
-    window.supabase &&
-    typeof window.supabase.createClient === 'function'
-) {
-    db = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-    );
-} else {
-    console.error('Supabase не завантажився. Тест можна пройти, але збереження результату потребуватиме підключення.');
+try {
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } else {
+    console.error('Supabase не завантажився. Збереження результату буде недоступне.');
+  }
+} catch (error) {
+  db = null;
+  console.error('Помилка запуску Supabase:', error);
 }
 // Утримання екрана телефона увімкненим під час іспиту
 let screenWakeLock = null;
@@ -1184,24 +1183,33 @@ let automaticFinishStarted = false;
         document.getElementById('cadetName').textContent = participant.fullName || '';
         document.getElementById('cadetGroup').textContent = participant.group || '';
       }
-      document.getElementById('startExam').addEventListener('click', function() {
+      document.getElementById('startExam').addEventListener('click', async function() {
+        const startButton = this;
+        startButton.disabled = true;
+        const originalButtonText = startButton.textContent;
+        startButton.textContent = 'ЗАВАНТАЖЕННЯ ТЕСТУ...';
+
+        // Не запускаємо таймер, доки бібліотека формул не готова.
+        const waitStarted = Date.now();
+        while (!window.katex && Date.now() - waitStarted < 10000) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        if (!window.katex) {
+          alert('Не завантажилася бібліотека математичних формул KaTeX. Тест не розпочато, час не витрачено. Перевірте інтернет-з’єднання та оновіть сторінку.');
+          startButton.disabled = false;
+          startButton.textContent = originalButtonText;
+          return;
+        }
 
         if (participant.mode === 'exam') {
-  keepScreenAwake();
-}
+          keepScreenAwake();
+        }
         document.getElementById('titlePage').hidden = true;
         document.getElementById('questionPage').hidden = false;
         document.getElementById('examTimer').hidden = false;
-startExamTimer();
-       
-        const tryGenerate = () => {
-          if (window.katex) {
-            generateQuestion();
-          } else {
-            setTimeout(tryGenerate, 50);
-          }
-        };
-        tryGenerate();
+        startExamTimer();
+        generateQuestion();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
