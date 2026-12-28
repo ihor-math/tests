@@ -269,9 +269,18 @@ white-space: nowrap;
 </section>
 
   </main>  <script>  
-  const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';  
-  const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';  
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);  
+  const SUPABASE_URL = 'https://lbuavpqtapzxjybvxmag.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_QkkIsAzSlpOSLTwwTLGAXA_Sa2fSFpd';
+  let db = null;
+  try {
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } else {
+      throw new Error('Бібліотека Supabase не завантажилася.');
+    }
+  } catch (error) {
+    console.error('Помилка запуску Supabase:', error);
+  }  
   
   // Бали за кожне питання (1-15)  
   const QUESTION_POINTS = {  
@@ -603,14 +612,27 @@ report.appendChild(title);
       showMessage(loginMessage, 'Введіть електронну пошту та пароль.');  
       return;  
     }  
-    button.disabled = true;  
-    showMessage(loginMessage, 'Виконується вхід...');  
-    const { error } = await db.auth.signInWithPassword({ email, password });  
-    button.disabled = false;  
-    if (error) {  
-      showMessage(loginMessage, 'Не вдалося увійти: ' + error.message);  
-      return;  
-    }  
+    if (!db) {
+      showMessage(loginMessage, 'Не вдалося підключитися до Supabase. Перевірте інтернет-з’єднання та оновіть сторінку.');
+      return;
+    }
+    button.disabled = true;
+    showMessage(loginMessage, 'Виконується вхід...');
+    try {
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        showMessage(loginMessage, 'Не вдалося увійти: ' + error.message);
+        return;
+      }
+      document.getElementById('teacherPassword').value = '';
+      showDashboard();
+    } catch (error) {
+      console.error('Помилка входу:', error);
+      showMessage(loginMessage, 'Помилка підключення. Перевірте інтернет і спробуйте ще раз.');
+    } finally {
+      button.disabled = false;
+    }
+    return;  
     document.getElementById('teacherPassword').value = '';  
     showDashboard();  
   });  
@@ -627,8 +649,15 @@ report.appendChild(title);
   document.getElementById('backBtn').addEventListener('click', showDashboard);  
   document.getElementById('printBtn').addEventListener('click', () => window.print());  
   
-  db.auth.getSession().then(({ data }) => {  
-    if (data.session) showDashboard();  
-  });  
+  if (db) {
+    db.auth.getSession().then(({ data }) => {
+      if (data.session) showDashboard();
+    }).catch(error => {
+      console.error('Не вдалося перевірити сесію:', error);
+      showMessage(loginMessage, 'Не вдалося перевірити вхід. Спробуйте оновити сторінку.');
+    });
+  } else {
+    showMessage(loginMessage, 'Не вдалося запустити підключення до бази даних. Оновіть сторінку або перевірте мережу.');
+  }  
 </script>  </body>  
 </html>
